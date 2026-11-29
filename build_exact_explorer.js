@@ -1359,6 +1359,8 @@ function renderDetailedLessons() {
 function renderStandaloneChotushlokiArticle() {
   const prefix = "chotushloki";
   const renderedArticle = markdownToHtml(chotushlokiArticle.body, prefix, { preserveSource: true });
+  const leadImage = `<figure class="chotushloki-lead-figure"><img src="../assets/images/vyasa-purana-discourse.png" alt="বটতলে বসে শিষ্যদের ভাগবত-প্রবচন দিচ্ছেন ঋষি ব্যাস" fetchpriority="high" decoding="async"></figure>`;
+  const articleContent = renderedArticle.html.replace(/(?=<h3\b)/, leadImage);
   const tocItems = renderedArticle.nav.filter(item => item.level === 2).map(item => {
     const numbered = item.title.match(/^([০-৯]+\.)\s*(.*)$/u);
     const number = numbered ? inline(numbered[1], true) : "·";
@@ -1369,10 +1371,11 @@ function renderStandaloneChotushlokiArticle() {
   const title = inline(chotushlokiArticle.title, true);
   const deck = inline(chotushlokiArticle.deck, true);
   return `<!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(chotushlokiArticle.deck)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css"></head>
-<body><a class="skip-link" href="#article">মূল লেখায় যান</a><div class="reading-progress" aria-hidden="true"></div><header class="article-topbar"><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরুন</a><a class="site-name" href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">শ্রীমদ্ভাগবত কথা</a><a href="#contents">সূচিপত্র</a></header>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(chotushlokiArticle.deck)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css">
+<style>.chotushloki-article .chotushloki-lead-figure{width:min(100%,560px);margin:0 auto 30px;padding:7px;border:1px solid #e2d7c9;border-radius:8px;background:#fcfaf6}.chotushloki-article .chotushloki-lead-figure img{display:block;width:100%;height:auto;border-radius:4px}@media(max-width:620px){.chotushloki-article .chotushloki-lead-figure{width:min(100%,340px);margin-bottom:22px;padding:5px}}</style></head>
+<body class="chotushloki-article"><a class="skip-link" href="#article">মূল লেখায় যান</a><div class="reading-progress" aria-hidden="true"></div><header class="article-topbar"><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরুন</a><a class="site-name" href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">শ্রীমদ্ভাগবত কথা</a><a href="#contents">সূচিপত্র</a></header>
 <header class="article-hero"><p class="eyebrow">তত্ত্বদর্শন · পর্ব ২</p><h1>${title}</h1><p class="article-deck">${deck}</p><div class="article-meta-lines">${metadata}</div></header>
-<main class="article-layout"><aside class="article-toc" id="contents" aria-label="পাঠের সূচিপত্র"><details open><summary>এই পাঠের সূচি</summary><nav>${tocItems}</nav></details></aside><article id="article"><div class="article-part">${renderedArticle.html}</div><footer class="article-end"><p>এই পাঠটি শেষ করেছেন?</p><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরে যান</a></footer></article></main>
+<main class="article-layout"><aside class="article-toc" id="contents" aria-label="পাঠের সূচিপত্র"><details open><summary>এই পাঠের সূচি</summary><nav>${tocItems}</nav></details></aside><article id="article"><div class="article-part">${articleContent}</div><footer class="article-end"><p>এই পাঠটি শেষ করেছেন?</p><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরে যান</a></footer></article></main>
 <script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();</script></body></html>`;
 }
 

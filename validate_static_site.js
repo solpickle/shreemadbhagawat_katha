@@ -175,6 +175,9 @@ assert(chotushloki.includes('পর্ব ২: চতুঃশ্লোকী �
 assert(chotushloki.includes('ব্রহ্মার জিজ্ঞাসা, ভগবানের উপদেশ এবং সৃষ্টি, মায়া ও পরমসত্যের রহস্য'), 'চতুঃশ্লোকী article deck is missing');
 assert(chotushloki.includes('শ্রীমদ্ভাগবত ২.৯.৩৩–৩৬'), 'চতুঃশ্লোকী scripture reference is missing');
 assert(!/class="porichoy-[^"]+"/.test(chotushloki), 'Porichoy-only classes leaked into the standalone article');
+assert(chotushloki.includes('src="../assets/images/vyasa-purana-discourse.png"'), 'চতুঃশ্লোকী lead image is missing');
+assert(chotushloki.includes('@media(max-width:620px)'), 'চতুঃশ্লোকী lead image mobile sizing is missing');
+assert(chotushloki.indexOf('class="chotushloki-lead-figure"') < chotushloki.search(/<h3 id="chotushloki-section-/), 'চতুঃশ্লোকী lead image must appear before the first section');
 for (const verse of ['অহমেবাসমেবাগ্রে', 'ঋতেঽর্থং যৎ প্রতীয়েত', 'যথা মহান্তি ভূতানি', 'এতাবদেব জিজ্ঞাস্যং']) {
   assert(chotushloki.includes(verse), `A Chatuḥśloki verse is missing: ${verse}`);
 }
