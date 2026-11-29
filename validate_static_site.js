@@ -11,11 +11,14 @@ function assert(condition, message) {
 assert(html.startsWith("<!DOCTYPE html>"), "Main HTML document is missing its doctype");
 assert(html.includes('<html lang="bn">'), "Bengali document language is missing");
 assert(html.includes(">গল্প ও শিক্ষা</button>"), "গল্প ও শিক্ষা tab is missing");
-assert(html.includes('data-tab="5">বিশদ পাঠ</button>'), "বিশদ পাঠ primary tab is missing");
+assert(html.includes('data-tab="5">তত্ত্বদর্শন</button>'), "তত্ত্বদর্শন primary tab is missing");
 assert((html.match(/<button class="tab [^"]*" id="tab-/g) || []).length === 7, "Expected seven primary tabs");
 const primaryTabOrder = [...html.matchAll(/<button class="tab [^"]*" id="tab-\d+"[^>]*>([^<]+)<\/button>/g)].map(match => match[1]);
-assert(primaryTabOrder[0] === "পরিচয়" && primaryTabOrder[1] === "বিশদ পাঠ", "বিশদ পাঠ must follow পরিচয় in the primary tab order");
-assert(primaryTabOrder[2] === "জীবনদর্শন", "জীবনদর্শন must follow বিশদ পাঠ in the primary tab order");
+assert(primaryTabOrder[0] === "পরিচয়" && primaryTabOrder[1] === "তত্ত্বদর্শন", "তত্ত্বদর্শন must follow পরিচয় in the primary tab order");
+assert(primaryTabOrder[2] === "জীবনদর্শন", "জীবনদর্শন must follow তত্ত্বদর্শন in the primary tab order");
+assert(html.includes('id="detailed-lessons-title">তত্ত্বদর্শন</h2>'), "তত্ত্বদর্শন tab heading is missing");
+assert(html.includes("শ্রীমদ্ভাগবতের গভীরে পরমসত্যের অনুসন্ধান"), "তত্ত্বদর্শন introduction heading is missing");
+assert(html.includes("এই বিভাগে আমরা শ্রীমদ্ভাগবত ও গৌড়ীয় বৈষ্ণব শাস্ত্রের আলোকে বিভিন্ন তত্ত্ব, উপাখ্যান, শ্লোক ও দর্শনের গভীরে প্রবেশ করব।"), "তত্ত্বদর্শন introduction is missing");
 assert(html.includes('href="articles/shikha-porbo-1-mon-kapilmuni.html"'), "শিক্ষাপর্ব ১ must open as an independent article");
 assert(html.includes('id="shikha-title">জীবনদর্শন</h2>'), "জীবনদর্শন tab heading is missing");
 assert(html.includes("শ্রীমদ্ভাগবত কেবল ভক্তির গ্রন্থ নয়, মানুষের মন, সম্পর্ক, আকাঙ্ক্ষা, কর্তব্য ও জীবনের গভীর অর্থ উপলব্ধি করারও এক অনন্য উৎস।"), "জীবনদর্শন introduction is missing");
