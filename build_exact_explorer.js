@@ -1482,6 +1482,10 @@ function renderStandaloneRadhaTattvaArticle() {
 function renderStandaloneSeriesArticle(article, prefix, partNumber) {
   const isShikha = prefix.startsWith("shikha");
   const renderedArticle = markdownToHtml(article.body, prefix, { preserveSource: true });
+  const dhruvaLeadImage = prefix === "shikha2"
+    ? `<figure class="dhruva-lead-figure"><img src="../assets/images/vishnu-blessing-dhruva.png" alt="বটতলে ধ্রুব মহারাজের তপস্যার সময় তাঁকে আশীর্বাদ করছেন ভগবান বিষ্ণু" fetchpriority="high" decoding="async"></figure>`
+    : "";
+  const articleContent = dhruvaLeadImage ? renderedArticle.html.replace(/(?=<h3\b)/, dhruvaLeadImage) : renderedArticle.html;
   const tocItems = renderedArticle.nav.filter(item => prefix === "porbo11" ? item.level === 3 : item.level === 2).map(item => {
     const numbered = item.title.match(/^([০-৯]+\.)\s*(.*)$/u);
     const number = numbered ? inline(numbered[1], true) : "·";
@@ -1501,6 +1505,11 @@ function renderStandaloneSeriesArticle(article, prefix, partNumber) {
   const tocInitialization = isShikha ? `const tocDetails=document.querySelector('.article-toc details');if(tocDetails)tocDetails.open=!matchMedia('(max-width: 1000px)').matches;` : "";
   const articleBodyClasses = `series-article series-article-${prefix}${isShikha ? " series-article-shikha" : ""}`;
   const articleStyleVersion = isShikha ? "?v=jibondorshon-20261128-2" : prefix === "porbo10" ? "?v=kapila-sidebar-20261127" : "";
+  const dhruvaArticleStyle = prefix === "shikha2" ? `<style>
+.series-article-shikha2 .dhruva-lead-figure{width:min(100%,560px);margin:0 auto 30px;padding:7px;border:1px solid #e2d7c9;border-radius:8px;background:#fcfaf6}
+.series-article-shikha2 .dhruva-lead-figure img{display:block;width:100%;height:auto;border-radius:4px}
+@media(max-width:620px){.series-article-shikha2 .dhruva-lead-figure{width:min(100%,340px);margin-bottom:22px;padding:5px}}
+</style>` : "";
   const kapilaArticleStyle = prefix === "porbo10" ? `<style>
 /* Keep the first Kapila–Devahuti article readable when the viewport narrows. */
 .series-article-porbo10 .article-layout{width:100%;grid-template-columns:minmax(0,240px) minmax(0,1fr)}
@@ -1515,10 +1524,10 @@ function renderStandaloneSeriesArticle(article, prefix, partNumber) {
 @media(max-width:380px){.series-article-porbo10 .kapila-bhakti-path{gap:2px;padding:7px 2px;font-size:.58rem}.series-article-porbo10 .kapila-bhakti-path span,.series-article-porbo10 .kapila-bhakti-path strong{padding:3px 2px;font-size:.58rem}.series-article-porbo10 .kapila-bhakti-path b{font-size:.54rem}}
 </style>` : "";
   return `<!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(article.deck || article.title)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css${articleStyleVersion}">${kapilaArticleStyle}</head>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(article.deck || article.title)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css${articleStyleVersion}">${kapilaArticleStyle}${dhruvaArticleStyle}</head>
 <body class="${articleBodyClasses}"><a class="skip-link" href="#article">মূল লেখায় যান</a><div class="reading-progress" aria-hidden="true"></div><header class="article-topbar"><a href="../srimad_bhagavatam_bengali_explorer.html${returnTarget}">← ${returnLabel}</a><a class="site-name" href="../srimad_bhagavatam_bengali_explorer.html${returnTarget}">শ্রীমদ্ভাগবত কথা</a><a href="#contents">সূচিপত্র</a></header>
 <header class="article-hero"><p class="eyebrow">${eyebrow}</p><h1>${title}</h1>${deckHtml}${metadataHtml}</header>
-<main class="article-layout"><aside class="article-toc" id="contents" aria-label="পাঠের সূচিপত্র"><details${isShikha ? "" : " open"}><summary>এই পাঠের সূচি</summary><nav>${tocItems}</nav></details></aside><article id="article"><div class="article-part">${renderedArticle.html}</div><footer class="article-end"><p>এই পাঠটি শেষ করেছেন?</p><a href="../srimad_bhagavatam_bengali_explorer.html${returnTarget}">← ${returnLabel}</a></footer></article></main>
+<main class="article-layout"><aside class="article-toc" id="contents" aria-label="পাঠের সূচিপত্র"><details${isShikha ? "" : " open"}><summary>এই পাঠের সূচি</summary><nav>${tocItems}</nav></details></aside><article id="article"><div class="article-part">${articleContent}</div><footer class="article-end"><p>এই পাঠটি শেষ করেছেন?</p><a href="../srimad_bhagavatam_bengali_explorer.html${returnTarget}">← ${returnLabel}</a></footer></article></main>
 <script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();${tocInitialization}</script></body></html>`;
 }
 

@@ -79,6 +79,10 @@ assert(shikha2.includes('class="toc-number"') && shikha2.includes('class="toc-ti
 assert(shikha2.includes('href="../srimad_bhagavatam_bengali_explorer.html#shikha-title"'), 'শিক্ষাপর্ব ২ return link must reopen জীবনদর্শন');
 assert(shikha2.includes('id="shikha2-section-'), 'শিক্ষাপর্ব ২ section anchors are missing');
 assert(shikha2.includes('href="../assets/article.css?v=jibondorshon-20261128-2"'), 'শিক্ষাপর্ব ২ must use the shared editorial stylesheet');
+assert(shikha2.includes('src="../assets/images/vishnu-blessing-dhruva.png"'), 'ধ্রুবের জীবন blog must include the requested Vishnu blessing illustration');
+assert(shikha2.includes('@media(max-width:620px)') && shikha2.includes('.series-article-shikha2 .dhruva-lead-figure'), 'ধ্রুবের illustration must have responsive mobile sizing');
+assert(shikha2.indexOf('class="dhruva-lead-figure"') < shikha2.indexOf('<h3 id="shikha2-section-'), 'ধ্রুবের illustration must appear before the first article section');
+assert(fs.existsSync('assets/images/vishnu-blessing-dhruva.png'), 'ধ্রুবের requested illustration asset is missing');
 const shikha2Script = shikha2.match(/<script>([\s\S]*?)<\/script>/);
 assert(shikha2Script, 'শিক্ষাপর্ব ২ reading controls are missing');
 new Function(shikha2Script[1]);
