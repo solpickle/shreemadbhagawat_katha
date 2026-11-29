@@ -1551,9 +1551,17 @@ function renderStoryModule() {
   return `<header class="story-page-header"><p class="story-kicker">পড়ুন • বুঝুন • মনে রাখুন • জীবনে প্রয়োগ করুন</p><h2 id="stories-title">শ্রীমদ্ভাগবত — গল্প ও শিক্ষা</h2><p>১২টি স্কন্ধের প্রধান ঘটনা, তাদের মূল শিক্ষা এবং বিস্তারিত গল্প—এক জায়গায়।</p></header><section class="skandha-overview" aria-labelledby="overview-title"><div class="section-rule"><span>১২ স্কন্ধ এক নজরে</span></div><h3 id="overview-title">স্কন্ধ নির্বাচন করুন</h3><ol>${overview}</ol></section><div class="story-toolbar"><div class="story-view-toggle" role="group" aria-label="গল্প দেখার ধরন"><button class="active" type="button" data-story-view="story" aria-pressed="true">গল্প অনুযায়ী</button><button type="button" data-story-view="chapter" aria-pressed="false">অধ্যায় অনুযায়ী</button></div><label class="story-search-label"><span class="sr-only">গল্প খুঁজুন</span><input id="story-search" type="search" placeholder="গল্প, চরিত্র বা অধ্যায় খুঁজুন..." autocomplete="off"></label></div>${panels}<dialog class="story-dialog" id="story-dialog" aria-labelledby="story-dialog-title"><div class="story-dialog-inner"><button class="story-dialog-close" type="button" aria-label="বন্ধ করুন">বন্ধ করুন</button><p class="story-dialog-reference"><span>স্কন্ধ ও অধ্যায়</span><strong id="story-dialog-reference"></strong></p><h3 id="story-dialog-title"></h3><p class="story-dialog-note">গল্পের সারাংশ ও শিক্ষামূলক ব্যাখ্যা; মূল শ্লোকের বিকল্প নয়।</p><div id="story-dialog-content"></div><div class="story-source"><h4>মূল গ্রন্থে ফিরে যান</h4><p id="story-source-links"></p></div></div></dialog>`;
 }
 
-const rendered = chapters.map(chapter => chapter.storyModule
-  ? { ...chapter, html: renderStoryModule(), nav: storyIntegration.skandhas.map(item => ({ id: `stories-skandha-${item.number}`, title: `${item.ordinal} স্কন্ধ` })), storyModule: true }
-  : { ...chapter, ...markdownToHtml(chapter.markdown, chapter.renderPrefix || chapter.id, { preserveSource: chapter.renderPrefix === "porichoy" }) });
+const rendered = chapters.map(chapter => {
+  if (chapter.storyModule) {
+    return { ...chapter, html: renderStoryModule(), nav: storyIntegration.skandhas.map(item => ({ id: `stories-skandha-${item.number}`, title: `${item.ordinal} স্কন্ধ` })), storyModule: true };
+  }
+  const page = { ...chapter, ...markdownToHtml(chapter.markdown, chapter.renderPrefix || chapter.id, { preserveSource: chapter.renderPrefix === "porichoy" }) };
+  if (chapter.renderPrefix === "porichoy") {
+    const leadImage = `<figure class="porichoy-lead-figure"><img src="assets/images/krishna-golden-throne.png" alt="অলংকৃত স্বর্ণসিংহাসনে আসীন শ্রীকৃষ্ণ; ছবির শীর্ষে শ্রীমদ্ভাগবত-মহাপুরাণ লেখা" fetchpriority="high" decoding="async"></figure>`;
+    page.html = page.html.replace(/(?=<h3\b[^>]*class="porichoy-plain-heading")/, leadImage);
+  }
+  return page;
+});
 rendered.push({
   id: "detailed-lessons",
   title: "তত্ত্বদর্শন",
@@ -1699,6 +1707,8 @@ const html = `<!DOCTYPE html>
   margin:1.8rem 0 .65rem;padding-bottom:.35rem;border-bottom:1px solid #e9dfd2;
   color:#315e63;font-size:1.15rem;line-height:1.55;
 }
+.content[data-content="0"] .porichoy-lead-figure{width:min(100%,360px);margin:1.6rem auto 1.9rem;padding:7px;border:1px solid #e2d7c9;border-radius:7px;background:#fcfaf6}
+.content[data-content="0"] .porichoy-lead-figure img{display:block;width:100%;height:auto;border-radius:3px}
 .content[data-content="0"] .table-wrap{border-color:#ded2c2;border-radius:5px;background:#fffdf9;box-shadow:0 8px 24px rgba(74,49,31,.06)}
 .content[data-content="0"] .table-wrap table{min-width:700px;background:transparent}
 .content[data-content="0"] .table-wrap th{color:#763014;background:#f3ece1}
@@ -1740,6 +1750,7 @@ const html = `<!DOCTYPE html>
 .content[data-content="0"] ol.porichoy-takeaways li::before{content:counter(porichoy-takeaway,"bengali-numerals");position:absolute;inset-inline-start:.75rem;top:.68rem;color:#a8320c;font-weight:600}
 @media(max-width:640px){
   .content[data-content="0"] .porichoy-chapter-heading{grid-template-columns:1.8rem minmax(0,1fr);gap:.5rem;margin-top:1.8rem;font-size:1.22rem}
+  .content[data-content="0"] .porichoy-lead-figure{width:min(76vw,280px);margin:1.25rem auto 1.5rem;padding:5px}
   .content[data-content="0"] ol.porichoy-takeaways{grid-template-columns:1fr;gap:.4rem}
 }
 @counter-style bengali-numerals{system:numeric;symbols:"০" "১" "২" "৩" "৪" "৫" "৬" "৭" "৮" "৯";suffix:". "}
