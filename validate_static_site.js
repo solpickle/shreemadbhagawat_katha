@@ -18,6 +18,9 @@ assert(primaryTabOrder[0] === "পরিচয়" && primaryTabOrder[1] === "�
 assert(primaryTabOrder[2] === "জীবনদর্শন", "জীবনদর্শন must follow তত্ত্বদর্শন in the primary tab order");
 assert(html.includes('id="detailed-lessons-title">তত্ত্বদর্শন</h2>'), "তত্ত্বদর্শন tab heading is missing");
 assert(html.includes("শ্রীমদ্ভাগবতের গভীরে পরমসত্যের অনুসন্ধান"), "তত্ত্বদর্শন introduction heading is missing");
+assert(html.includes('src="assets/images/krishna-sacred-cow.png"'), "তত্ত্বদর্শন introduction must include the Krishna and sacred cow illustration");
+assert(html.includes(".tattva-philosophy-page .life-philosophy-intro{display:grid") && html.includes("@media(max-width:850px){.life-philosophy-header"), "তত্ত্বদর্শন illustration must use the responsive introduction layout");
+assert(fs.existsSync("assets/images/krishna-sacred-cow.png"), "The Krishna and sacred cow illustration asset is missing");
 assert(html.includes("এই বিভাগে আমরা শ্রীমদ্ভাগবত ও গৌড়ীয় বৈষ্ণব শাস্ত্রের আলোকে বিভিন্ন তত্ত্ব, উপাখ্যান, শ্লোক ও দর্শনের গভীরে প্রবেশ করব।"), "তত্ত্বদর্শন introduction is missing");
 assert(html.includes('href="articles/shikha-porbo-1-mon-kapilmuni.html"'), "শিক্ষাপর্ব ১ must open as an independent article");
 assert(html.includes('id="shikha-title">জীবনদর্শন</h2>'), "জীবনদর্শন tab heading is missing");
