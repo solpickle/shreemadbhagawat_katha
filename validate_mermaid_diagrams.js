@@ -5,6 +5,9 @@ const { diagrams, referenceCommit } = require('./mermaid-diagram-registry.cjs');
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const decodeHtml = value => value.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const normalize = value => value.replace(/\s+/g, ' ').trim();
+const builder = fs.readFileSync(path.join(__dirname, 'build_exact_explorer.js'), 'utf8');
+const assetVersion = builder.match(/const mermaidAssetVersion = "([^"]+)";/)?.[1];
+assert(assetVersion, 'Builder Mermaid asset version is missing');
 const stepOneIds = ['chotushloki-four-teachings', 'kapila-mind-orientations', 'bharata-three-births'];
 const stepTwoIds = ['three-purusha-functions', 'shiva-tattva-milk-curd-analogy', 'jiva-bondage-and-bhakti'];
 assert(diagrams.length === 6, `Expected six approved diagrams after Step 02, found ${diagrams.length}`);
@@ -29,7 +32,7 @@ for (const diagram of diagrams) {
   const insertion = html.indexOf(figure);
   const after = html.indexOf(diagram.followingHeading, insertion);
   assert(before >= 0 && before < insertion && after > insertion, `${diagram.article}: diagram is outside its intended section boundary`);
-  assert(html.includes(`../assets/mermaid.css${'?v=mermaid-review-20261214-1'}`) && html.includes(`../assets/mermaid-diagrams.js${'?v=mermaid-review-20261214-1'}`), `${diagram.article}: versioned shared assets are missing`);
+  assert(html.includes(`../assets/mermaid.css${assetVersion}`) && html.includes(`../assets/mermaid-diagrams.js${assetVersion}`), `${diagram.article}: versioned shared assets are missing`);
   for (const label of diagram.expected.labels) assert(source.includes(label), `${diagram.article}: approved label missing: ${label}`);
   for (const relation of diagram.expected.relations) assert(source.replace(/\s+/g, ' ').includes(relation), `${diagram.article}: approved relationship missing: ${relation}`);
 }

@@ -112,6 +112,79 @@ test('viewer supports zoom, pan, fit, keyboard, Escape and focus restoration', a
   await expect(expand).toBeFocused();
 });
 
+test('all six approved diagrams preserve labels, edges and tones in the viewer on mobile and desktop', async ({ page }) => {
+  for (const article of articles) {
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await page.goto(article.path);
+      const figure = page.locator(`.knowledge-diagram[data-mermaid-id="${article.key}"]`);
+      const expand = figure.locator('[data-open-flowchart]');
+      await expect(expand).toBeEnabled();
+      await expand.click();
+
+      const viewer = page.locator('#flowchart-viewer');
+      const svg = viewer.locator('.flowchart-stage svg');
+      await expect(viewer).toHaveJSProperty('open', true);
+      await expect(svg).toBeVisible();
+      const rendered = await svg.evaluate(element => ({
+        labels: [...element.querySelectorAll('.node .nodeLabel')].map(node => node.textContent.replace(/\s+/g, ' ').trim()),
+        tones: Object.fromEntries([...element.querySelectorAll('.node')].map(node => [node.querySelector('.nodeLabel')?.textContent.replace(/\s+/g, ' ').trim(), node.getAttribute('data-tone')])),
+        edgeCount: element.querySelectorAll('.edgePaths path').length,
+        connectorsVisible: [...element.querySelectorAll('.edgePaths path')].every(path => path.getAttribute('d') && getComputedStyle(path).visibility !== 'hidden'),
+        edgeLabels: [...element.querySelectorAll('.edgeLabel')].map(label => {
+          const rect = label.getBoundingClientRect();
+          const viewport = element.closest('.flowchart-viewport').getBoundingClientRect();
+          return {
+            text: label.textContent.replace(/\s+/g, ' ').trim(),
+            visible: getComputedStyle(label).visibility !== 'hidden' && rect.width > 0 && rect.height > 0,
+            insideViewer: rect.left >= viewport.left - 1 && rect.right <= viewport.right + 1 && rect.top >= viewport.top - 1 && rect.bottom <= viewport.bottom + 1
+          };
+        })
+      }));
+      expect(rendered.labels).toEqual(expect.arrayContaining(article.labels));
+      expect(rendered.tones).toEqual(article.tones);
+      expect(rendered.edgeCount).toBe(article.edges);
+      expect(rendered.connectorsVisible).toBe(true);
+
+      if (article.edgeLabels) {
+        for (const label of article.edgeLabels) {
+          const match = rendered.edgeLabels.find(edge => edge.text === label);
+          expect(match, `Viewer edge label missing: ${label}`).toBeTruthy();
+          expect(match.visible, `Viewer edge label is hidden: ${label}`).toBe(true);
+          expect(match.insideViewer, `Viewer edge label is clipped: ${label}`).toBe(true);
+        }
+      }
+
+      const stage = viewer.locator('.flowchart-stage');
+      const fitTransform = await stage.evaluate(element => element.style.transform);
+      await viewer.getByRole('button', { name: 'চিত্র বড় করুন' }).click();
+      const zoomTransform = await stage.evaluate(element => element.style.transform);
+      expect(zoomTransform).not.toBe(fitTransform);
+
+      const viewport = viewer.locator('.flowchart-viewport');
+      const panNeeded = await svg.evaluate(element => {
+        const diagram = element.getBoundingClientRect();
+        const view = element.closest('.flowchart-viewport').getBoundingClientRect();
+        return diagram.width > view.width + 2 || diagram.height > view.height + 2;
+      });
+      if (panNeeded) {
+        const box = await viewport.boundingBox();
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width / 2 + 54, box.y + box.height / 2 + 42);
+        await page.mouse.up();
+        expect(await stage.evaluate(element => element.style.transform)).not.toBe(zoomTransform);
+      }
+
+      await viewer.getByRole('button', { name: 'পুরো চিত্র' }).click();
+      expect(await stage.evaluate(element => element.style.transform)).not.toBe(zoomTransform);
+      await viewer.getByRole('button', { name: 'বন্ধ করুন' }).click();
+      await expect(viewer).not.toHaveJSProperty('open', true);
+      await expect(expand).toBeFocused();
+    }
+  }
+});
+
 test('already-rendered diagrams realign and remain fully scrollable after viewport changes', async ({ page }) => {
   const sequences = [[1280, 390], [390, 1280], [390, 768, 360]];
   for (const widths of sequences) {
@@ -280,6 +353,7 @@ test('blocked Mermaid import recovers after network restoration and retry', asyn
 });
 
 test('blocked nested Mermaid CDN dependency recovers after network restoration and retry', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   const mainModule = 'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs';
   let nestedFailureCount = 0;
   let blockNested = true;
@@ -307,7 +381,11 @@ test('blocked nested Mermaid CDN dependency recovers after network restoration a
   await expect(figure.locator('svg .edgeLabel')).toContainText(['বিশেষ প্রক্রিয়ায়', 'বিশেষ কার্যের জন্য']);
   await figure.locator('[data-open-flowchart]').click();
   await expect(page.locator('#flowchart-viewer')).toHaveJSProperty('open', true);
-  await page.locator('#flowchart-viewer .flowchart-shell').screenshot({ path: 'test-results/mermaid/shiva-tattva-viewer-mobile.png' });
+  const viewerSize = await page.locator('#flowchart-viewer .flowchart-shell').evaluate(element => ({ width: Math.round(element.getBoundingClientRect().width), height: Math.round(element.getBoundingClientRect().height) }));
+  expect(viewerSize).toEqual({ width: 390, height: 844 });
+  const screenshot = await page.locator('#flowchart-viewer .flowchart-shell').screenshot({ path: 'test-results/mermaid/shiva-tattva-viewer-mobile-390x844.png' });
+  expect(screenshot.readUInt32BE(16)).toBe(390);
+  expect(screenshot.readUInt32BE(20)).toBe(844);
   await page.locator('#flowchart-viewer [data-close-flowchart]').click();
 });
 

@@ -37,6 +37,8 @@ This repository contains a Bengali educational website explaining Śrīmad Bhāg
 
 ## Mermaid diagrams
 - Follow the shared implementation in `assets/mermaid.css` and `assets/mermaid-diagrams.js`, adapted from `solpickle/gourioboishnabdorshon_site`; do not add a second renderer or framework.
+- Whenever `assets/mermaid.css` or `assets/mermaid-diagrams.js` changes, increment `mermaidAssetVersion` in `build_exact_explorer.js` before rebuilding every generated Mermaid-enabled article, so deployed browsers request the changed assets.
+- The current registry and builder support one Mermaid diagram per article. Do not add multiple diagrams to an article until an approved need requires the builder and validator to be deliberately extended.
 - Use diagrams only when they clarify a relationship or sequence that is already explained in the article. Keep them near the relevant explanation, retain existing custom diagrams, and never use a chart in place of prose, a śloka, translation, or reference.
 - Preserve approved Bengali labels, graph relationships, captions, and scriptural citations exactly. Verify theology against the article and its cited source; flag a discrepancy rather than silently changing approved content.
 - Distinguish conceptual branches from chronological sequences. Use `TD` for chronology when appropriate; do not imply sequence between concepts that are not sequential.
