@@ -1416,11 +1416,11 @@ function renderStandaloneKrishnaVishnuArticle() {
   const title = inline(krishnaVishnuArticle.title, true);
   const deck = inline(krishnaVishnuArticle.deck, true);
   return `<!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(krishnaVishnuArticle.deck)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css"></head>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(krishnaVishnuArticle.deck)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css"><link rel="stylesheet" href="../assets/mermaid.css${mermaidAssetVersion}"></head>
 <body><a class="skip-link" href="#article">মূল লেখায় যান</a><div class="reading-progress" aria-hidden="true"></div><header class="article-topbar"><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরুন</a><a class="site-name" href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">শ্রীমদ্ভাগবত কথা</a><a href="#contents">সূচিপত্র</a></header>
 <header class="article-hero"><p class="eyebrow">তত্ত্বদর্শন · পর্ব ৩</p><h1>${title}</h1><p class="article-deck">${deck}</p><div class="article-meta-lines">${metadata}</div></header>
 <main class="article-layout"><aside class="article-toc" id="contents" aria-label="পাঠের সূচিপত্র"><details open><summary>এই পাঠের সূচি</summary><nav>${tocItems}</nav></details></aside><article id="article"><div class="article-part">${renderedArticle.html}</div><footer class="article-end"><p>এই পাঠটি শেষ করেছেন?</p><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরে যান</a></footer></article></main>
-<script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();</script></body></html>`;
+${renderMermaidViewer()}<script type="module" src="../assets/mermaid-diagrams.js${mermaidAssetVersion}"></script><script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();</script></body></html>`;
 }
 
 function renderStandaloneChoturdoshBhobanArticle() {
@@ -1456,11 +1456,11 @@ function renderStandaloneShibtottoArticle() {
   const title = inline(shibtottoArticle.title, true);
   const deck = inline(shibtottoArticle.deck, true);
   return `<!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(shibtottoArticle.deck)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css"></head>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(shibtottoArticle.deck)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css"><link rel="stylesheet" href="../assets/mermaid.css${mermaidAssetVersion}"></head>
 <body><a class="skip-link" href="#article">মূল লেখায় যান</a><div class="reading-progress" aria-hidden="true"></div><header class="article-topbar"><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরুন</a><a class="site-name" href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">শ্রীমদ্ভাগবত কথা</a><a href="#contents">সূচিপত্র</a></header>
 <header class="article-hero"><p class="eyebrow">তত্ত্বদর্শন · পর্ব ৫</p><h1>${title}</h1><p class="article-deck">${deck}</p><div class="article-meta-lines">${metadata}</div></header>
 <main class="article-layout"><aside class="article-toc" id="contents" aria-label="পাঠের সূচিপত্র"><details open><summary>এই পাঠের সূচি</summary><nav>${tocItems}</nav></details></aside><article id="article"><div class="article-part">${renderedArticle.html}</div><footer class="article-end"><p>এই পাঠটি শেষ করেছেন?</p><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরে যান</a></footer></article></main>
-<script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();</script></body></html>`;
+${renderMermaidViewer()}<script type="module" src="../assets/mermaid-diagrams.js${mermaidAssetVersion}"></script><script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();</script></body></html>`;
 }
 
 function renderStandaloneKrishnaShaktiArticle() {
@@ -1476,11 +1476,11 @@ function renderStandaloneKrishnaShaktiArticle() {
   const title = inline(krishnaShaktiArticle.title, true);
   const deck = inline(krishnaShaktiArticle.deck, true);
   return `<!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(krishnaShaktiArticle.deck)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css"></head>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(krishnaShaktiArticle.deck)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css"><link rel="stylesheet" href="../assets/mermaid.css${mermaidAssetVersion}"></head>
 <body><a class="skip-link" href="#article">মূল লেখায় যান</a><div class="reading-progress" aria-hidden="true"></div><header class="article-topbar"><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরুন</a><a class="site-name" href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">শ্রীমদ্ভাগবত কথা</a><a href="#contents">সূচিপত্র</a></header>
 <header class="article-hero"><p class="eyebrow">তত্ত্বদর্শন · পর্ব ৬</p><h1>${title}</h1><p class="article-deck">${deck}</p><div class="article-meta-lines">${metadata}</div></header>
 <main class="article-layout"><aside class="article-toc" id="contents" aria-label="পাঠের সূচিপত্র"><details open><summary>এই পাঠের সূচি</summary><nav>${tocItems}</nav></details></aside><article id="article"><div class="article-part">${renderedArticle.html}</div><footer class="article-end"><p>এই পাঠটি শেষ করেছেন?</p><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরে যান</a></footer></article></main>
-<script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();</script></body></html>`;
+${renderMermaidViewer()}<script type="module" src="../assets/mermaid-diagrams.js${mermaidAssetVersion}"></script><script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();</script></body></html>`;
 }
 
 function renderStandaloneRadhaTattvaArticle() {
@@ -1505,7 +1505,7 @@ function renderStandaloneRadhaTattvaArticle() {
 
 function renderStandaloneSeriesArticle(article, prefix, partNumber) {
   const isShikha = prefix.startsWith("shikha");
-  const hasMermaid = prefix === "porbo10" || prefix === "shikha5";
+  const hasMermaid = ["porbo10", "shikha5"].includes(prefix) || mermaidDiagrams.some(diagram => diagram.prefix === prefix);
   const renderedArticle = markdownToHtml(article.body, prefix, { preserveSource: true });
   const dhruvaLeadImage = prefix === "shikha2"
     ? `<figure class="dhruva-lead-figure"><img src="../assets/images/vishnu-blessing-dhruva.png" alt="বটতলে ধ্রুব মহারাজের তপস্যার সময় তাঁকে আশীর্বাদ করছেন ভগবান বিষ্ণু" fetchpriority="high" decoding="async"></figure>`

@@ -5,9 +5,13 @@ const { diagrams, referenceCommit } = require('./mermaid-diagram-registry.cjs');
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const decodeHtml = value => value.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const normalize = value => value.replace(/\s+/g, ' ').trim();
-assert(diagrams.length === 3, `Expected exactly three pilot diagrams, found ${diagrams.length}`);
-assert(new Set(diagrams.map(item => item.id)).size === 3, 'Mermaid registry IDs must be unique');
-assert(new Set(diagrams.map(item => item.article)).size === 3, 'Each pilot diagram must target its own article');
+const stepOneIds = ['chotushloki-four-teachings', 'kapila-mind-orientations', 'bharata-three-births'];
+const stepTwoIds = ['three-purusha-functions', 'shiva-tattva-milk-curd-analogy', 'jiva-bondage-and-bhakti'];
+assert(diagrams.length === 6, `Expected six approved diagrams after Step 02, found ${diagrams.length}`);
+assert(JSON.stringify(diagrams.slice(0, 3).map(item => item.id)) === JSON.stringify(stepOneIds), 'Step 01 diagrams must remain unchanged and in their original order');
+assert(JSON.stringify(diagrams.slice(3).map(item => item.id)) === JSON.stringify(stepTwoIds), 'Step 02 must add exactly its three approved diagrams');
+assert(new Set(diagrams.map(item => item.id)).size === diagrams.length, 'Mermaid registry IDs must be unique');
+assert(new Set(diagrams.map(item => item.article)).size === diagrams.length, 'Each diagram must target its own article');
 
 for (const diagram of diagrams) {
   const html = fs.readFileSync(path.join(__dirname, diagram.article), 'utf8');
@@ -36,4 +40,7 @@ const renderer = fs.readFileSync(path.join(__dirname, 'assets/mermaid-diagrams.j
 assert(renderer.includes('mermaid@12.4.1'), 'Mermaid runtime must stay pinned to the reference version');
 assert(renderer.includes('dataset.nodeTones'), 'Renderer must support explicit node tones');
 assert(renderer.includes("querySelector('.diagram-preview')"), 'Resize observation must use the stable diagram preview container');
-console.log(JSON.stringify({ diagrams: diagrams.length, sourceLabels: 'preserved', placements: 'valid', kapilaCustomDiagram: 'retained', runtime: 'Mermaid 12.4.1', referenceCommit }, null, 2));
+assert(renderer.includes('pre.hidden = true'), 'Raw Mermaid source must remain hidden while a retry is pending');
+const mermaidCss = fs.readFileSync(path.join(__dirname, 'assets/mermaid.css'), 'utf8');
+assert(mermaidCss.includes('pre.mermaid[hidden] { display: none !important; }'), 'Hidden Mermaid source must not be exposed by author styles');
+console.log(JSON.stringify({ diagrams: diagrams.length, stepOne: stepOneIds.length, stepTwo: stepTwoIds.length, sourceLabels: 'preserved', placements: 'valid', kapilaCustomDiagram: 'retained', runtime: 'Mermaid 12.4.1', referenceCommit }, null, 2));

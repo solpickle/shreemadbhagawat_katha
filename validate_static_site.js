@@ -220,7 +220,7 @@ articleLinks.forEach(link => {
     if (link.length > 1) assert(articleIds.includes(link.slice(1)), `Article anchor target missing: ${link}`);
     return;
   }
-  const file = decodeURIComponent(link.split('#')[0]);
+  const file = decodeURIComponent(link.split(/[?#]/)[0]);
   assert(fs.existsSync(path.resolve(path.dirname(articlePath), file)), `Article asset or return target missing: ${link}`);
 });
 const articleImages = (article.match(/<img /g) || []).length;
@@ -259,7 +259,7 @@ krishnaVishnuLinks.forEach(link => {
     if (link.length > 1) assert(krishnaVishnuIds.includes(link.slice(1)), `কৃষ্ণ-বিষ্ণুতত্ত্ব article anchor target missing: ${link}`);
     return;
   }
-  const file = decodeURIComponent(link.split('#')[0]);
+  const file = decodeURIComponent(link.split(/[?#]/)[0]);
   assert(fs.existsSync(path.resolve(path.dirname(krishnaVishnuPath), file)), `কৃষ্ণ-বিষ্ণুতত্ত্ব article asset or return target missing: ${link}`);
 });
 const krishnaVishnuScript = krishnaVishnu.match(/<script>([\s\S]*?)<\/script>/);
@@ -286,7 +286,7 @@ brahmaLinks.forEach(link => {
     if (link.length > 1) assert(brahmaIds.includes(link.slice(1)), `ব্রহ্মার প্রার্থনা article anchor target missing: ${link}`);
     return;
   }
-  const file = decodeURIComponent(link.split('#')[0]);
+  const file = decodeURIComponent(link.split(/[?#]/)[0]);
   assert(fs.existsSync(path.resolve(path.dirname(brahmaPath), file)), `ব্রহ্মার প্রার্থনা article asset or return target missing: ${link}`);
 });
 const brahmaScript = brahma.match(/<script>([\s\S]*?)<\/script>/);

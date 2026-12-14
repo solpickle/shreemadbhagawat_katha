@@ -28,6 +28,8 @@
   contain: inline-size;
 }
 
+.knowledge-diagram pre.mermaid[hidden] { display: none !important; }
+
 .knowledge-diagram .mermaid svg {
   display: block;
   width: auto;

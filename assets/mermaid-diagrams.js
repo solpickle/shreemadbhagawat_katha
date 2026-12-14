@@ -158,7 +158,7 @@ function renderOne(figure, source, mermaid) {
   if (rendering.has(figure)) return rendering.get(figure);
   const operation = (async () => {
     figure.querySelector('.diagram-error')?.remove();
-    const pre = figure.querySelector('pre.mermaid') || document.createElement('pre'); pre.className = 'mermaid'; pre.textContent = source; if (!pre.isConnected) figure.querySelector('.diagram-preview')?.append(pre);
+    const pre = figure.querySelector('pre.mermaid') || document.createElement('pre'); pre.className = 'mermaid'; pre.hidden = true; pre.textContent = source; if (!pre.isConnected) figure.querySelector('.diagram-preview')?.append(pre);
     const expand = figure.querySelector('[data-open-flowchart]'); if (expand) expand.disabled = true;
     try {
       const result = await mermaid.render(`gbd-diagram-${++renderSequence}`, source);
