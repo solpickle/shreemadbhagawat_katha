@@ -1,0 +1,33 @@
+name: Mermaid regression checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ["feat/step-01-reference-style-mermaid"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Validate generated site and approved diagrams
+        run: |
+          node validate_static_site.js
+          node validate_mermaid_diagrams.js
+      - name: Run Mermaid browser regression suite
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mermaid-mobile-desktop-screenshots
+          path: test-results/mermaid/*.png

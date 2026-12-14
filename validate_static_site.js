@@ -200,7 +200,7 @@ chotushlokiLinks.forEach(link => {
     if (link.length > 1) assert(chotushlokiIds.includes(link.slice(1)), `চতুঃশ্লোকী article anchor target missing: ${link}`);
     return;
   }
-  const file = decodeURIComponent(link.split('#')[0]);
+  const file = decodeURIComponent(link.split(/[?#]/)[0]);
   assert(fs.existsSync(path.resolve(path.dirname(chotushlokiPath), file)), `চতুঃশ্লোকী article asset or return target missing: ${link}`);
 });
 const chotushlokiScript = chotushloki.match(/<script>([\s\S]*?)<\/script>/);

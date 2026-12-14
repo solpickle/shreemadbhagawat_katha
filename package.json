@@ -1,0 +1,12 @@
+{
+  "name": "shreemad-bhagawat-katha-site",
+  "private": true,
+  "scripts": {
+    "test:mermaid": "playwright test",
+    "validate:mermaid": "node validate_mermaid_diagrams.js",
+    "test": "npm run validate:mermaid && npm run test:mermaid"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

@@ -1,0 +1,39 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { diagrams, referenceCommit } = require('./mermaid-diagram-registry.cjs');
+
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const decodeHtml = value => value.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+const normalize = value => value.replace(/\s+/g, ' ').trim();
+assert(diagrams.length === 3, `Expected exactly three pilot diagrams, found ${diagrams.length}`);
+assert(new Set(diagrams.map(item => item.id)).size === 3, 'Mermaid registry IDs must be unique');
+assert(new Set(diagrams.map(item => item.article)).size === 3, 'Each pilot diagram must target its own article');
+
+for (const diagram of diagrams) {
+  const html = fs.readFileSync(path.join(__dirname, diagram.article), 'utf8');
+  const figures = [...html.matchAll(/<figure class="knowledge-diagram"[\s\S]*?<\/figure>/g)].map(match => match[0]);
+  assert(figures.length === 1, `${diagram.article}: expected one approved Mermaid diagram, found ${figures.length}`);
+  const figure = figures[0];
+  assert(figure.includes(`data-mermaid-id="${diagram.id}"`), `${diagram.article}: diagram ID mismatch`);
+  const source = decodeHtml(figure.match(/<pre class="mermaid" hidden>([\s\S]*?)<\/pre>/)?.[1] || '');
+  assert(normalize(source) === normalize(diagram.source), `${diagram.article}: generated Mermaid source differs from registry`);
+  assert(figure.includes(`<strong>${diagram.title}</strong>`) && figure.includes(`<span>${diagram.scriptureCaption}</span>`), `${diagram.article}: title or scripture caption differs from registry`);
+  if (diagram.supplementaryNote) assert(figure.includes(`<p class="diagram-note">${diagram.supplementaryNote}</p>`), `${diagram.article}: supplementary note missing`);
+  const toneData = decodeHtml(figure.match(/data-node-tones="([^"]+)"/)?.[1] || '');
+  assert(JSON.stringify(JSON.parse(toneData)) === JSON.stringify(diagram.tones), `${diagram.article}: semantic tones differ from registry`);
+  const before = html.indexOf(diagram.precedingHeading);
+  const insertion = html.indexOf(figure);
+  const after = html.indexOf(diagram.followingHeading, insertion);
+  assert(before >= 0 && before < insertion && after > insertion, `${diagram.article}: diagram is outside its intended section boundary`);
+  assert(html.includes(`../assets/mermaid.css${'?v=mermaid-review-20261214-1'}`) && html.includes(`../assets/mermaid-diagrams.js${'?v=mermaid-review-20261214-1'}`), `${diagram.article}: versioned shared assets are missing`);
+  for (const label of diagram.expected.labels) assert(source.includes(label), `${diagram.article}: approved label missing: ${label}`);
+  for (const relation of diagram.expected.relations) assert(source.replace(/\s+/g, ' ').includes(relation), `${diagram.article}: approved relationship missing: ${relation}`);
+}
+
+const kapila = fs.readFileSync(path.join(__dirname, 'articles/kapila-devohuti-mind-bhakti.html'), 'utf8');
+assert(kapila.includes('class="kapila-mind-map"'), 'The existing Kapila custom diagram must remain');
+const renderer = fs.readFileSync(path.join(__dirname, 'assets/mermaid-diagrams.js'), 'utf8');
+assert(renderer.includes('mermaid@12.4.1'), 'Mermaid runtime must stay pinned to the reference version');
+assert(renderer.includes('dataset.nodeTones'), 'Renderer must support explicit node tones');
+assert(renderer.includes("querySelector('.diagram-preview')"), 'Resize observation must use the stable diagram preview container');
+console.log(JSON.stringify({ diagrams: diagrams.length, sourceLabels: 'preserved', placements: 'valid', kapilaCustomDiagram: 'retained', runtime: 'Mermaid 12.4.1', referenceCommit }, null, 2));
