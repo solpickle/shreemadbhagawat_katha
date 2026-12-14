@@ -65,7 +65,11 @@ function normalizeText(value) {
   return value.replace(/\s+/g, " ").replace(/\s+([।,;:!?])/g, "$1").trim();
 }
 
-const htmlText = normalizeText(decodeHtml(html.replace(/<[^>]+>/g, " ")));
+const articleHtml = fs.readdirSync(path.join(__dirname, "articles"))
+  .filter(filename => filename.endsWith(".html"))
+  .map(filename => fs.readFileSync(path.join(__dirname, "articles", filename), "utf8"))
+  .join(" ");
+const htmlText = normalizeText(decodeHtml(`${html} ${articleHtml}`.replace(/<[^>]+>/g, " ")));
 const detailedFiles = fs.readdirSync(path.join(__dirname, ".."))
   .filter(filename => /^bhagavat_.*\.md$/i.test(filename));
 assert(detailedFiles.length >= 1, "No detailed-lesson Markdown sources found outside the repository");
@@ -95,9 +99,10 @@ detailedFiles.forEach(filename => {
 
 assert(!htmlText.includes("ওয়েবসাইটে সংযোজনের নির্দেশ"), "Implementation instructions leaked into generated HTML");
 
-assert((html.match(/<button class="tab [^"]*" id="tab-/g) || []).length === 6, "Expected six primary tabs after promoting বিশদ পাঠ");
+assert((html.match(/<button class="tab [^"]*" id="tab-/g) || []).length === 7, "Expected seven primary tabs including জীবনদর্শন");
 assert(html.includes(">গল্প ও শিক্ষা</button>"), "New tab label missing");
-assert(html.includes('data-tab="5">বিশদ পাঠ</button>'), "বিশদ পাঠ primary tab missing");
+assert(html.includes('data-tab="5">তত্ত্বদর্শন</button>'), "তত্ত্বদর্শন primary tab missing");
+assert(html.includes('data-tab="6">জীবনদর্শন</button>'), "জীবনদর্শন primary tab missing");
 assert(!html.includes("data-story-mode"), "বিশদ পাঠ is still nested inside গল্প ও শিক্ষা");
 assert(html.includes("গল্পের সারাংশ ও শিক্ষামূলক ব্যাখ্যা; মূল শ্লোকের বিকল্প নয়।"), "Required story-card note missing");
 
@@ -112,5 +117,5 @@ console.log(JSON.stringify({
   detailedLessons: detailedFiles.length,
   exactSourceRowsChecked: sourceRows.length,
   browserScriptSyntax: "valid",
-  tabs: 6,
+  tabs: 7,
 }, null, 2));

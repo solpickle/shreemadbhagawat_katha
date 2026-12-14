@@ -402,6 +402,75 @@ function sourceFallback(code) {
   return `<details class="diagram-source"><summary>মূল পাঠ্যচিত্র দেখুন</summary><pre><code>${escapeHtml(code)}</code></pre></details>`;
 }
 
+function mermaidFigure(id, ariaLabel, title, source, reference, tones, note = "") {
+  const toneData = JSON.stringify(tones).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return `<figure class="knowledge-diagram" data-mermaid-id="${id}" data-node-tones="${toneData}" aria-label="${escapeHtml(ariaLabel)}"><figcaption><strong>${escapeHtml(title)}</strong><span>${escapeHtml(reference)}</span></figcaption><button type="button" class="diagram-expand" data-open-flowchart aria-haspopup="dialog" aria-controls="flowchart-viewer" disabled>⛶ বড় করে দেখুন</button><div class="diagram-preview"><pre class="mermaid" hidden>${escapeHtml(source)}</pre></div>${note ? `<p class="diagram-note">${escapeHtml(note)}</p>` : ""}</figure>`;
+}
+
+function renderMermaidViewer() {
+  return `<dialog class="flowchart-viewer" id="flowchart-viewer" aria-labelledby="flowchart-title"><div class="flowchart-shell"><header class="flowchart-toolbar"><h2 id="flowchart-title">তত্ত্বচিত্র</h2><div><button type="button" data-zoom-out aria-label="চিত্র ছোট করুন">−</button><button type="button" data-zoom-in aria-label="চিত্র বড় করুন">+</button><button type="button" data-fit>পুরো চিত্র</button><button type="button" data-close-flowchart>বন্ধ করুন</button></div></header><div class="flowchart-viewport" tabindex="0" role="region" aria-label="চিত্রটি সরাতে তীরচিহ্ন ব্যবহার করুন; বড় বা ছোট করতে + ও − চাপুন"><div class="flowchart-stage"></div></div></div></dialog>`;
+}
+
+function renderChotushlokiMermaid() {
+  return mermaidFigure("chotushloki-four-teachings", "চতুঃশ্লোকী ভাগবতের চারটি মৌলিক শিক্ষা", "চতুঃশ্লোকী ভাগবতের চারটি মূল শিক্ষা", `flowchart TD
+    A["চতুঃশ্লোকী ভাগবত"]
+
+    A --> B["পরমসত্য — ২.৯.৩৩"]
+    A --> C["মায়াতত্ত্ব — ২.৯.৩৪"]
+    A --> D["ভগবানের স্বরূপ — ২.৯.৩৫"]
+    A --> E["তত্ত্বানুসন্ধান — ২.৯.৩৬"]
+
+    B --> B1["সৃষ্টির পূর্বে, বর্তমানে ও প্রলয়ের পরেও ভগবান"]
+    C --> C1["পরমসত্য থেকে বিচ্ছিন্নভাবে বস্তুর উপলব্ধি"]
+    D --> D1["সকলের মধ্যে থেকেও সকলের অতীত"]
+    E --> E1["অন্বয় ও ব্যতিরেকের মাধ্যমে সত্যের অনুসন্ধান"]`, "ধারণাচিত্র — শ্রীমদ্ভাগবত ২.৯.৩৩–৩৬ অবলম্বনে।", {
+    "চতুঃশ্লোকী ভাগবত": "saffron", "পরমসত্য — ২.৯.৩৩": "saffron", "সৃষ্টির পূর্বে, বর্তমানে ও প্রলয়ের পরেও ভগবান": "saffron",
+    "মায়াতত্ত্ব — ২.৯.৩৪": "blue", "পরমসত্য থেকে বিচ্ছিন্নভাবে বস্তুর উপলব্ধি": "blue",
+    "ভগবানের স্বরূপ — ২.৯.৩৫": "blue", "সকলের মধ্যে থেকেও সকলের অতীত": "blue",
+    "তত্ত্বানুসন্ধান — ২.৯.৩৬": "sage", "অন্বয় ও ব্যতিরেকের মাধ্যমে সত্যের অনুসন্ধান": "sage",
+  }, "চারটি শ্লোকের বিষয়ভিত্তিক ধারণাচিত্র; এগুলি চারটি কালানুক্রমিক পর্যায় নয়।");
+}
+
+function renderKapilaMindMermaid() {
+  return mermaidFigure("kapila-mind-orientations", "মনের দুটি অভিমুখ — বন্ধন ও মুক্তি", "মনের দুটি অভিমুখ — বন্ধন ও মুক্তি", `flowchart TD
+    A["মানুষের মন"]
+
+    A --> B["জড়বিষয়মুখী মন"]
+    A --> C["ভগবন্মুখী মন"]
+
+    B --> D["জড়গুণে আসক্তি"]
+    D --> E["সংসারবন্ধন"]
+
+    C --> F["পরমপুরুষে আসক্তি ও ভক্তি"]
+    F --> G["মুক্তির পথ"]`, "ধারণাচিত্র — শ্রীমদ্ভাগবত ৩.২৫.১৫ অবলম্বনে।", {
+    "মানুষের মন": "blue", "জড়বিষয়মুখী মন": "stone", "জড়গুণে আসক্তি": "stone", "সংসারবন্ধন": "saffron",
+    "ভগবন্মুখী মন": "sage", "পরমপুরুষে আসক্তি ও ভক্তি": "rose", "মুক্তির পথ": "sage",
+  });
+}
+
+function renderBharataBirthsMermaid() {
+  return mermaidFigure("bharata-three-births", "ভরত মহারাজের তিন জন্ম ও আধ্যাত্মিক যাত্রা", "ভরত মহারাজের তিন জন্ম ও আধ্যাত্মিক যাত্রা", `flowchart TD
+    A["প্রথম জন্ম — ভরত মহারাজ"]
+    B["রাজ্যত্যাগ ও ভগবদ্ভজন"]
+    C["অসহায় হরিণশিশুর প্রতি করুণা"]
+    D["অতিরিক্ত মমতা ও আসক্তি"]
+    E["মৃত্যুকালে হরিণচিন্তা"]
+    F["দ্বিতীয় জন্ম — হরিণ"]
+    G["পূর্বজন্মের স্মৃতি ও অনুশোচনা"]
+    H["তৃতীয় জন্ম — জড়ভরত"]
+    I["অনাসক্ত জীবন ও আত্মোপলব্ধি"]
+    J["রাজা রহূগণকে আত্মতত্ত্বের উপদেশ"]
+
+    A --> B --> C --> D --> E
+    E --> F --> G
+    G --> H --> I --> J`, "জীবনচিত্র — শ্রীমদ্ভাগবত ৫.৭–১৩ অবলম্বনে।", {
+    "প্রথম জন্ম — ভরত মহারাজ": "saffron", "রাজ্যত্যাগ ও ভগবদ্ভজন": "rose",
+    "অসহায় হরিণশিশুর প্রতি করুণা": "stone", "অতিরিক্ত মমতা ও আসক্তি": "stone", "মৃত্যুকালে হরিণচিন্তা": "stone",
+    "দ্বিতীয় জন্ম — হরিণ": "blue", "পূর্বজন্মের স্মৃতি ও অনুশোচনা": "blue",
+    "তৃতীয় জন্ম — জড়ভরত": "sage", "অনাসক্ত জীবন ও আত্মোপলব্ধি": "sage", "রাজা রহূগণকে আত্মতত্ত্বের উপদেশ": "blue",
+  }, "করুণা নিজে বন্ধনের কারণ নয়; করুণা যখন অতিরিক্ত আসক্তিতে পরিণত হয়, তখন তা আধ্যাত্মিক সাধনার অন্তরায় হয়ে উঠতে পারে।");
+}
+
 function responsiveDiagram(markup) {
   const match = markup.match(/^<figure class="editorial-map ([^"]+)">([\s\S]*)<\/figure>$/);
   if (!match || !/(?:narration-map|family-map|cosmos-map)/.test(match[1])) return markup;
@@ -777,6 +846,15 @@ function editConversations(markdown) {
 }
 
 function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
+  const mermaidBoundary = {
+    chotushloki: { heading: "## ৬. চারটি শ্লোককে একসঙ্গে দেখলে কী পাওয়া যায়?", render: renderChotushlokiMermaid },
+    porbo10: { heading: "## ৩. মনকে শুদ্ধ করার উপায় কী?", render: renderKapilaMindMermaid },
+    shikha5: { heading: "## ১২. অনাসক্তি মানে কি ভালোবাসাহীন হয়ে যাওয়া?", render: renderBharataBirthsMermaid },
+  }[prefix];
+  if (mermaidBoundary) {
+    const anchorCount = markdown.split("\n").filter(line => line.trim() === mermaidBoundary.heading).length;
+    if (anchorCount !== 1) throw new Error(`${prefix}: Mermaid insertion heading must occur exactly once; found ${anchorCount}: ${mermaidBoundary.heading}`);
+  }
   if (prefix === "shlokas") return renderShlokaChapter(markdown, prefix);
   if (prefix === "intro" && !preserveSource) markdown = editIntroduction(markdown);
   if (prefix === "conversations") markdown = editConversations(markdown);
@@ -837,6 +915,7 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
     if (heading) {
       const headingText = preserveSource ? heading[2] : withoutEmoji(heading[2]);
       const clean = headingText.replace(/\*\*/g, "").trim();
+      if (mermaidBoundary && line.trim() === mermaidBoundary.heading) out.push(mermaidBoundary.render());
       if (prefix === "porichoy" && heading[1].length === 2) currentSection = clean;
       if (prefix === "porbo4" && heading[1].length === 2) { currentSection = clean; currentSubsection = ""; }
       if (prefix === "porbo4" && heading[1].length === 3) currentSubsection = clean;
@@ -1371,12 +1450,12 @@ function renderStandaloneChotushlokiArticle() {
   const title = inline(chotushlokiArticle.title, true);
   const deck = inline(chotushlokiArticle.deck, true);
   return `<!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(chotushlokiArticle.deck)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css">
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(chotushlokiArticle.deck)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css"><link rel="stylesheet" href="../assets/mermaid.css">
 <style>.chotushloki-article .chotushloki-lead-figure{width:min(100%,560px);margin:0 auto 30px;padding:7px;border:1px solid #e2d7c9;border-radius:8px;background:#fcfaf6}.chotushloki-article .chotushloki-lead-figure img{display:block;width:100%;height:auto;border-radius:4px}@media(max-width:620px){.chotushloki-article .chotushloki-lead-figure{width:min(100%,340px);margin-bottom:22px;padding:5px}}</style></head>
 <body class="chotushloki-article"><a class="skip-link" href="#article">মূল লেখায় যান</a><div class="reading-progress" aria-hidden="true"></div><header class="article-topbar"><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরুন</a><a class="site-name" href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">শ্রীমদ্ভাগবত কথা</a><a href="#contents">সূচিপত্র</a></header>
 <header class="article-hero"><p class="eyebrow">তত্ত্বদর্শন · পর্ব ২</p><h1>${title}</h1><p class="article-deck">${deck}</p><div class="article-meta-lines">${metadata}</div></header>
 <main class="article-layout"><aside class="article-toc" id="contents" aria-label="পাঠের সূচিপত্র"><details open><summary>এই পাঠের সূচি</summary><nav>${tocItems}</nav></details></aside><article id="article"><div class="article-part">${articleContent}</div><footer class="article-end"><p>এই পাঠটি শেষ করেছেন?</p><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরে যান</a></footer></article></main>
-<script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();</script></body></html>`;
+${renderMermaidViewer()}<script type="module" src="../assets/mermaid-diagrams.js"></script><script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();</script></body></html>`;
 }
 
 function renderStandaloneKrishnaVishnuArticle() {
@@ -1481,6 +1560,7 @@ function renderStandaloneRadhaTattvaArticle() {
 
 function renderStandaloneSeriesArticle(article, prefix, partNumber) {
   const isShikha = prefix.startsWith("shikha");
+  const hasMermaid = prefix === "porbo10" || prefix === "shikha5";
   const renderedArticle = markdownToHtml(article.body, prefix, { preserveSource: true });
   const dhruvaLeadImage = prefix === "shikha2"
     ? `<figure class="dhruva-lead-figure"><img src="../assets/images/vishnu-blessing-dhruva.png" alt="বটতলে ধ্রুব মহারাজের তপস্যার সময় তাঁকে আশীর্বাদ করছেন ভগবান বিষ্ণু" fetchpriority="high" decoding="async"></figure>`
@@ -1524,11 +1604,11 @@ function renderStandaloneSeriesArticle(article, prefix, partNumber) {
 @media(max-width:380px){.series-article-porbo10 .kapila-bhakti-path{gap:2px;padding:7px 2px;font-size:.58rem}.series-article-porbo10 .kapila-bhakti-path span,.series-article-porbo10 .kapila-bhakti-path strong{padding:3px 2px;font-size:.58rem}.series-article-porbo10 .kapila-bhakti-path b{font-size:.54rem}}
 </style>` : "";
   return `<!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(article.deck || article.title)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css${articleStyleVersion}">${kapilaArticleStyle}${dhruvaArticleStyle}</head>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(article.deck || article.title)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css${articleStyleVersion}">${hasMermaid ? '<link rel="stylesheet" href="../assets/mermaid.css">' : ""}${kapilaArticleStyle}${dhruvaArticleStyle}</head>
 <body class="${articleBodyClasses}"><a class="skip-link" href="#article">মূল লেখায় যান</a><div class="reading-progress" aria-hidden="true"></div><header class="article-topbar"><a href="../srimad_bhagavatam_bengali_explorer.html${returnTarget}">← ${returnLabel}</a><a class="site-name" href="../srimad_bhagavatam_bengali_explorer.html${returnTarget}">শ্রীমদ্ভাগবত কথা</a><a href="#contents">সূচিপত্র</a></header>
 <header class="article-hero"><p class="eyebrow">${eyebrow}</p><h1>${title}</h1>${deckHtml}${metadataHtml}</header>
 <main class="article-layout"><aside class="article-toc" id="contents" aria-label="পাঠের সূচিপত্র"><details${isShikha ? "" : " open"}><summary>এই পাঠের সূচি</summary><nav>${tocItems}</nav></details></aside><article id="article"><div class="article-part">${articleContent}</div><footer class="article-end"><p>এই পাঠটি শেষ করেছেন?</p><a href="../srimad_bhagavatam_bengali_explorer.html${returnTarget}">← ${returnLabel}</a></footer></article></main>
-<script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();${tocInitialization}</script></body></html>`;
+${hasMermaid ? renderMermaidViewer() : ""}<script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();${tocInitialization}</script>${hasMermaid ? '<script type="module" src="../assets/mermaid-diagrams.js"></script>' : ""}</body></html>`;
 }
 
 function renderStandaloneDetailedLessonArticle(lesson) {

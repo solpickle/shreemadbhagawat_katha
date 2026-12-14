@@ -35,6 +35,17 @@ This repository contains a Bengali educational website explaining Śrīmad Bhāg
 - Do not run unrelated tests or extensive repository-wide analysis unless necessary.
 - Report what changed and how it was verified.
 
+## Mermaid diagrams
+- Follow the shared implementation in `assets/mermaid.css` and `assets/mermaid-diagrams.js`, adapted from `solpickle/gourioboishnabdorshon_site`; do not add a second renderer or framework.
+- Use diagrams only when they clarify a relationship or sequence that is already explained in the article. Keep them near the relevant explanation, retain existing custom diagrams, and never use a chart in place of prose, a śloka, translation, or reference.
+- Preserve approved Bengali labels, graph relationships, captions, and scriptural citations exactly. Verify theology against the article and its cited source; flag a discrepancy rather than silently changing approved content.
+- Distinguish conceptual branches from chronological sequences. Use `TD` for chronology when appropriate; do not imply sequence between concepts that are not sequential.
+- Use the renderer's semantic pastel palette: saffron for the principal subject, sage for spiritual guidance or realization, blue for philosophical concepts, rose for bhakti or divine love, and stone for narrative/material conditions. Explicit approved node tones take precedence over automatic categorization.
+- Keep Mermaid source in generated markup produced by the builder/registry. Validate that each source heading anchor occurs exactly once; fail the build if it does not. Never patch only generated HTML or publish private source Markdown.
+- Reuse the shared viewer controls and accessible Bengali failure/retry state. Keep diagram overflow inside its own scroller, center diagrams that fit, and prevent page-level horizontal overflow. Do not shrink Bengali labels to force a wide chart to fit.
+- Run static validation and browser regression checks at 320, 360, 390, 430, 768, 1280, and 1440px. Check node text/tone and edge relationships, fit/scroll, viewer zoom/pan/reset/close, keyboard and Escape, failure/retry behavior, and existing custom diagrams. Capture representative mobile and desktop screenshots.
+- When building from private Markdown sources, preserve the source wording and order, keep those files outside Git, and verify the committed generated article contains only intended diagram/UI changes.
+
 ## Response style
 - Keep explanations concise.
 - Summarize modified files and important changes.

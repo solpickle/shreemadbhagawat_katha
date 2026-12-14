@@ -94,6 +94,16 @@ Before publishing a navigation change, inspect both numbered and unnumbered entr
 - Ensure interactive controls have visible focus states, accessible names, and comfortable touch targets. Do not rely on color alone to indicate selection or meaning.
 - Avoid emoji in headings and navigation unless the user asks for them.
 
+### Mermaid diagrams
+
+Use the shared `assets/mermaid.css` and `assets/mermaid-diagrams.js` implementation, following the visual and interaction source of truth in `solpickle/gourioboishnabdorshon_site`. Keep Mermaid assets local to this repository and preserve its pinned Mermaid version, initialization, typography, rounded nodes, curved connectors, spacing, semantic pastel colors, captions, expand control, and full-screen viewer. Do not introduce a frontend framework or a competing theme.
+
+Add a diagram only when an existing explanation contains relationships or chronology that benefit from a visual model. Place it beside that discussion, preserve all existing custom diagrams, and keep prose, ślokas, translations, and references as the authoritative content. Retain approved Bengali labels, links, titles, notes, and scripture citations. Check conceptual accuracy against the article and its cited scripture; report any discrepancy rather than silently revising the approved diagram. Use branches for related concepts and a flow sequence only for a real progression. Explicit semantic tone assignments override keyword-based defaults: saffron for the principal subject, sage for spiritual guidance or realization, blue for philosophical concepts, rose for bhakti or divine love, and stone for events or material conditions.
+
+Generate diagrams through the article builder/registry, never as manual-only edits to generated HTML. Require each insertion heading to match exactly once and fail the build if it does not. Keep raw Mermaid source hidden from readers; on rendering failure provide an accessible Bengali message and retry action. Center charts that fit; contain horizontal scrolling for wider charts; never cause page-level horizontal overflow or shrink Bengali labels until unreadable. The viewer must support accessible expand/close, focus restoration, zoom, fit, mouse/touch pan, keyboard navigation, and Escape, with unique SVG IDs when cloning.
+
+Validate source and generated HTML consistency, approved labels/relationships/tone mappings, and repeated-build idempotency. Run browser checks at 320, 360, 390, 430, 768, 1280, and 1440px for centering, scrolling, overflow, viewer controls, error/retry, navigation, and regressions to existing custom diagrams. Capture representative mobile and desktop screenshots. Private Markdown stays outside the public repository.
+
 ## Review checklist for each new article
 
 1. Compare rendered headings, paragraphs, lists, references, tables, and quotations against the supplied Markdown; preserve wording and order.

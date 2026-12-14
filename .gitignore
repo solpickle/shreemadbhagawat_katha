@@ -9,3 +9,5 @@ Thumbs.db
 raw_conversation.md
 BHAGAVATAM_CODEX_INTEGRATION.md
 content/
+test-results/
+playwright-report/
