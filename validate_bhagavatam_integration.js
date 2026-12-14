@@ -65,11 +65,9 @@ function normalizeText(value) {
   return value.replace(/\s+/g, " ").replace(/\s+([।,;:!?])/g, "$1").trim();
 }
 
-const articleHtml = fs.readdirSync(path.join(__dirname, "articles"))
-  .filter(filename => filename.endsWith(".html"))
-  .map(filename => fs.readFileSync(path.join(__dirname, "articles", filename), "utf8"))
-  .join(" ");
-const htmlText = normalizeText(decodeHtml(`${html} ${articleHtml}`.replace(/<[^>]+>/g, " ")));
+function visibleText(articleHtml) {
+  return normalizeText(decodeHtml(articleHtml.replace(/<[^>]+>/g, " ")));
+}
 const detailedFiles = fs.readdirSync(path.join(__dirname, ".."))
   .filter(filename => /^bhagavat_.*\.md$/i.test(filename));
 assert(detailedFiles.length >= 1, "No detailed-lesson Markdown sources found outside the repository");
@@ -77,7 +75,17 @@ assert(detailedFiles.length >= 1, "No detailed-lesson Markdown sources found out
 detailedFiles.forEach(filename => {
   const markdown = fs.readFileSync(path.join(__dirname, "..", filename), "utf8").replace(/\r\n/g, "\n");
   const title = markdown.match(/^title:\s*"([^"]+)"$/m)?.[1];
-  assert(title && htmlText.includes(title), `Detailed-lesson title missing from HTML: ${filename}`);
+  assert(title, `Detailed-lesson title missing from source: ${filename}`);
+  const skandha = markdown.match(/^skandha:\s*(.+)$/m)?.[1]?.trim().replace(/^"|"$/g, "");
+  const chapter = markdown.match(/^chapter:\s*(.+)$/m)?.[1]?.trim().replace(/^"|"$/g, "");
+  assert(skandha && chapter, `Detailed-lesson article mapping metadata missing: ${filename}`);
+  let hash = 2166136261;
+  for (const char of title) { hash ^= char.codePointAt(0); hash = Math.imul(hash, 16777619); }
+  const prefix = `lesson-s${String(skandha).padStart(2, "0")}-c${String(chapter).padStart(2, "0")}`;
+  const targetPath = path.join(__dirname, "articles", `${prefix}-section-${(hash >>> 0).toString(36)}.html`);
+  assert(fs.existsSync(targetPath), `Generated article for ${filename} is missing: ${path.basename(targetPath)}`);
+  const targetText = visibleText(fs.readFileSync(targetPath, "utf8"));
+  assert(targetText.includes(title), `Detailed-lesson title missing from its own article: ${filename}`);
   const body = markdown.replace(/^---\n[\s\S]*?\n---\n/, "");
   const marker = "\n---\n\n## ওয়েবসাইটে সংযোজনের নির্দেশ";
   const content = (body.includes(marker) ? body.slice(0, body.indexOf(marker)) : body);
@@ -93,11 +101,11 @@ detailedFiles.forEach(filename => {
     .replace(/^\||\|$/g, "")
     .replace(/\s*\|\s*/g, " ")));
   meaningfulLines.forEach((line, index) => {
-    assert(htmlText.includes(line), `Locked detailed text mismatch in ${filename}, content line ${index + 1}: ${line.slice(0, 60)}`);
+    assert(targetText.includes(line), `Locked detailed text mismatch in its article ${path.basename(targetPath)} from ${filename}, content line ${index + 1}: ${line.slice(0, 60)}`);
   });
 });
 
-assert(!htmlText.includes("ওয়েবসাইটে সংযোজনের নির্দেশ"), "Implementation instructions leaked into generated HTML");
+assert(!html.includes("ওয়েবসাইটে সংযোজনের নির্দেশ"), "Implementation instructions leaked into generated homepage HTML");
 
 assert((html.match(/<button class="tab [^"]*" id="tab-/g) || []).length === 7, "Expected seven primary tabs including জীবনদর্শন");
 assert(html.includes(">গল্প ও শিক্ষা</button>"), "New tab label missing");

@@ -5,6 +5,8 @@ const stage = dialog?.querySelector('.flowchart-stage');
 const pan = { x: 0, y: 0, scale: 1, minScale: .5, width: 0, height: 0, pointerId: null, lastX: 0, lastY: 0 };
 const rendered = new WeakSet();
 let renderSequence = 0;
+let mermaidLoadAttempt = 0;
+const rendering = new WeakMap();
 
 function clampPan() {
   if (!viewport) return;
@@ -38,19 +40,27 @@ function getSvgSize(svg) {
 }
 function uniqueSvgIds(svg) {
   const ids = new Map();
-  svg.querySelectorAll('[id]').forEach((node, index) => ids.set(node.id, `viewer-${index}-${node.id}`));
-  for (const node of [svg, ...svg.querySelectorAll('*')]) {
+  const nodes = [svg, ...svg.querySelectorAll('*')];
+  nodes.filter(node => node.id).forEach((node, index) => ids.set(node.id, `viewer-${renderSequence}-${index}-${node.id}`));
+  const escapeRegExp = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const node of nodes) {
     if (node.id && ids.has(node.id)) node.id = ids.get(node.id);
-    for (const attr of ['href', 'xlink:href', 'aria-labelledby', 'aria-describedby', 'clip-path', 'filter', 'mask', 'fill', 'stroke', 'marker-start', 'marker-mid', 'marker-end', 'style']) {
-      const value = node.getAttribute(attr);
-      if (!value) continue;
+    if (node.localName === 'style') {
+      let css = node.textContent;
+      for (const [oldId, newId] of ids) css = css.replace(new RegExp(`(?<![\\w-])#${escapeRegExp(oldId)}(?![\\w-])`, 'g'), `#${newId}`);
+      if (css !== node.textContent) node.textContent = css;
+    }
+    for (const attribute of [...node.attributes]) {
+      const { name, value } = attribute;
       let next = value;
       for (const [oldId, newId] of ids) {
-        next = next.replaceAll(`url(#${oldId})`, `url(#${newId})`);
-        if ((attr === 'href' || attr === 'xlink:href') && next === `#${oldId}`) next = `#${newId}`;
-        if (attr.startsWith('aria-')) next = next.split(/\s+/).map(id => id === oldId ? newId : id).join(' ');
+        const escaped = escapeRegExp(oldId);
+        next = next.replace(new RegExp(`url\\(\\s*(['"]?)#${escaped}\\1\\s*\\)`, 'g'), `url(#${newId})`);
+        if (name === 'href' || name === 'xlink:href') next = next === `#${oldId}` ? `#${newId}` : next;
+        if (name === 'aria-labelledby' || name === 'aria-describedby') next = next.split(/\s+/).map(id => id === oldId ? newId : id).join(' ');
+        if (name === 'style' || node.localName === 'style') next = next.replace(new RegExp(`(?<![\\w-])#${escaped}(?![\\w-])`, 'g'), `#${newId}`);
       }
-      if (next !== value) node.setAttribute(attr, next);
+      if (next !== value) node.setAttribute(name, next);
     }
   }
 }
@@ -116,14 +126,14 @@ function setTone(svg, figure) {
     node.setAttribute('data-tone', tone);
   });
 }
-function showFailure(figure, source, retry) {
+function showFailure(figure, source, retryDiagram) {
   figure.querySelector('pre.mermaid')?.remove(); figure.querySelector('svg')?.remove();
   const expand = figure.querySelector('[data-open-flowchart]'); if (expand) expand.disabled = true;
   let notice = figure.querySelector('.diagram-error');
   if (!notice) {
     notice = document.createElement('div'); notice.className = 'diagram-error'; notice.setAttribute('role', 'status');
     const message = document.createElement('span'); message.textContent = 'তত্ত্বচিত্রটি লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
-    const button = document.createElement('button'); button.type = 'button'; button.textContent = 'আবার চেষ্টা'; button.addEventListener('click', () => retry(figure, source));
+    const button = document.createElement('button'); button.type = 'button'; button.textContent = 'আবার চেষ্টা'; button.addEventListener('click', () => retryDiagram(figure, source));
     notice.append(message, button); figure.append(notice);
   }
   notice.hidden = false;
@@ -135,7 +145,7 @@ function setSvgDimensions(svg, figure) {
   figure.querySelector('.diagram-error')?.remove(); const expand = figure.querySelector('[data-open-flowchart]'); if (expand) expand.disabled = false;
   setTone(svg, figure); alignInlineSvg(figure, svg); rendered.add(figure);
 }
-function alignInlineSvg(figure, svg = figure.querySelector('.mermaid svg')) {
+function alignInlineSvg(figure, svg = figure.querySelector('.diagram-preview .mermaid svg')) {
   const viewport = figure.querySelector('.mermaid');
   if (!svg || !viewport) return;
   const { width } = getSvgSize(svg);
@@ -143,24 +153,30 @@ function alignInlineSvg(figure, svg = figure.querySelector('.mermaid svg')) {
   svg.style.marginInlineStart = oversized ? '0' : 'auto';
   svg.style.marginInlineEnd = oversized ? '0' : 'auto';
 }
-async function renderOne(figure, source, mermaid) {
-  if (rendered.has(figure)) return;
-  figure.querySelector('.diagram-error')?.remove();
-  const pre = figure.querySelector('pre.mermaid') || document.createElement('pre'); pre.className = 'mermaid'; pre.textContent = source; if (!pre.isConnected) figure.append(pre);
-  const expand = figure.querySelector('[data-open-flowchart]'); if (expand) expand.disabled = true;
-  try {
-    const result = await mermaid.render(`gbd-diagram-${++renderSequence}`, source);
-    const holder = document.createElement('div'); holder.innerHTML = result.svg;
-    const svg = holder.querySelector('svg'); if (!svg) throw new Error('Mermaid produced no SVG.');
-    const preview = document.createElement('div'); preview.className = 'mermaid'; preview.append(svg);
-    pre.replaceWith(preview); result.bindFunctions?.(svg); setSvgDimensions(svg, figure);
-  }
-  catch (error) { console.error('Could not render one Mermaid diagram:', error); showFailure(figure, source, retry); }
+function renderOne(figure, source, mermaid) {
+  if (rendered.has(figure)) return Promise.resolve();
+  if (rendering.has(figure)) return rendering.get(figure);
+  const operation = (async () => {
+    figure.querySelector('.diagram-error')?.remove();
+    const pre = figure.querySelector('pre.mermaid') || document.createElement('pre'); pre.className = 'mermaid'; pre.textContent = source; if (!pre.isConnected) figure.querySelector('.diagram-preview')?.append(pre);
+    const expand = figure.querySelector('[data-open-flowchart]'); if (expand) expand.disabled = true;
+    try {
+      const result = await mermaid.render(`gbd-diagram-${++renderSequence}`, source);
+      const holder = document.createElement('div'); holder.innerHTML = result.svg;
+      const svg = holder.querySelector('svg'); if (!svg) throw new Error('Mermaid produced no SVG.');
+      const preview = document.createElement('div'); preview.className = 'mermaid'; preview.append(svg);
+      pre.replaceWith(preview); result.bindFunctions?.(svg); setSvgDimensions(svg, figure);
+    } catch (error) { console.error('Could not render one Mermaid diagram:', error); showFailure(figure, source, retry); }
+  })();
+  rendering.set(figure, operation);
+  return operation.finally(() => { if (rendering.get(figure) === operation) rendering.delete(figure); });
 }
 let mermaidPromise;
-function loadMermaid() {
+function loadMermaid(forceFreshImport = false) {
   if (!mermaidPromise) {
-    mermaidPromise = import('https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs').then(async module => {
+    const versionedUrl = 'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs';
+    const moduleUrl = forceFreshImport ? `${versionedUrl}?retry=${++mermaidLoadAttempt}` : versionedUrl;
+    mermaidPromise = import(moduleUrl).then(async module => {
       await document.fonts.load('16px "Noto Serif Bengali"', 'গৌড়ীয় বৈষ্ণব দর্শন'); await document.fonts.ready;
       module.default.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', themeVariables: {
         fontFamily: 'Noto Serif Bengali, Nirmala UI, serif', fontSize: '16px', primaryColor: '#fbf2e8', primaryTextColor: '#282828', primaryBorderColor: '#bd6b40', lineColor: '#8b7662', edgeLabelBackground: '#fcfaf6', clusterBkg: '#fcfaf6', clusterBorder: '#dedbd4'
@@ -172,24 +188,36 @@ function loadMermaid() {
   return mermaidPromise;
 }
 async function retry(figure, source) {
-  try { const mermaid = await loadMermaid(); await renderOne(figure, source, mermaid); }
+  const notice = figure.querySelector('.diagram-error'); const button = notice?.querySelector('button');
+  if (button?.disabled || rendering.has(figure)) return;
+  if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
+  try { const mermaid = await loadMermaid(true); await renderOne(figure, source, mermaid); }
   catch (error) { console.error('Mermaid could not be loaded:', error); showFailure(figure, source, retry); }
-}
-async function renderVisible() {
-  try {
-    const mermaid = await loadMermaid();
-    for (const { figure, text } of diagramSources) if (figure.getClientRects().length) await renderOne(figure, text, mermaid);
-  } catch (error) {
-    console.error('Mermaid CDN or initialization failed:', error);
-    diagramSources.filter(({ figure }) => figure.getClientRects().length).forEach(({ figure, text }) => showFailure(figure, text, retry));
+  finally {
+    const retryButton = figure.querySelector('.diagram-error button');
+    if (retryButton) { retryButton.disabled = false; retryButton.removeAttribute('aria-busy'); }
   }
+}
+let visibleRenderPromise;
+async function renderVisible() {
+  if (visibleRenderPromise) return visibleRenderPromise;
+  visibleRenderPromise = (async () => {
+    try {
+      const mermaid = await loadMermaid();
+      for (const { figure, text } of diagramSources) if (figure.getClientRects().length) await renderOne(figure, text, mermaid);
+    } catch (error) {
+      console.error('Mermaid CDN or initialization failed:', error);
+      diagramSources.filter(({ figure }) => figure.getClientRects().length).forEach(({ figure, text }) => showFailure(figure, text, retry));
+    }
+  })().finally(() => { visibleRenderPromise = null; });
+  return visibleRenderPromise;
 }
 enableViewer();
 const diagramSources = figures.map(figure => ({ figure, text: figure.querySelector('pre.mermaid')?.textContent || '' }));
 for (const { figure, text } of diagramSources) figure.querySelectorAll('pre.mermaid').forEach(pre => { pre.dataset.sourceDiagram = text; });
 if ('ResizeObserver' in window) {
-  const diagramResizeObserver = new ResizeObserver(entries => entries.forEach(({ target }) => alignInlineSvg(target)));
-  figures.forEach(figure => { const viewport = figure.querySelector('.mermaid'); if (viewport) diagramResizeObserver.observe(viewport); });
+  const diagramResizeObserver = new ResizeObserver(entries => entries.forEach(({ target }) => alignInlineSvg(target.closest('.knowledge-diagram'))));
+  figures.forEach(figure => { const preview = figure.querySelector('.diagram-preview'); if (preview) diagramResizeObserver.observe(preview); });
 }
 document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => requestAnimationFrame(renderVisible)));
 renderVisible();

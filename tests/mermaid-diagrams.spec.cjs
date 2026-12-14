@@ -95,10 +95,114 @@ test('viewer supports zoom, pan, fit, keyboard, Escape and focus restoration', a
   await expect(expand).toBeFocused();
 });
 
+test('already-rendered diagrams realign and remain fully scrollable after viewport changes', async ({ page }) => {
+  const sequences = [[1280, 390], [390, 1280], [390, 768, 360]];
+  for (const widths of sequences) {
+    await page.setViewportSize({ width: widths[0], height: 900 });
+    await page.goto(articles[0].path);
+    const figure = page.locator('.knowledge-diagram').first();
+    await expect(figure.locator('svg')).toBeVisible();
+    for (const width of widths) {
+      if (width !== widths[0]) await page.setViewportSize({ width, height: 900 });
+      await expect.poll(async () => figure.locator('.mermaid svg').evaluate(svg => {
+        const preview = svg.closest('.mermaid');
+        const naturalWidth = svg.viewBox?.baseVal?.width || Number.parseFloat(svg.getAttribute('width'));
+        const expected = naturalWidth > preview.clientWidth + 1 ? '0px' : 'auto';
+        return (svg.style.marginInlineStart || getComputedStyle(svg).marginInlineStart) === expected;
+      })).toBe(true);
+      const metrics = await figure.evaluate(element => {
+        const preview = element.querySelector('.mermaid');
+        const svg = preview.querySelector('svg');
+        const svgRect = svg.getBoundingClientRect();
+        const viewportRect = preview.getBoundingClientRect();
+        return {
+          pageWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+          viewportWidth: preview.clientWidth,
+          scrollWidth: preview.scrollWidth,
+          svgWidth: svgRect.width,
+          svgLeft: svgRect.left,
+          viewportLeft: viewportRect.left,
+          centered: Math.abs((svgRect.left + svgRect.right) / 2 - (viewportRect.left + viewportRect.right) / 2) < 3,
+        };
+      });
+      expect(metrics.pageWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
+      if (metrics.svgWidth <= metrics.viewportWidth + 1) expect(metrics.centered).toBe(true);
+      else {
+        expect(Math.abs(metrics.svgLeft - metrics.viewportLeft)).toBeLessThan(2);
+        const scroll = await figure.locator('.mermaid').evaluate(element => {
+          element.scrollLeft = element.scrollWidth;
+          return { left: element.scrollLeft, max: element.scrollWidth - element.clientWidth, right: element.querySelector('svg').getBoundingClientRect().right, viewport: element.getBoundingClientRect().right };
+        });
+        expect(scroll.left).toBeGreaterThan(0);
+        expect(Math.abs(scroll.left - scroll.max)).toBeLessThanOrEqual(1);
+        expect(scroll.right).toBeLessThanOrEqual(scroll.viewport + 2);
+        await figure.locator('.mermaid').evaluate(element => { element.scrollLeft = 0; });
+      }
+    }
+  }
+});
+
+test('viewer clone remaps root and descendant SVG IDs without breaking references or styles', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(articles[0].path);
+  const figure = page.locator('.knowledge-diagram').first();
+  const sourceReferences = await figure.locator('svg').evaluate(svg => {
+    const ids = [svg, ...svg.querySelectorAll('*')].filter(element => element.id).map(element => element.id);
+    const styles = [...svg.querySelectorAll('style')].map(style => style.textContent);
+    return { ids, styleIds: ids.filter(id => styles.some(css => css.includes(`#${id}`))) };
+  });
+  await figure.locator('[data-open-flowchart]').click();
+  const viewerSvg = page.locator('#flowchart-viewer svg');
+  const result = await viewerSvg.evaluate(svg => {
+    const rootIds = [svg, ...svg.querySelectorAll('*')].filter(element => element.id).map(element => element.id);
+    const refs = [];
+    for (const node of [svg, ...svg.querySelectorAll('*')]) {
+      for (const attr of [...node.attributes]) {
+        for (const match of attr.value.matchAll(/url\(#([^\)]+)\)/g)) refs.push(match[1]);
+        if (attr.name === 'href' || attr.name === 'xlink:href') { const match = attr.value.match(/^#(.+)$/); if (match) refs.push(match[1]); }
+        if (attr.name === 'aria-labelledby' || attr.name === 'aria-describedby') refs.push(...attr.value.split(/\s+/));
+      }
+    }
+    const allIds = [...document.querySelectorAll('[id]')].map(element => element.id);
+    return {
+      rootId: svg.id,
+      ids: rootIds,
+      styleTexts: [...svg.querySelectorAll('style')].map(style => style.textContent),
+      allIdsUnique: new Set(allIds).size === allIds.length,
+      refsResolve: refs.every(id => rootIds.includes(id)),
+      markerCount: svg.querySelectorAll('marker[id]').length,
+      markerReferences: svg.querySelectorAll('[marker-start], [marker-mid], [marker-end]').length,
+      markerShapes: [...svg.querySelectorAll('marker')].reduce((count, marker) => count + marker.querySelectorAll('path, polygon').length, 0),
+      toneCounts: [...svg.querySelectorAll('.node[data-tone]')].map(node => node.getAttribute('data-tone')),
+      paths: svg.querySelectorAll('.edgePaths path').length,
+    };
+  });
+  expect(result.rootId).toBeTruthy();
+  expect(sourceReferences.ids).not.toContain(result.rootId);
+  expect(result.allIdsUnique).toBe(true);
+  expect(result.refsResolve).toBe(true);
+  const mappedStyleIds = sourceReferences.styleIds.map(id => result.ids[sourceReferences.ids.indexOf(id)]);
+  const cloneCssIds = result.styleTexts.flatMap(css => [...css.matchAll(/#([\w-]+)/g)].map(match => match[1]));
+  expect(mappedStyleIds.length).toBeGreaterThan(0);
+  for (const id of mappedStyleIds) expect(cloneCssIds).toContain(id);
+  expect(result.markerCount).toBeGreaterThan(0);
+  expect(result.markerReferences).toBeGreaterThan(0);
+  expect(result.markerShapes).toBeGreaterThan(0);
+  expect(result.paths).toBe(8);
+  expect(new Set(result.toneCounts).size).toBeGreaterThan(1);
+  await expect(page.locator('#flowchart-viewer')).toHaveJSProperty('open', true);
+  await page.locator('#flowchart-viewer [data-close-flowchart]').click();
+});
+
 test('Kapila custom map remains alongside the new Mermaid diagram', async ({ page }) => {
-  await page.goto(articles[1].path);
-  await expect(page.locator('.kapila-mind-map')).toHaveCount(1);
-  await expect(page.locator('.knowledge-diagram[data-mermaid-id="kapila-mind-orientations"] svg')).toBeVisible();
+  for (const [width, name] of [[390, 'mobile'], [1280, 'desktop']]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto(articles[1].path);
+    await expect(page.locator('.knowledge-diagram[data-mermaid-id="kapila-mind-orientations"] svg')).toBeVisible();
+    await expect(page.locator('.kapila-mind-map')).toHaveCount(1);
+    await page.screenshot({ path: `test-results/mermaid/kapila-placement-${name}-full.png`, fullPage: true });
+  }
 });
 
 test('viewer can be panned with touch input', async ({ page }) => {
@@ -120,8 +224,10 @@ test('viewer can be panned with touch input', async ({ page }) => {
   await page.locator('#flowchart-viewer [data-close-flowchart]').click();
 });
 
-test('Mermaid loading failure gives Bengali retry without exposing source', async ({ page }) => {
-  await page.route('https://cdn.jsdelivr.net/npm/mermaid@**', route => route.abort());
+test('blocked Mermaid import recovers after network restoration and retry', async ({ page }) => {
+  const cdn = 'https://cdn.jsdelivr.net/npm/mermaid@**';
+  const blockCdn = route => route.abort();
+  await page.route(cdn, blockCdn);
   await page.goto(articles[0].path);
   const figure = page.locator('.knowledge-diagram').first();
   const error = figure.locator('.diagram-error');
@@ -129,8 +235,29 @@ test('Mermaid loading failure gives Bengali retry without exposing source', asyn
   const retry = error.getByRole('button', { name: 'আবার চেষ্টা' });
   await expect(retry).toBeVisible();
   await expect(figure.locator('pre.mermaid')).toHaveCount(0);
+  await expect(figure).not.toContainText('flowchart TD');
+  await expect(figure.locator('svg')).toHaveCount(0);
+  await expect(figure.locator('[data-open-flowchart]')).toBeDisabled();
+  await page.unroute(cdn, blockCdn);
+  let retryRequests = 0;
+  await page.route(cdn, async route => {
+    const url = route.request().url();
+    if (url.includes('/mermaid.esm.min.mjs?retry=')) { retryRequests += 1; await new Promise(resolve => setTimeout(resolve, 300)); }
+    await route.continue();
+  });
   await retry.click();
-  await expect(error).toContainText('তত্ত্বচিত্রটি লোড করা যায়নি');
+  await expect(retry).toBeDisabled();
+  await retry.evaluate(button => { button.click(); button.click(); });
+  await expect(figure.locator('svg')).toBeVisible({ timeout: 60_000 });
+  await expect(figure.locator('.diagram-error')).toHaveCount(0);
+  await expect(figure.locator('[data-open-flowchart]')).toBeEnabled();
+  await expect(figure.locator('svg .node')).toHaveCount(9);
+  expect(retryRequests).toBe(1);
+  await expect(figure.locator('svg')).toHaveCount(1);
+  await figure.locator('[data-open-flowchart]').click();
+  await expect(page.locator('#flowchart-viewer')).toHaveJSProperty('open', true);
+  await expect(page.locator('#flowchart-viewer svg')).toBeVisible();
+  await page.locator('#flowchart-viewer [data-close-flowchart]').click();
 });
 
 test('article return links preserve browser back and forward navigation', async ({ page }) => {
