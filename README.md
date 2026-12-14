@@ -33,6 +33,9 @@ build_exact_explorer.js               মূল HTML builder
 build_vishnu_article.js               সচিত্র article builder ও source fidelity checks
 articles/vishnu-cosmology.html        স্বতন্ত্র পূর্ণাঙ্গ পাঠ
 assets/article.css                    article-এর editorial styling
+assets/mermaid.css                    shared responsive diagram styling ও viewer
+assets/mermaid-diagrams.js             shared Mermaid renderer ও accessible viewer
+mermaid-diagram-registry.cjs           approved diagrams, source anchors ও semantic labels
 assets/images/vishnu/                 article-এর স্থানীয় ছবিগুলো
 build_grantha_variant.js              alternative HTML builder
 srimad_bhagavatam_bengali_explorer.html
@@ -83,6 +86,9 @@ Alternative output parent directory-তে `srimad_bhagavatam_digital_grantha.ht
 
 ```powershell
 node validate_bhagavatam_integration.js
+node validate_static_site.js
+npm ci
+npm test
 ```
 
 Validator যা পরীক্ষা করে:
@@ -95,6 +101,8 @@ Validator যা পরীক্ষা করে:
 - generated browser JavaScript-এর syntax valid
 
 `validate_bhagavatam_integration.js` approved source Markdown-এর সঙ্গে পূর্ণ fidelity পরীক্ষা করে এবং তাই local workspace-এ চালানো হয়। GitHub Actions Markdown ছাড়াই `validate_static_site.js` চালিয়ে committed HTML, embedded story data, browser script ও font assets যাচাই করে।
+
+Mermaid diagrams are built from `mermaid-diagram-registry.cjs`; `npm test` validates registry placements and runs responsive Playwright checks for rendering, alignment, retry recovery, and viewer interactions.
 
 ## GitHub Pages deployment
 

@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: ["feat/step-01-reference-style-mermaid"]
+    branches: ["feat/step-01-reference-style-mermaid", "feat/step-02-mermaid-tattva"]
 
 permissions:
   contents: read

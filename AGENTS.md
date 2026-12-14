@@ -37,6 +37,8 @@ This repository contains a Bengali educational website explaining Śrīmad Bhāg
 
 ## Mermaid diagrams
 - Follow the shared implementation in `assets/mermaid.css` and `assets/mermaid-diagrams.js`, adapted from `solpickle/gourioboishnabdorshon_site`; do not add a second renderer or framework.
+- Whenever `assets/mermaid.css` or `assets/mermaid-diagrams.js` changes, increment `mermaidAssetVersion` in `build_exact_explorer.js` before rebuilding every generated Mermaid-enabled article, so deployed browsers request the changed assets.
+- The current registry and builder support one Mermaid diagram per article. Do not add multiple diagrams to an article until an approved need requires the builder and validator to be deliberately extended.
 - Use diagrams only when they clarify a relationship or sequence that is already explained in the article. Keep them near the relevant explanation, retain existing custom diagrams, and never use a chart in place of prose, a śloka, translation, or reference.
 - Preserve approved Bengali labels, graph relationships, captions, and scriptural citations exactly. Verify theology against the article and its cited source; flag a discrepancy rather than silently changing approved content.
 - Distinguish conceptual branches from chronological sequences. Use `TD` for chronology when appropriate; do not imply sequence between concepts that are not sequential.
@@ -47,7 +49,7 @@ This repository contains a Bengali educational website explaining Śrīmad Bhāg
 - Observe the stable `.diagram-preview` (or another container that survives Mermaid rendering) for width changes; always pass its enclosing `.knowledge-diagram` to alignment logic. Recheck fit-centering versus scroll-start alignment on resize without page reload, and make sure scrolling reaches both chart edges without page overflow or negative hidden content.
 - Guard each figure's rendering with an in-flight promise so retries, resize callbacks, and tab activation cannot duplicate Mermaid renders. A retry test must restore the failed network request and demonstrate a successful render; use a fresh URL for the same pinned Mermaid version if the browser cached a rejected module import.
 - When cloning an SVG into the viewer, remap its root ID and all descendant IDs and rewrite local URL, href, ARIA, inline-style, and embedded-style references. Verify that the clone's IDs are unique alongside the inline SVG and that references, connectors, arrowheads, semantic tones, and viewer operation remain intact.
-- Keep the approved diagram definitions in `mermaid-diagram-registry.cjs`; builder and static validator consume this registry, while Playwright independently asserts rendered labels, topology, tone, resize, retry, and viewer behavior. Record the exact reference repository commit used.
+- Keep approved diagram definitions in `mermaid-diagram-registry.cjs`; the registry is extensible and is the source of truth for every phase. Builder and static validator consume this registry, while Playwright independently asserts rendered labels, topology, tone, resize, retry, and viewer behavior. Record the exact reference repository commit used. When a later phase adds diagrams, preserve earlier entries and update aggregate validation counts without imposing a permanent pilot-only limit.
 - When building from private Markdown sources, preserve the source wording and order, keep those files outside Git, and verify the committed generated article contains only intended diagram/UI changes.
 
 ## Response style
