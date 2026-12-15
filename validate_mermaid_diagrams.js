@@ -10,9 +10,11 @@ const assetVersion = builder.match(/const mermaidAssetVersion = "([^"]+)";/)?.[1
 assert(assetVersion, 'Builder Mermaid asset version is missing');
 const stepOneIds = ['chotushloki-four-teachings', 'kapila-mind-orientations', 'bharata-three-births'];
 const stepTwoIds = ['three-purusha-functions', 'shiva-tattva-milk-curd-analogy', 'jiva-bondage-and-bhakti'];
-assert(diagrams.length === 6, `Expected six approved diagrams after Step 02, found ${diagrams.length}`);
+const stepThreeIds = ['puranjana-sense-attachment-bondage', 'dhruva-desire-to-devotion', 'ambarisha-durvasa-two-responses'];
+assert(diagrams.length === 9, `Expected nine approved diagrams after Step 03, found ${diagrams.length}`);
 assert(JSON.stringify(diagrams.slice(0, 3).map(item => item.id)) === JSON.stringify(stepOneIds), 'Step 01 diagrams must remain unchanged and in their original order');
-assert(JSON.stringify(diagrams.slice(3).map(item => item.id)) === JSON.stringify(stepTwoIds), 'Step 02 must add exactly its three approved diagrams');
+assert(JSON.stringify(diagrams.slice(3, 6).map(item => item.id)) === JSON.stringify(stepTwoIds), 'Step 02 must add exactly its three approved diagrams');
+assert(JSON.stringify(diagrams.slice(6).map(item => item.id)) === JSON.stringify(stepThreeIds), 'Step 03 must add exactly its three approved diagrams');
 assert(new Set(diagrams.map(item => item.id)).size === diagrams.length, 'Mermaid registry IDs must be unique');
 assert(new Set(diagrams.map(item => item.article)).size === diagrams.length, 'Each diagram must target its own article');
 
@@ -24,6 +26,9 @@ for (const diagram of diagrams) {
   assert(figure.includes(`data-mermaid-id="${diagram.id}"`), `${diagram.article}: diagram ID mismatch`);
   const source = decodeHtml(figure.match(/<pre class="mermaid" hidden>([\s\S]*?)<\/pre>/)?.[1] || '');
   assert(normalize(source) === normalize(diagram.source), `${diagram.article}: generated Mermaid source differs from registry`);
+  const declaredNodes = new Set([...source.matchAll(/\b([A-Z][A-Z0-9]*)\s*\["/g)].map(match => match[1]));
+  assert(declaredNodes.size === diagram.expected.nodes, `${diagram.article}: expected ${diagram.expected.nodes} Mermaid nodes`);
+  assert((source.match(/-->/g) || []).length === diagram.expected.edges, `${diagram.article}: expected ${diagram.expected.edges} Mermaid edges`);
   assert(figure.includes(`<strong>${diagram.title}</strong>`) && figure.includes(`<span>${diagram.scriptureCaption}</span>`), `${diagram.article}: title or scripture caption differs from registry`);
   if (diagram.supplementaryNote) assert(figure.includes(`<p class="diagram-note">${diagram.supplementaryNote}</p>`), `${diagram.article}: supplementary note missing`);
   const toneData = decodeHtml(figure.match(/data-node-tones="([^"]+)"/)?.[1] || '');
@@ -46,4 +51,4 @@ assert(renderer.includes("querySelector('.diagram-preview')"), 'Resize observati
 assert(renderer.includes('pre.hidden = true'), 'Raw Mermaid source must remain hidden while a retry is pending');
 const mermaidCss = fs.readFileSync(path.join(__dirname, 'assets/mermaid.css'), 'utf8');
 assert(mermaidCss.includes('pre.mermaid[hidden] { display: none !important; }'), 'Hidden Mermaid source must not be exposed by author styles');
-console.log(JSON.stringify({ diagrams: diagrams.length, stepOne: stepOneIds.length, stepTwo: stepTwoIds.length, sourceLabels: 'preserved', placements: 'valid', kapilaCustomDiagram: 'retained', runtime: 'Mermaid 12.4.1', referenceCommit }, null, 2));
+console.log(JSON.stringify({ diagrams: diagrams.length, stepOne: stepOneIds.length, stepTwo: stepTwoIds.length, stepThree: stepThreeIds.length, sourceLabels: 'preserved', placements: 'valid', kapilaCustomDiagram: 'retained', runtime: 'Mermaid 12.4.1', referenceCommit }, null, 2));
