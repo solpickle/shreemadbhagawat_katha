@@ -128,8 +128,16 @@ test('all approved Mermaid diagrams render cleanly at required viewports', async
           edgeCount: figure.querySelectorAll('svg .edgePaths path').length,
           edgeIds: [...figure.querySelectorAll('svg .edgePaths path')].map(path => path.id),
           dottedEdges: [...figure.querySelectorAll('svg .edgePaths path')].filter(path => {
-            const style = getComputedStyle(path);
-            return style.strokeDasharray && style.strokeDasharray !== 'none' && style.strokeDasharray !== '0px';
+            const dash = getComputedStyle(path).strokeDasharray;
+            const values = (dash && dash !== 'none' ? dash : '').split(/[\s,]+/).map(Number.parseFloat).filter(value => Number.isFinite(value) && value > 0);
+            const repeatedShortPattern = values.length >= 5 && values.slice(0, -1).every((value, index, pattern) => Math.abs(value - pattern[index % 2]) < 0.01);
+            return path.classList.contains('edge-pattern-dotted') && repeatedShortPattern;
+          }).map(path => path.id),
+          solidEdges: [...figure.querySelectorAll('svg .edgePaths path')].filter(path => {
+            const dash = getComputedStyle(path).strokeDasharray;
+            const values = (dash && dash !== 'none' ? dash : '').split(/[\s,]+/).map(Number.parseFloat).filter(value => Number.isFinite(value) && value > 0);
+            const repeatedShortPattern = values.length >= 5 && values.slice(0, -1).every((value, index, pattern) => Math.abs(value - pattern[index % 2]) < 0.01);
+            return path.classList.contains('edge-pattern-solid') && !repeatedShortPattern;
           }).map(path => path.id),
           edgeLabels: [...figure.querySelectorAll('svg .edgeLabel')].map(node => node.textContent.replace(/\s+/g, ' ').trim()),
           labels: [...figure.querySelectorAll('svg .node .nodeLabel')].map(node => node.textContent.replace(/\s+/g, ' ').trim()),
@@ -146,6 +154,7 @@ test('all approved Mermaid diagrams render cleanly at required viewports', async
       expect(result.edgeCount).toBe(article.edges);
       for (const pair of [...(expectedStepTwoEdges[article.key] || []), ...(expectedStepThreeEdges[article.key] || []), ...(expectedStepFourEdges[article.key] || [])]) expect(result.edgeIds.some(id => id.includes(`_${pair}_`)), `${article.key} is missing rendered edge ${pair}`).toBe(true);
       for (const pair of expectedDottedEdges[article.key] || []) expect(result.dottedEdges.some(id => id.includes(`_${pair}_`)), `${article.key} dotted edge ${pair} must render with a dash pattern`).toBe(true);
+      for (const pair of (expectedStepFourEdges[article.key] || []).filter(pair => !(expectedDottedEdges[article.key] || []).includes(pair))) expect(result.solidEdges.some(id => id.includes(`_${pair}_`)), `${article.key} ordinary edge ${pair} must retain a solid pattern`).toBe(true);
       expect(result.labels).toEqual(expect.arrayContaining(article.labels));
       if (article.edgeLabels) expect(result.edgeLabels).toEqual(expect.arrayContaining(article.edgeLabels));
       expect(Object.fromEntries(result.tones.map(({ label, tone }) => [label, tone]))).toEqual(article.tones);
@@ -234,9 +243,18 @@ test('all twelve approved diagrams preserve labels, edges and tones in the viewe
         labels: [...element.querySelectorAll('.node .nodeLabel')].map(node => node.textContent.replace(/\s+/g, ' ').trim()),
         tones: Object.fromEntries([...element.querySelectorAll('.node')].map(node => [node.querySelector('.nodeLabel')?.textContent.replace(/\s+/g, ' ').trim(), node.getAttribute('data-tone')])),
         edgeCount: element.querySelectorAll('.edgePaths path').length,
+        edgeIds: [...element.querySelectorAll('.edgePaths path')].map(path => path.id),
         dottedEdges: [...element.querySelectorAll('.edgePaths path')].filter(path => {
           const dash = getComputedStyle(path).strokeDasharray;
-          return dash && dash !== 'none' && dash !== '0px';
+          const values = (dash && dash !== 'none' ? dash : '').split(/[\s,]+/).map(Number.parseFloat).filter(value => Number.isFinite(value) && value > 0);
+          const repeatedShortPattern = values.length >= 5 && values.slice(0, -1).every((value, index, pattern) => Math.abs(value - pattern[index % 2]) < 0.01);
+          return path.classList.contains('edge-pattern-dotted') && repeatedShortPattern;
+        }).map(path => path.id),
+        solidEdges: [...element.querySelectorAll('.edgePaths path')].filter(path => {
+          const dash = getComputedStyle(path).strokeDasharray;
+          const values = (dash && dash !== 'none' ? dash : '').split(/[\s,]+/).map(Number.parseFloat).filter(value => Number.isFinite(value) && value > 0);
+          const repeatedShortPattern = values.length >= 5 && values.slice(0, -1).every((value, index, pattern) => Math.abs(value - pattern[index % 2]) < 0.01);
+          return path.classList.contains('edge-pattern-solid') && !repeatedShortPattern;
         }).map(path => path.id),
         connectorsVisible: [...element.querySelectorAll('.edgePaths path')].every(path => path.getAttribute('d') && getComputedStyle(path).visibility !== 'hidden'),
         edgeLabels: [...element.querySelectorAll('.edgeLabel')].map(label => {
@@ -254,6 +272,7 @@ test('all twelve approved diagrams preserve labels, edges and tones in the viewe
       expect(rendered.edgeCount).toBe(article.edges);
       expect(rendered.connectorsVisible).toBe(true);
       for (const pair of expectedDottedEdges[article.key] || []) expect(rendered.dottedEdges.some(id => id.includes(`_${pair}_`)), `${article.key} viewer dotted edge ${pair} must retain its dash pattern`).toBe(true);
+      for (const pair of (expectedStepFourEdges[article.key] || []).filter(pair => !(expectedDottedEdges[article.key] || []).includes(pair))) expect(rendered.solidEdges.some(id => id.includes(`_${pair}_`)), `${article.key} viewer ordinary edge ${pair} must retain a solid pattern`).toBe(true);
 
       if (reviewScreenshotCapture && article.key === 'ambarisha-durvasa-two-responses' && width === 390) {
         const screenshot = await viewer.locator('.flowchart-shell').screenshot({ path: 'docs/mermaid-review/step-03/ambarisha-durvasa-two-responses-viewer-mobile-390x844.png' });
