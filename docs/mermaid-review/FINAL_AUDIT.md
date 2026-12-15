@@ -3,7 +3,7 @@
 ## Executive summary
 
 - Audit branch starts at latest `main`, `629827095a66e6b0bff9c60f961f0d631fd20e15` (`6298270`, Step 04 merge).
-- Final audit commit: recorded after the audit commit is created.
+- Final audited commit: `dcf788d` before this report's final metadata-only commit.
 - The registry contains exactly twelve approved diagrams, three from each of Steps 01–04. No new diagram or article rewrite is included.
 - All twelve browser-rendered diagrams pass the existing Chromium responsive and viewer checks. Existing custom figures are retained. A targeted test now verifies the Uddhava and Radha dotted edges in both inline and expanded views.
 - One citation issue needs senior approval before the diagram caption is corrected. The approved Bengali label and graph remain unchanged.
