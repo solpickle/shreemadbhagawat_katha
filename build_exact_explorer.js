@@ -406,7 +406,8 @@ function sourceFallback(code) {
 
 function mermaidFigure(diagram) {
   const toneData = JSON.stringify(diagram.tones).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  return `<figure class="knowledge-diagram" data-mermaid-id="${diagram.id}" data-node-tones="${toneData}" aria-label="${escapeHtml(diagram.ariaLabel)}"><figcaption><strong>${escapeHtml(diagram.title)}</strong><span>${escapeHtml(diagram.scriptureCaption)}</span></figcaption><button type="button" class="diagram-expand" data-open-flowchart aria-haspopup="dialog" aria-controls="flowchart-viewer" disabled>⛶ বড় করে দেখুন</button><div class="diagram-preview"><pre class="mermaid" hidden>${escapeHtml(diagram.source)}</pre></div>${diagram.supplementaryNote ? `<p class="diagram-note">${escapeHtml(diagram.supplementaryNote)}</p>` : ""}</figure>`;
+  const sourceAnchor = diagram.sourceAnchor ? ` data-source-anchor="${escapeHtml(diagram.sourceAnchor)}"` : "";
+  return `<figure class="knowledge-diagram" data-mermaid-id="${diagram.id}"${sourceAnchor} data-node-tones="${toneData}" aria-label="${escapeHtml(diagram.ariaLabel)}"><figcaption><strong>${escapeHtml(diagram.title)}</strong><span>${escapeHtml(diagram.scriptureCaption)}</span></figcaption><button type="button" class="diagram-expand" data-open-flowchart aria-haspopup="dialog" aria-controls="flowchart-viewer" disabled>⛶ বড় করে দেখুন</button><div class="diagram-preview"><pre class="mermaid" hidden>${escapeHtml(diagram.source)}</pre></div>${diagram.supplementaryNote ? `<p class="diagram-note">${escapeHtml(diagram.supplementaryNote)}</p>` : ""}</figure>`;
 }
 
 function renderMermaidDiagram(id) {
@@ -417,6 +418,19 @@ function renderMermaidDiagram(id) {
 
 function renderMermaidViewer() {
   return `<dialog class="flowchart-viewer" id="flowchart-viewer" aria-labelledby="flowchart-title"><div class="flowchart-shell"><header class="flowchart-toolbar"><h2 id="flowchart-title">তত্ত্বচিত্র</h2><div><button type="button" data-zoom-out aria-label="চিত্র ছোট করুন">−</button><button type="button" data-zoom-in aria-label="চিত্র বড় করুন">+</button><button type="button" data-fit>পুরো চিত্র</button><button type="button" data-close-flowchart>বন্ধ করুন</button></div></header><div class="flowchart-viewport" tabindex="0" role="region" aria-label="চিত্রটি সরাতে তীরচিহ্ন ব্যবহার করুন; বড় বা ছোট করতে + ও − চাপুন"><div class="flowchart-stage"></div></div></div></dialog>`;
+}
+
+function countCodeFenceAnchors(markdown, anchor) {
+  const lines = markdown.split("\n");
+  let matches = 0;
+  for (let index = 0; index < lines.length; index += 1) {
+    if (!/^```/.test(lines[index])) continue;
+    const code = [];
+    index += 1;
+    while (index < lines.length && !/^```/.test(lines[index])) code.push(lines[index++]);
+    if (code[0]?.trim() === anchor) matches += 1;
+  }
+  return matches;
 }
 
 function responsiveDiagram(markup) {
@@ -794,11 +808,20 @@ function editConversations(markdown) {
 }
 
 function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
-  const mermaidSpec = mermaidDiagrams.find(diagram => diagram.prefix === prefix);
-  const mermaidBoundary = mermaidSpec && { heading: mermaidSpec.insertionHeading, render: () => renderMermaidDiagram(mermaidSpec.id) };
-  if (mermaidBoundary) {
-    const anchorCount = markdown.split("\n").filter(line => line.trim() === mermaidBoundary.heading).length;
-    if (anchorCount !== 1) throw new Error(`${prefix}: Mermaid insertion heading must occur exactly once; found ${anchorCount}: ${mermaidBoundary.heading}`);
+  const mermaidSpecs = mermaidDiagrams.filter(diagram => diagram.prefix === prefix);
+  const insertionCounts = new Map();
+  const replacementCounts = new Map();
+  for (const diagram of mermaidSpecs) {
+    if (diagram.insertionHeading) {
+      const anchorCount = markdown.split("\n").filter(line => line.trim() === diagram.insertionHeading).length;
+      if (anchorCount !== 1) throw new Error(`${prefix}: Mermaid insertion heading must occur exactly once; found ${anchorCount}: ${diagram.insertionHeading}`);
+      insertionCounts.set(diagram.id, 0);
+    }
+    if (diagram.sourceAnchor) {
+      const anchorCount = countCodeFenceAnchors(markdown, diagram.sourceAnchor);
+      if (anchorCount !== 1) throw new Error(`${prefix}: Mermaid replacement anchor must occur exactly once; found ${anchorCount}: ${diagram.sourceAnchor}`);
+      replacementCounts.set(diagram.id, 0);
+    }
   }
   if (prefix === "shlokas") return renderShlokaChapter(markdown, prefix);
   if (prefix === "intro" && !preserveSource) markdown = editIntroduction(markdown);
@@ -852,7 +875,13 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
       while (i < lines.length && !lines[i].startsWith("```")) code.push(lines[i++]);
       i++;
       const isDiagram = language === "text";
-      out.push(isDiagram ? responsiveDiagram(renderDiagram(code.join("\n"))) : `<div class="diagram-wrap prompt-wrap"><div class="diagram-label">মূল প্রশ্ন বা বক্তব্য</div><pre class="diagram"><code>${escapeHtml(code.join("\n"))}</code></pre></div>`);
+      const replacement = isDiagram && mermaidSpecs.find(diagram => diagram.sourceAnchor === code[0]?.trim());
+      if (replacement) {
+        replacementCounts.set(replacement.id, replacementCounts.get(replacement.id) + 1);
+        out.push(renderMermaidDiagram(replacement.id));
+      } else {
+        out.push(isDiagram ? responsiveDiagram(renderDiagram(code.join("\n"))) : `<div class="diagram-wrap prompt-wrap"><div class="diagram-label">মূল প্রশ্ন বা বক্তব্য</div><pre class="diagram"><code>${escapeHtml(code.join("\n"))}</code></pre></div>`);
+      }
       continue;
     }
 
@@ -860,7 +889,10 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
     if (heading) {
       const headingText = preserveSource ? heading[2] : withoutEmoji(heading[2]);
       const clean = headingText.replace(/\*\*/g, "").trim();
-      if (mermaidBoundary && line.trim() === mermaidBoundary.heading) out.push(mermaidBoundary.render());
+      for (const diagram of mermaidSpecs.filter(item => item.insertionHeading === line.trim())) {
+        insertionCounts.set(diagram.id, insertionCounts.get(diagram.id) + 1);
+        out.push(renderMermaidDiagram(diagram.id));
+      }
       if (prefix === "porichoy" && heading[1].length === 2) currentSection = clean;
       if (prefix === "porbo4" && heading[1].length === 2) { currentSection = clean; currentSubsection = ""; }
       if (prefix === "porbo4" && heading[1].length === 3) currentSubsection = clean;
@@ -1056,6 +1088,8 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
 
   if (prefix === "porichoy" || prefix === "chotushloki" || prefix === "krishnavishnu") combineEditorialParagraphs(out);
   if (skandhaStops.length) addSkandhaNavigation(out, skandhaStops);
+  for (const [id, count] of insertionCounts) if (count !== 1) throw new Error(`${prefix}: Mermaid insertion anchor rendered ${count} times for ${id}`);
+  for (const [id, count] of replacementCounts) if (count !== 1) throw new Error(`${prefix}: Mermaid replacement anchor rendered ${count} times for ${id}`);
   return { html: out.join("\n"), nav };
 }
 
@@ -1657,6 +1691,7 @@ const html = `<!DOCTYPE html>
 <meta property="og:title" content="শ্রীমদ্ভাগবত মহাপুরাণ — বাংলা জ্ঞানমানচিত্র">
 <meta property="og:description" content="শ্লোক, কথোপকথন, চরিত্র, সময়রেখা, গল্প ও শিক্ষার একটি বাংলা editorial পাঠসংস্করণ।">
 <title>শ্রীমদ্ভাগবত মহাপুরাণ — বাংলা জ্ঞানমানচিত্র</title>
+<link rel="stylesheet" href="assets/mermaid.css${mermaidAssetVersion}">
 <style>
 @font-face{font-family:"Noto Serif Bengali";src:url("assets/fonts/NotoSerifBengali-400.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Noto Serif Bengali";src:url("assets/fonts/NotoSerifBengali-500.ttf") format("truetype");font-weight:500;font-style:normal;font-display:swap}
@@ -1904,6 +1939,7 @@ const html = `<!DOCTYPE html>
 .diagram-canvas{width:100%;transform-origin:top left}
 .diagram-canvas.family-map{display:flex;flex-direction:column;align-items:center}
 .diagram-expand{display:none}
+.knowledge-diagram .diagram-expand{display:block}
 .diagram-viewer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#f8f6f1;color:#28221d}
 .diagram-viewer::backdrop{background:rgba(35,28,23,.55)}
 .diagram-viewer-shell{display:grid;grid-template-rows:auto minmax(0,1fr);width:100%;height:100%}
@@ -1975,6 +2011,7 @@ const html = `<!DOCTYPE html>
 <nav class="tabs" id="tabs" role="tablist" aria-label="প্রধান বিভাগ">${tabOrder.map((pageIndex,position)=>`<button class="tab ${position===0?"active":""}" id="tab-${pageIndex}" role="tab" aria-selected="${position===0}" aria-controls="page-${pageIndex}" tabindex="${position===0?0:-1}" data-tab="${pageIndex}">${rendered[pageIndex].title}</button>`).join("")}</nav>
 <div id="pages">${rendered.map((x,i)=>`<section class="page ${i===0?"active":""}" id="page-${i}" role="tabpanel" aria-labelledby="tab-${i}" ${i===0?"":"hidden"}><aside class="side" aria-label="এই বিভাগের সূচি">${x.storyModule?`<div data-story-skandha-nav><div class="side-title">১২ স্কন্ধ</div><nav class="story-side-nav" aria-label="স্কন্ধ নির্বাচন">${storyIntegration.skandhas.map((item,index)=>`<button type="button" class="${index===0?"active":""}" data-select-skandha="${item.number}" aria-pressed="${index===0}">${item.ordinal} স্কন্ধ</button>`).join("")}</nav></div>`:`<div class="desktop-toc"><div class="side-title">এই বিভাগের সূচি</div><input class="search" type="search" aria-label="এই বিভাগে খুঁজুন" placeholder="এই বিভাগে খুঁজুন…" data-search="${i}">${x.nav.map(n=>`<a href="#${n.id}">${n.title}</a>`).join("")}</div><details class="mobile-toc"><summary>এই বিভাগের সূচি</summary><div class="mobile-toc-links"><input class="search" type="search" aria-label="এই বিভাগে খুঁজুন" placeholder="এই বিভাগে খুঁজুন…" data-search="${i}">${x.nav.map(n=>`<a href="#${n.id}">${n.title}</a>`).join("")}</div></details>`}</aside><main class="main-content" id="main-${i}" tabindex="-1"><article class="content" data-content="${i}">${x.html}</article></main></section>`).join("")}</div>
 <dialog id="diagram-viewer" class="diagram-viewer" aria-labelledby="diagram-viewer-title" data-diagram-viewer><div class="diagram-viewer-shell"><header class="diagram-viewer-toolbar"><h2 id="diagram-viewer-title" class="diagram-viewer-title">কথোপকথনের প্রধান স্থাপত্য</h2><div class="diagram-viewer-controls"><button type="button" data-map-zoom-out aria-label="চিত্র ছোট করুন">−</button><button type="button" data-map-zoom-in aria-label="চিত্র বড় করুন">+</button><button type="button" data-map-fit>পুরো চিত্র</button><button type="button" data-map-close aria-label="চিত্র বন্ধ করুন">বন্ধ</button></div></header><div class="diagram-viewer-viewport" data-map-viewport tabindex="0" aria-label="চিত্র টেনে সরান বা দুই আঙুলে বড়-ছোট করুন"><div class="diagram-viewer-stage" data-map-stage></div></div></div></dialog>
+${renderMermaidViewer()}
 <footer>॥ ওঁ নমো ভগবতে বাসুদেবায় ॥<br>ঘটনার কালক্রম ও কথনের কালক্রম ইচ্ছাকৃতভাবে আলাদা রাখা হয়েছে।</footer>
 <script>
 const storyData=${JSON.stringify(storyIntegration).replace(/</g, "\\u003c")};
@@ -2372,6 +2409,7 @@ window.addEventListener('hashchange',()=>openHash(true));
 if(!openHash(false))activateTab(0);
 else requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start'}));
 </script>
+<script type="module" src="assets/mermaid-diagrams.js${mermaidAssetVersion}"></script>
 </body>
 </html>`;
 
