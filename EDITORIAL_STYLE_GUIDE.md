@@ -96,6 +96,8 @@ Before publishing a navigation change, inspect both numbered and unnumbered entr
 
 ### Mermaid diagrams
 
+`AGENTS.md` defines mandatory preservation, approval, and validation rules. This guide records the detailed editorial and visual conventions. `README.md` remains the source for setup and build commands.
+
 Use the shared `assets/mermaid.css` and `assets/mermaid-diagrams.js` implementation, following the visual and interaction source of truth in `solpickle/gourioboishnabdorshon_site`. Keep Mermaid assets local to this repository and preserve its pinned Mermaid version, initialization, typography, rounded nodes, curved connectors, spacing, semantic pastel colors, captions, expand control, and full-screen viewer. Do not introduce a frontend framework or a competing theme.
 
 Add a diagram only when an existing explanation contains relationships or chronology that benefit from a visual model. Place it beside that discussion, preserve all existing custom diagrams, and keep prose, ślokas, translations, and references as the authoritative content. Retain approved Bengali labels, links, titles, notes, and scripture citations. Check conceptual accuracy against the article and its cited scripture; report any discrepancy rather than silently revising the approved diagram. Use branches for related concepts and a flow sequence only for a real progression. Explicit semantic tone assignments override keyword-based defaults: saffron for the principal subject, sage for spiritual guidance or realization, blue for philosophical concepts, rose for bhakti or divine love, and stone for events or material conditions.
