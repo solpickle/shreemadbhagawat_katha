@@ -1485,6 +1485,7 @@ ${renderMermaidViewer()}<script type="module" src="../assets/mermaid-diagrams.js
 
 function renderStandaloneRadhaTattvaArticle() {
   const prefix = "radha";
+  const hasMermaid = mermaidDiagrams.some(diagram => diagram.prefix === prefix);
   const renderedArticle = markdownToHtml(radhaTattvaArticle.body, prefix, { preserveSource: true });
   const tocItems = renderedArticle.nav.filter(item => item.level === 2).map(item => {
     const numbered = item.title.match(/^([০-৯]+\.)\s*(.*)$/u);
@@ -1496,11 +1497,11 @@ function renderStandaloneRadhaTattvaArticle() {
   const title = inline(radhaTattvaArticle.title, true);
   const deck = inline(radhaTattvaArticle.deck, true);
   return `<!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(radhaTattvaArticle.deck)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css"></head>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | শ্রীমদ্ভাগবত কথা</title><meta name="description" content="${escapeHtml(radhaTattvaArticle.deck)}"><meta name="theme-color" content="#f8f6f1"><link rel="stylesheet" href="../assets/article.css">${hasMermaid ? `<link rel="stylesheet" href="../assets/mermaid.css${mermaidAssetVersion}">` : ""}</head>
 <body><a class="skip-link" href="#article">মূল লেখায় যান</a><div class="reading-progress" aria-hidden="true"></div><header class="article-topbar"><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরুন</a><a class="site-name" href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">শ্রীমদ্ভাগবত কথা</a><a href="#contents">সূচিপত্র</a></header>
 <header class="article-hero"><p class="eyebrow">তত্ত্বদর্শন · পর্ব ৭</p><h1>${title}</h1><p class="article-deck">${deck}</p><div class="article-meta-lines">${metadata}</div></header>
 <main class="article-layout"><aside class="article-toc" id="contents" aria-label="পাঠের সূচিপত্র"><details open><summary>এই পাঠের সূচি</summary><nav>${tocItems}</nav></details></aside><article id="article"><div class="article-part">${renderedArticle.html}</div><footer class="article-end"><p>এই পাঠটি শেষ করেছেন?</p><a href="../srimad_bhagavatam_bengali_explorer.html#detailed-lessons-title">← তত্ত্বদর্শনে ফিরে যান</a></footer></article></main>
-<script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();</script></body></html>`;
+${hasMermaid ? renderMermaidViewer() : ""}<script>const progress=document.querySelector('.reading-progress');function updateProgress(){const root=document.documentElement;const available=root.scrollHeight-root.clientHeight;progress.style.width=(available>0?root.scrollTop/available*100:0)+'%'}addEventListener('scroll',updateProgress,{passive:true});updateProgress();</script>${hasMermaid ? `<script type="module" src="../assets/mermaid-diagrams.js${mermaidAssetVersion}"></script>` : ""}</body></html>`;
 }
 
 function renderStandaloneSeriesArticle(article, prefix, partNumber) {

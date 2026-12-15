@@ -15,6 +15,11 @@ articles.push(
   { path: '/articles/dhruva-bhakti-journey.html', key: 'dhruva-desire-to-devotion', nodes: 6, edges: 5, labels: ['সকাম ভক্তির সূচনা — জাগতিক প্রাপ্তির আকাঙ্ক্ষা', 'গুরুর আশ্রয় ও নির্দেশ', 'আন্তরিক ভগবৎসাধনা', 'ভগবানের দর্শন ও মহিমার উপলব্ধি', 'পূর্বের কামনার তুচ্ছতা উপলব্ধি', 'ভগবৎপ্রাপ্তিকেই পরম সম্পদ মনে করা'], tones: { 'সকাম ভক্তির সূচনা — জাগতিক প্রাপ্তির আকাঙ্ক্ষা': 'stone', 'গুরুর আশ্রয় ও নির্দেশ': 'sage', 'আন্তরিক ভগবৎসাধনা': 'rose', 'ভগবানের দর্শন ও মহিমার উপলব্ধি': 'saffron', 'পূর্বের কামনার তুচ্ছতা উপলব্ধি': 'blue', 'ভগবৎপ্রাপ্তিকেই পরম সম্পদ মনে করা': 'rose' } },
   { path: '/articles/shikha-porbo-8-ambarisha-durvasa.html', key: 'ambarisha-durvasa-two-responses', nodes: 12, edges: 12, labels: ['একটি প্রতিকূল পরিস্থিতি — একাদশী ও দ্বাদশীর ব্রতসংকট', 'দুর্বাসা মুনি', 'অম্বরীষ মহারাজ', 'ব্যক্তিগত অপমানবোধ', 'ক্রোধ ও প্রতিশোধস্পৃহা', 'আক্রমণ ও নিজের কর্মের সংকট', 'ভুল উপলব্ধি ও ক্ষমাপ্রার্থনা', 'ভগবৎনির্ভরতা ও আত্মসংযম', 'প্রতিশোধ থেকে বিরত থাকা', 'দুর্বাসার মঙ্গলের জন্য প্রার্থনা', 'ক্ষমা ও অতিথিসেবা', 'সংঘাতের অবসান ও পুনর্মিলন'], tones: { 'একটি প্রতিকূল পরিস্থিতি — একাদশী ও দ্বাদশীর ব্রতসংকট': 'blue', 'দুর্বাসা মুনি': 'stone', 'অম্বরীষ মহারাজ': 'saffron', 'ব্যক্তিগত অপমানবোধ': 'stone', 'ক্রোধ ও প্রতিশোধস্পৃহা': 'stone', 'আক্রমণ ও নিজের কর্মের সংকট': 'stone', 'ভুল উপলব্ধি ও ক্ষমাপ্রার্থনা': 'sage', 'ভগবৎনির্ভরতা ও আত্মসংযম': 'sage', 'প্রতিশোধ থেকে বিরত থাকা': 'sage', 'দুর্বাসার মঙ্গলের জন্য প্রার্থনা': 'rose', 'ক্ষমা ও অতিথিসেবা': 'rose', 'সংঘাতের অবসান ও পুনর্মিলন': 'sage' } }
 );
+articles.push(
+  { path: '/articles/uddhava-gita-path.html', key: 'uddhava-jnana-vairagya-bhakti', nodes: 6, edges: 9, edgeLabels: ['জ্ঞান প্রকাশিত হয়', 'বৈরাগ্য প্রকাশিত হয়'], labels: ['শ্রীকৃষ্ণের উপদেশ — উদ্ধবগীতা', 'জ্ঞান — আত্মস্বরূপের উপলব্ধি', 'বৈরাগ্য — জড়বিষয়ে অনাসক্তি', 'ভক্তি — ভগবানের প্রতি প্রেমময় সেবা', 'ভগবৎকেন্দ্রিক জীবন', 'ভগবানের প্রতি আত্মনিবেদন'], tones: { 'শ্রীকৃষ্ণের উপদেশ — উদ্ধবগীতা': 'saffron', 'জ্ঞান — আত্মস্বরূপের উপলব্ধি': 'blue', 'বৈরাগ্য — জড়বিষয়ে অনাসক্তি': 'sage', 'ভক্তি — ভগবানের প্রতি প্রেমময় সেবা': 'rose', 'ভগবৎকেন্দ্রিক জীবন': 'rose', 'ভগবানের প্রতি আত্মনিবেদন': 'sage' } },
+  { path: '/articles/radha-mahaprabhu-prema-tattva.html', key: 'radha-prema-mahabhava', nodes: 9, edges: 8, edgeLabels: ['রাধারাণীতে অনন্য পূর্ণতা'], labels: ['প্রেম — কৃষ্ণের প্রতি গভীর দিব্য অনুরাগ', 'স্নেহ — প্রেমের আরও নিবিড়তা', 'মান — অন্তরঙ্গ প্রেমের বিশেষ বক্রতা', 'প্রণয় — গভীর বিশ্বাস ও অন্তরঙ্গতা', 'রাগ — প্রেমের অত্যন্ত গভীর আকর্ষণ', 'অনুরাগ — প্রিয়তমকে নিত্যনতুনভাবে অনুভব', 'ভাব — দিব্য প্রেমের উৎকৃষ্ট প্রকাশ', 'মহাভাব — দিব্য প্রেমের অত্যন্ত উৎকৃষ্ট অবস্থা', 'মাদনাখ্য মহাভাব — শ্রীমতী রাধারাণীর অনন্য প্রেম'], tones: { 'প্রেম — কৃষ্ণের প্রতি গভীর দিব্য অনুরাগ': 'rose', 'স্নেহ — প্রেমের আরও নিবিড়তা': 'rose', 'মান — অন্তরঙ্গ প্রেমের বিশেষ বক্রতা': 'rose', 'প্রণয় — গভীর বিশ্বাস ও অন্তরঙ্গতা': 'rose', 'রাগ — প্রেমের অত্যন্ত গভীর আকর্ষণ': 'rose', 'অনুরাগ — প্রিয়তমকে নিত্যনতুনভাবে অনুভব': 'rose', 'ভাব — দিব্য প্রেমের উৎকৃষ্ট প্রকাশ': 'rose', 'মহাভাব — দিব্য প্রেমের অত্যন্ত উৎকৃষ্ট অবস্থা': 'rose', 'মাদনাখ্য মহাভাব — শ্রীমতী রাধারাণীর অনন্য প্রেম': 'saffron' } },
+  { path: '/articles/vrindavan-rasa-gopigita.html', key: 'krishna-five-principal-rasas', nodes: 11, edges: 10, labels: ['শ্রীকৃষ্ণ — প্রেমের পরম বিষয়', 'শান্তরস', 'দাস্যরস', 'সখ্যরস', 'বাৎসল্যরস', 'মাধুর্যরস', 'শান্তনিষ্ঠা ও জড়তৃষ্ণার ত্যাগ', 'সেবক ও প্রভুর সম্পর্ক', 'বন্ধুত্ব ও অন্তরঙ্গতা', 'সন্তানের প্রতি স্নেহ ও পালন', 'প্রিয়তমের প্রতি অন্তরঙ্গ প্রেম'], tones: { 'শ্রীকৃষ্ণ — প্রেমের পরম বিষয়': 'saffron', 'শান্তরস': 'sage', 'শান্তনিষ্ঠা ও জড়তৃষ্ণার ত্যাগ': 'sage', 'দাস্যরস': 'rose', 'সেবক ও প্রভুর সম্পর্ক': 'rose', 'সখ্যরস': 'rose', 'বন্ধুত্ব ও অন্তরঙ্গতা': 'rose', 'বাৎসল্যরস': 'rose', 'সন্তানের প্রতি স্নেহ ও পালন': 'rose', 'মাধুর্যরস': 'rose', 'প্রিয়তমের প্রতি অন্তরঙ্গ প্রেম': 'rose' } }
+);
 const widths = [320, 360, 390, 430, 768, 1280, 1440];
 const expectedStepTwoEdges = {
   'three-purusha-functions': ['A_B', 'A_C', 'A_D', 'B_E', 'C_F', 'D_G'],
@@ -26,11 +31,82 @@ const expectedStepThreeEdges = {
   'dhruva-desire-to-devotion': ['A_B', 'B_C', 'C_D', 'D_E', 'E_F'],
   'ambarisha-durvasa-two-responses': ['A_B', 'A_C', 'B_D', 'D_E', 'E_F', 'F_G', 'C_H', 'H_I', 'I_J', 'J_K', 'G_L', 'K_L']
 };
+const expectedStepFourEdges = {
+  'uddhava-jnana-vairagya-bhakti': ['A_B', 'A_C', 'A_D', 'B_E', 'C_E', 'D_E', 'E_F', 'D_B', 'D_C'],
+  'radha-prema-mahabhava': ['A_B', 'B_C', 'C_D', 'D_E', 'E_F', 'F_G', 'G_H', 'H_I'],
+  'krishna-five-principal-rasas': ['A_B', 'A_C', 'A_D', 'A_E', 'A_F', 'B_G', 'C_H', 'D_I', 'E_J', 'F_K']
+};
+const reviewScreenshotCapture = process.env.MERMAID_REVIEW_SCREENSHOTS === '1';
+
+async function diagramLabelGeometry(viewer, labels) {
+  return viewer.locator('.flowchart-stage svg').evaluate((svg, expectedLabels) => {
+    const normalize = value => value.replace(/\s+/g, ' ').trim();
+    const viewport = svg.closest('.flowchart-viewport').getBoundingClientRect();
+    const nodes = [...svg.querySelectorAll('.node')];
+    const measurements = expectedLabels.map(expected => {
+      const node = nodes.find(candidate => normalize(candidate.querySelector('.nodeLabel')?.textContent || '') === expected);
+      if (!node) return { label: expected, missing: true };
+      const label = node.querySelector('.nodeLabel');
+      const nodeBox = node.getBoundingClientRect();
+      const labelBox = label.getBoundingClientRect();
+      const inset = 3;
+      return {
+        label: expected,
+        node: { left: nodeBox.left, right: nodeBox.right, top: nodeBox.top, bottom: nodeBox.bottom, width: nodeBox.width, height: nodeBox.height },
+        text: { left: labelBox.left, right: labelBox.right, top: labelBox.top, bottom: labelBox.bottom, width: labelBox.width, height: labelBox.height },
+        completeNodeInsideViewer: nodeBox.left >= viewport.left + inset && nodeBox.right <= viewport.right - inset && nodeBox.top >= viewport.top + inset && nodeBox.bottom <= viewport.bottom - inset,
+        labelInsideNode: labelBox.left >= nodeBox.left - inset && labelBox.right <= nodeBox.right + inset && labelBox.top >= nodeBox.top - inset && labelBox.bottom <= nodeBox.bottom + inset,
+        labelFitsViewer: labelBox.width <= viewport.width - 8 && labelBox.height <= viewport.height - 8
+      };
+    });
+    const transform = getComputedStyle(svg.closest('.flowchart-stage')).transform;
+    return { viewport: { left: viewport.left, right: viewport.right, top: viewport.top, bottom: viewport.bottom, width: viewport.width, height: viewport.height }, measurements, scale: transform === 'none' ? 1 : new DOMMatrix(transform).a };
+  }, labels);
+}
+
+async function zoomForReadableLabels(viewer, labels, minScale = 0.85) {
+  const zoomIn = viewer.getByRole('button', { name: 'চিত্র বড় করুন' });
+  for (let attempt = 0; attempt < 14; attempt += 1) {
+    const geometry = await diagramLabelGeometry(viewer, labels);
+    if (geometry.scale >= minScale && geometry.measurements.every(item => !item.missing && item.labelFitsViewer)) return geometry;
+    await zoomIn.click();
+  }
+  return diagramLabelGeometry(viewer, labels);
+}
+
+async function panLabelsFullyIntoView(page, viewer, labels) {
+  const viewport = viewer.locator('.flowchart-viewport');
+  let geometry = await diagramLabelGeometry(viewer, labels);
+  for (let attempt = 0; attempt < 12 && !geometry.measurements.every(item => item.completeNodeInsideViewer && item.labelInsideNode); attempt += 1) {
+    const box = await viewport.boundingBox();
+    const targetBoxes = geometry.measurements.filter(item => !item.missing).map(item => item.node);
+    const left = Math.min(...targetBoxes.map(box => box.left));
+    const right = Math.max(...targetBoxes.map(box => box.right));
+    const top = Math.min(...targetBoxes.map(box => box.top));
+    const bottom = Math.max(...targetBoxes.map(box => box.bottom));
+    const dx = Math.max(-320, Math.min(320, box.x + box.width / 2 - (left + right) / 2));
+    const dy = Math.max(-320, Math.min(320, box.y + box.height / 2 - (top + bottom) / 2));
+    if (Math.abs(dx) < 2 && Math.abs(dy) < 2) break;
+    await pageMouseDrag(page, viewer, dx, dy);
+    geometry = await diagramLabelGeometry(viewer, labels);
+  }
+  return diagramLabelGeometry(viewer, labels);
+}
+
+async function pageMouseDrag(page, viewer, dx, dy) {
+  const box = await viewer.locator('.flowchart-viewport').boundingBox();
+  const startX = box.x + box.width / 2;
+  const startY = box.y + box.height / 2;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + dx, startY + dy, { steps: 4 });
+  await page.mouse.up();
+}
 
 test('all approved Mermaid diagrams render cleanly at required viewports', async ({ page }) => {
   for (const article of articles) {
     for (const width of widths) {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto(article.path);
       const figure = page.locator(`.knowledge-diagram[data-mermaid-id="${article.key}"]`);
       await expect(figure.locator('svg')).toBeVisible();
@@ -60,7 +136,7 @@ test('all approved Mermaid diagrams render cleanly at required viewports', async
       expect(result.documentWidth, `${article.path} overflows at ${width}px`).toBeLessThanOrEqual(result.clientWidth + 1);
       expect(result.nodeCount).toBe(article.nodes);
       expect(result.edgeCount).toBe(article.edges);
-      for (const pair of [...(expectedStepTwoEdges[article.key] || []), ...(expectedStepThreeEdges[article.key] || [])]) expect(result.edgeIds.some(id => id.includes(`_${pair}_`)), `${article.key} is missing rendered edge ${pair}`).toBe(true);
+      for (const pair of [...(expectedStepTwoEdges[article.key] || []), ...(expectedStepThreeEdges[article.key] || []), ...(expectedStepFourEdges[article.key] || [])]) expect(result.edgeIds.some(id => id.includes(`_${pair}_`)), `${article.key} is missing rendered edge ${pair}`).toBe(true);
       expect(result.labels).toEqual(expect.arrayContaining(article.labels));
       if (article.edgeLabels) expect(result.edgeLabels).toEqual(expect.arrayContaining(article.edgeLabels));
       expect(Object.fromEntries(result.tones.map(({ label, tone }) => [label, tone]))).toEqual(article.tones);
@@ -73,9 +149,14 @@ test('all approved Mermaid diagrams render cleanly at required viewports', async
         if (article.key === 'three-purusha-functions' || article.key === 'shiva-tattva-milk-curd-analogy' || article.key === 'jiva-bondage-and-bhakti') {
           await figure.screenshot({ path: `test-results/mermaid/${article.key}-${width}px.png` });
         }
-        if (expectedStepThreeEdges[article.key]) {
-          const size = width === 390 ? 'mobile-390x844' : 'desktop-1280x900';
-          await page.screenshot({ path: `docs/mermaid-review/step-03/${article.key}-${size}.png` });
+        if (reviewScreenshotCapture && (width === 390 || width === 1280)) {
+          const step = expectedStepThreeEdges[article.key] ? 'step-03' : expectedStepFourEdges[article.key] ? 'step-04' : null;
+          if (step) {
+            const size = width === 390 ? 'mobile-390x844' : 'desktop-1280x900';
+            const screenshot = await page.screenshot({ path: `docs/mermaid-review/${step}/${article.key}-${size}.png` });
+            expect(screenshot.readUInt32BE(16)).toBe(width);
+            expect(screenshot.readUInt32BE(20)).toBe(width === 390 ? 844 : 900);
+          }
         }
         await page.screenshot({ path: `test-results/mermaid/${article.key}-${width}px-full.png` });
       }
@@ -126,7 +207,7 @@ test('viewer supports zoom, pan, fit, keyboard, Escape and focus restoration', a
   await expect(expand).toBeFocused();
 });
 
-test('all nine approved diagrams preserve labels, edges and tones in the viewer on mobile and desktop', async ({ page }) => {
+test('all twelve approved diagrams preserve labels, edges and tones in the viewer on mobile and desktop', async ({ page }) => {
   for (const article of articles) {
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
@@ -160,8 +241,13 @@ test('all nine approved diagrams preserve labels, edges and tones in the viewer 
       expect(rendered.edgeCount).toBe(article.edges);
       expect(rendered.connectorsVisible).toBe(true);
 
-      if (article.key === 'ambarisha-durvasa-two-responses' && width === 390) {
+      if (reviewScreenshotCapture && article.key === 'ambarisha-durvasa-two-responses' && width === 390) {
         const screenshot = await viewer.locator('.flowchart-shell').screenshot({ path: 'docs/mermaid-review/step-03/ambarisha-durvasa-two-responses-viewer-mobile-390x844.png' });
+        expect(screenshot.readUInt32BE(16)).toBe(390);
+        expect(screenshot.readUInt32BE(20)).toBe(844);
+      }
+      if (reviewScreenshotCapture && article.key === 'krishna-five-principal-rasas' && width === 390) {
+        const screenshot = await viewer.locator('.flowchart-shell').screenshot({ path: 'docs/mermaid-review/step-04/krishna-five-principal-rasas-viewer-fit-mobile-390x844.png' });
         expect(screenshot.readUInt32BE(16)).toBe(390);
         expect(screenshot.readUInt32BE(20)).toBe(844);
       }
@@ -205,7 +291,7 @@ test('all nine approved diagrams preserve labels, edges and tones in the viewer 
   }
 });
 
-test('Ambarisha–Durvasa mobile viewer can reach both branches and their shared resolution', async ({ page }) => {
+test('mobile viewer pans complete Ambarisha–Durvasa labels into view', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/articles/shikha-porbo-8-ambarisha-durvasa.html');
   const figure = page.locator('.knowledge-diagram[data-mermaid-id="ambarisha-durvasa-two-responses"]');
@@ -214,37 +300,93 @@ test('Ambarisha–Durvasa mobile viewer can reach both branches and their shared
   await expand.click();
 
   const viewer = page.locator('#flowchart-viewer');
-  const viewport = viewer.locator('.flowchart-viewport');
   const svg = viewer.locator('.flowchart-stage svg');
   await expect(svg.locator('.node')).toHaveCount(12);
-  const box = await viewport.boundingBox();
-  const visibleLabels = () => svg.evaluate((element, view) => [...element.querySelectorAll('.node')].flatMap(node => {
-    const rect = node.getBoundingClientRect();
-    const visible = rect.right > view.left && rect.left < view.right && rect.bottom > view.top && rect.top < view.bottom;
-    return visible ? [node.querySelector('.nodeLabel')?.textContent.replace(/\s+/g, ' ').trim()] : [];
-  }), { left: box.x, right: box.x + box.width, top: box.y, bottom: box.y + box.height });
-
-  for (let i = 0; i < 4; i++) await viewer.getByRole('button', { name: 'চিত্র বড় করুন' }).click();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 + 1000, box.y + box.height / 2);
-  await page.mouse.up();
-  expect(await visibleLabels()).toContain('দুর্বাসা মুনি');
-
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 - 2000, box.y + box.height / 2);
-  await page.mouse.up();
-  expect(await visibleLabels()).toContain('অম্বরীষ মহারাজ');
-
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 2500);
-  await page.mouse.up();
-  expect(await visibleLabels()).toContain('সংঘাতের অবসান ও পুনর্মিলন');
+  const targets = ['দুর্বাসা মুনি', 'অম্বরীষ মহারাজ', 'সংঘাতের অবসান ও পুনর্মিলন'];
+  const readable = await zoomForReadableLabels(viewer, targets, 0.85);
+  expect(readable.scale).toBeGreaterThanOrEqual(0.85);
+  for (const label of targets) {
+    const geometry = await panLabelsFullyIntoView(page, viewer, [label]);
+    expect(geometry.measurements[0].missing, `${label} node should exist`).toBeFalsy();
+    expect(geometry.measurements[0].completeNodeInsideViewer, `${label} complete node and label should be visible after panning`).toBe(true);
+    expect(geometry.measurements[0].labelInsideNode, `${label} text should not be clipped by its node`).toBe(true);
+    expect(geometry.measurements[0].labelFitsViewer, `${label} label should fit within the viewer`).toBe(true);
+  }
   await viewer.getByRole('button', { name: 'পুরো চিত্র' }).click();
   await viewer.getByRole('button', { name: 'বন্ধ করুন' }).click();
   await expect(expand).toBeFocused();
+});
+
+test('Step 04 mobile viewers reach the outer Panchorasa branches and the Mahabhava culmination', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/articles/vrindavan-rasa-gopigita.html');
+  const rasaFigure = page.locator('.knowledge-diagram[data-mermaid-id="krishna-five-principal-rasas"]');
+  const rasaExpand = rasaFigure.locator('[data-open-flowchart]');
+  await expect(rasaExpand).toBeEnabled();
+  await rasaExpand.click();
+  const rasaViewer = page.locator('#flowchart-viewer');
+  const rasaSvg = rasaViewer.locator('.flowchart-stage svg');
+  await expect(rasaSvg.locator('.node')).toHaveCount(11);
+  await expect(rasaSvg.locator('.edgePaths path')).toHaveCount(10);
+
+  const outerLabels = ['শান্তরস', 'শান্তনিষ্ঠা ও জড়তৃষ্ণার ত্যাগ', 'মাধুর্যরস', 'প্রিয়তমের প্রতি অন্তরঙ্গ প্রেম'];
+  const rasaReadable = await zoomForReadableLabels(rasaViewer, outerLabels, 0.85);
+  expect(rasaReadable.scale).toBeGreaterThanOrEqual(0.85);
+  for (const [index, label] of outerLabels.entries()) {
+    const geometry = await panLabelsFullyIntoView(page, rasaViewer, [label]);
+    const result = geometry.measurements[0];
+    expect(result.missing, `${label} node should exist`).toBeFalsy();
+    expect(result.completeNodeInsideViewer, `${label} complete outer-branch node should be reachable`).toBe(true);
+    expect(result.labelInsideNode, `${label} should not be clipped by its SVG node`).toBe(true);
+    expect(result.labelFitsViewer, `${label} should fit inside the viewer`).toBe(true);
+    if (reviewScreenshotCapture && index === 0) {
+      const screenshot = await rasaViewer.locator('.flowchart-shell').screenshot({ path: 'docs/mermaid-review/step-04/krishna-five-principal-rasas-viewer-left-branch-mobile-390x844.png' });
+      expect(screenshot.readUInt32BE(16)).toBe(390);
+      expect(screenshot.readUInt32BE(20)).toBe(844);
+    }
+    if (reviewScreenshotCapture && index === outerLabels.length - 1) {
+      const screenshot = await rasaViewer.locator('.flowchart-shell').screenshot({ path: 'docs/mermaid-review/step-04/krishna-five-principal-rasas-viewer-right-branch-mobile-390x844.png' });
+      expect(screenshot.readUInt32BE(16)).toBe(390);
+      expect(screenshot.readUInt32BE(20)).toBe(844);
+    }
+  }
+  await rasaViewer.getByRole('button', { name: 'বন্ধ করুন' }).click();
+  await expect(rasaExpand).toBeFocused();
+
+  await page.goto('/articles/radha-mahaprabhu-prema-tattva.html');
+  const premaFigure = page.locator('.knowledge-diagram[data-mermaid-id="radha-prema-mahabhava"]');
+  const premaExpand = premaFigure.locator('[data-open-flowchart]');
+  await expect(premaExpand).toBeEnabled();
+  await premaExpand.click();
+  const premaViewer = page.locator('#flowchart-viewer');
+  const premaSvg = premaViewer.locator('.flowchart-stage svg');
+  await expect(premaSvg.locator('.node')).toHaveCount(9);
+  await expect(premaSvg.locator('.edgePaths path')).toHaveCount(8);
+  const firstLabel = 'প্রেম — কৃষ্ণের প্রতি গভীর দিব্য অনুরাগ';
+  const culminationLabel = 'মাদনাখ্য মহাভাব — শ্রীমতী রাধারাণীর অনন্য প্রেম';
+  const premaReadable = await zoomForReadableLabels(premaViewer, [firstLabel, culminationLabel], 0.85);
+  expect(premaReadable.scale).toBeGreaterThanOrEqual(0.85);
+  for (const label of [firstLabel, culminationLabel]) {
+    const geometry = await panLabelsFullyIntoView(page, premaViewer, [label]);
+    expect(geometry.measurements[0].completeNodeInsideViewer, `${label} complete node should be reachable`).toBe(true);
+    expect(geometry.measurements[0].labelInsideNode, `${label} should not be clipped by its SVG node`).toBe(true);
+    expect(geometry.measurements[0].labelFitsViewer, `${label} should fit inside the viewer`).toBe(true);
+  }
+  const edge = await premaSvg.locator('.edgeLabel').evaluateAll(elements => elements.map(element => {
+    const rect = element.getBoundingClientRect();
+    const view = element.closest('.flowchart-viewport').getBoundingClientRect();
+    return { text: element.textContent.replace(/\s+/g, ' ').trim(), visible: rect.left >= view.left + 2 && rect.right <= view.right - 2 && rect.top >= view.top + 2 && rect.bottom <= view.bottom - 2 };
+  }));
+  const culminationEdges = edge.filter(item => item.text === 'রাধারাণীতে অনন্য পূর্ণতা');
+  expect(culminationEdges.length).toBeGreaterThan(0);
+  expect(culminationEdges.every(item => item.visible)).toBe(true);
+  if (reviewScreenshotCapture) {
+    const screenshot = await premaViewer.locator('.flowchart-shell').screenshot({ path: 'docs/mermaid-review/step-04/radha-prema-mahabhava-viewer-culmination-mobile-390x844.png' });
+    expect(screenshot.readUInt32BE(16)).toBe(390);
+    expect(screenshot.readUInt32BE(20)).toBe(844);
+  }
+  await premaViewer.getByRole('button', { name: 'বন্ধ করুন' }).click();
+  await expect(premaExpand).toBeFocused();
 });
 
 test('already-rendered diagrams realign and remain fully scrollable after viewport changes', async ({ page }) => {
