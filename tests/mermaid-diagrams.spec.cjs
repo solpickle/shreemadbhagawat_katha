@@ -10,11 +10,21 @@ articles.push(
   { path: '/articles/brahma-shiva-shakti-tattva.html', key: 'shiva-tattva-milk-curd-analogy', nodes: 8, edges: 8, labels: ['ব্রহ্মসংহিতার দুধ ও দইয়ের উপমা', 'উপমার দিক', 'তাত্ত্বিক দিক', 'দুধ', 'দই', 'গোবিন্দ', 'শম্ভু — শিবতত্ত্ব', 'উৎসের সঙ্গে সম্পর্ক, অথচ স্বরূপ ও কার্যে বিশেষত্ব'], edgeLabels: ['বিশেষ প্রক্রিয়ায়', 'বিশেষ কার্যের জন্য'], tones: { 'ব্রহ্মসংহিতার দুধ ও দইয়ের উপমা': 'blue', 'উপমার দিক': 'stone', 'তাত্ত্বিক দিক': 'blue', 'দুধ': 'saffron', 'দই': 'blue', 'গোবিন্দ': 'saffron', 'শম্ভু — শিবতত্ত্ব': 'sage', 'উৎসের সঙ্গে সম্পর্ক, অথচ স্বরূপ ও কার্যে বিশেষত্ব': 'blue' } },
   { path: '/articles/krishna-shakti-tattva.html', key: 'jiva-bondage-and-bhakti', nodes: 9, edges: 8, labels: ['জীবাত্মা — তটস্থা শক্তি', 'কৃষ্ণবিমুখতা', 'মায়ার প্রভাব', 'জড়দেহে আত্মবুদ্ধি ও আসক্তি', 'সংসারবন্ধন', 'সাধুসঙ্গ ও গুরুকৃপা', 'শ্রবণ ও কীর্তন', 'ভক্তি ও ভগবৎশরণাগতি', 'মায়াবন্ধন অতিক্রম'], tones: { 'জীবাত্মা — তটস্থা শক্তি': 'blue', 'কৃষ্ণবিমুখতা': 'stone', 'মায়ার প্রভাব': 'stone', 'জড়দেহে আত্মবুদ্ধি ও আসক্তি': 'stone', 'সংসারবন্ধন': 'stone', 'সাধুসঙ্গ ও গুরুকৃপা': 'sage', 'শ্রবণ ও কীর্তন': 'rose', 'ভক্তি ও ভগবৎশরণাগতি': 'rose', 'মায়াবন্ধন অতিক্রম': 'sage' } }
 );
+articles.push(
+  { path: '/articles/puranjan-upakhyan.html', key: 'puranjana-sense-attachment-bondage', nodes: 6, edges: 5, labels: ['পুরঞ্জন — জীবাত্মা', 'দেহ ও ইন্দ্রিয়ের মাধ্যমে জগতের অভিজ্ঞতা', 'ইন্দ্রিয়সুখে আসক্তি', 'দেহকেই নিজের প্রকৃত পরিচয় মনে করা', 'আত্মস্বরূপ ও নিত্যবন্ধুকে বিস্মরণ', 'কর্মবন্ধন ও পুনর্জন্ম'], tones: { 'পুরঞ্জন — জীবাত্মা': 'saffron', 'দেহ ও ইন্দ্রিয়ের মাধ্যমে জগতের অভিজ্ঞতা': 'blue', 'ইন্দ্রিয়সুখে আসক্তি': 'stone', 'দেহকেই নিজের প্রকৃত পরিচয় মনে করা': 'stone', 'আত্মস্বরূপ ও নিত্যবন্ধুকে বিস্মরণ': 'stone', 'কর্মবন্ধন ও পুনর্জন্ম': 'stone' } },
+  { path: '/articles/dhruva-bhakti-journey.html', key: 'dhruva-desire-to-devotion', nodes: 6, edges: 5, labels: ['সকাম ভক্তির সূচনা — জাগতিক প্রাপ্তির আকাঙ্ক্ষা', 'গুরুর আশ্রয় ও নির্দেশ', 'আন্তরিক ভগবৎসাধনা', 'ভগবানের দর্শন ও মহিমার উপলব্ধি', 'পূর্বের কামনার তুচ্ছতা উপলব্ধি', 'ভগবৎপ্রাপ্তিকেই পরম সম্পদ মনে করা'], tones: { 'সকাম ভক্তির সূচনা — জাগতিক প্রাপ্তির আকাঙ্ক্ষা': 'stone', 'গুরুর আশ্রয় ও নির্দেশ': 'sage', 'আন্তরিক ভগবৎসাধনা': 'rose', 'ভগবানের দর্শন ও মহিমার উপলব্ধি': 'saffron', 'পূর্বের কামনার তুচ্ছতা উপলব্ধি': 'blue', 'ভগবৎপ্রাপ্তিকেই পরম সম্পদ মনে করা': 'rose' } },
+  { path: '/articles/shikha-porbo-8-ambarisha-durvasa.html', key: 'ambarisha-durvasa-two-responses', nodes: 12, edges: 12, labels: ['একটি প্রতিকূল পরিস্থিতি — একাদশী ও দ্বাদশীর ব্রতসংকট', 'দুর্বাসা মুনি', 'অম্বরীষ মহারাজ', 'ব্যক্তিগত অপমানবোধ', 'ক্রোধ ও প্রতিশোধস্পৃহা', 'আক্রমণ ও নিজের কর্মের সংকট', 'ভুল উপলব্ধি ও ক্ষমাপ্রার্থনা', 'ভগবৎনির্ভরতা ও আত্মসংযম', 'প্রতিশোধ থেকে বিরত থাকা', 'দুর্বাসার মঙ্গলের জন্য প্রার্থনা', 'ক্ষমা ও অতিথিসেবা', 'সংঘাতের অবসান ও পুনর্মিলন'], tones: { 'একটি প্রতিকূল পরিস্থিতি — একাদশী ও দ্বাদশীর ব্রতসংকট': 'blue', 'দুর্বাসা মুনি': 'stone', 'অম্বরীষ মহারাজ': 'saffron', 'ব্যক্তিগত অপমানবোধ': 'stone', 'ক্রোধ ও প্রতিশোধস্পৃহা': 'stone', 'আক্রমণ ও নিজের কর্মের সংকট': 'stone', 'ভুল উপলব্ধি ও ক্ষমাপ্রার্থনা': 'sage', 'ভগবৎনির্ভরতা ও আত্মসংযম': 'sage', 'প্রতিশোধ থেকে বিরত থাকা': 'sage', 'দুর্বাসার মঙ্গলের জন্য প্রার্থনা': 'rose', 'ক্ষমা ও অতিথিসেবা': 'rose', 'সংঘাতের অবসান ও পুনর্মিলন': 'sage' } }
+);
 const widths = [320, 360, 390, 430, 768, 1280, 1440];
 const expectedStepTwoEdges = {
   'three-purusha-functions': ['A_B', 'A_C', 'A_D', 'B_E', 'C_F', 'D_G'],
   'shiva-tattva-milk-curd-analogy': ['A_B', 'A_C', 'B_D', 'D_E', 'C_F', 'F_G', 'E_H', 'G_H'],
   'jiva-bondage-and-bhakti': ['A_B', 'B_C', 'C_D', 'D_E', 'A_F', 'F_G', 'G_H', 'H_I']
+};
+const expectedStepThreeEdges = {
+  'puranjana-sense-attachment-bondage': ['A_B', 'B_C', 'C_D', 'D_E', 'E_F'],
+  'dhruva-desire-to-devotion': ['A_B', 'B_C', 'C_D', 'D_E', 'E_F'],
+  'ambarisha-durvasa-two-responses': ['A_B', 'A_C', 'B_D', 'D_E', 'E_F', 'F_G', 'C_H', 'H_I', 'I_J', 'J_K', 'G_L', 'K_L']
 };
 
 test('all approved Mermaid diagrams render cleanly at required viewports', async ({ page }) => {
@@ -50,7 +60,7 @@ test('all approved Mermaid diagrams render cleanly at required viewports', async
       expect(result.documentWidth, `${article.path} overflows at ${width}px`).toBeLessThanOrEqual(result.clientWidth + 1);
       expect(result.nodeCount).toBe(article.nodes);
       expect(result.edgeCount).toBe(article.edges);
-      for (const pair of expectedStepTwoEdges[article.key] || []) expect(result.edgeIds.some(id => id.includes(`_${pair}_`)), `${article.key} is missing rendered edge ${pair}`).toBe(true);
+      for (const pair of [...(expectedStepTwoEdges[article.key] || []), ...(expectedStepThreeEdges[article.key] || [])]) expect(result.edgeIds.some(id => id.includes(`_${pair}_`)), `${article.key} is missing rendered edge ${pair}`).toBe(true);
       expect(result.labels).toEqual(expect.arrayContaining(article.labels));
       if (article.edgeLabels) expect(result.edgeLabels).toEqual(expect.arrayContaining(article.edgeLabels));
       expect(Object.fromEntries(result.tones.map(({ label, tone }) => [label, tone]))).toEqual(article.tones);
@@ -62,6 +72,10 @@ test('all approved Mermaid diagrams render cleanly at required viewports', async
         await page.evaluate(() => { const figure = document.querySelector('.knowledge-diagram'); window.scrollTo(0, window.scrollY + figure.getBoundingClientRect().top - 90); });
         if (article.key === 'three-purusha-functions' || article.key === 'shiva-tattva-milk-curd-analogy' || article.key === 'jiva-bondage-and-bhakti') {
           await figure.screenshot({ path: `test-results/mermaid/${article.key}-${width}px.png` });
+        }
+        if (expectedStepThreeEdges[article.key]) {
+          const size = width === 390 ? 'mobile-390x844' : 'desktop-1280x900';
+          await page.screenshot({ path: `docs/mermaid-review/step-03/${article.key}-${size}.png` });
         }
         await page.screenshot({ path: `test-results/mermaid/${article.key}-${width}px-full.png` });
       }
@@ -112,7 +126,7 @@ test('viewer supports zoom, pan, fit, keyboard, Escape and focus restoration', a
   await expect(expand).toBeFocused();
 });
 
-test('all six approved diagrams preserve labels, edges and tones in the viewer on mobile and desktop', async ({ page }) => {
+test('all nine approved diagrams preserve labels, edges and tones in the viewer on mobile and desktop', async ({ page }) => {
   for (const article of articles) {
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
@@ -145,6 +159,12 @@ test('all six approved diagrams preserve labels, edges and tones in the viewer o
       expect(rendered.tones).toEqual(article.tones);
       expect(rendered.edgeCount).toBe(article.edges);
       expect(rendered.connectorsVisible).toBe(true);
+
+      if (article.key === 'ambarisha-durvasa-two-responses' && width === 390) {
+        const screenshot = await viewer.locator('.flowchart-shell').screenshot({ path: 'docs/mermaid-review/step-03/ambarisha-durvasa-two-responses-viewer-mobile-390x844.png' });
+        expect(screenshot.readUInt32BE(16)).toBe(390);
+        expect(screenshot.readUInt32BE(20)).toBe(844);
+      }
 
       if (article.edgeLabels) {
         for (const label of article.edgeLabels) {
@@ -183,6 +203,48 @@ test('all six approved diagrams preserve labels, edges and tones in the viewer o
       await expect(expand).toBeFocused();
     }
   }
+});
+
+test('Ambarisha–Durvasa mobile viewer can reach both branches and their shared resolution', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/articles/shikha-porbo-8-ambarisha-durvasa.html');
+  const figure = page.locator('.knowledge-diagram[data-mermaid-id="ambarisha-durvasa-two-responses"]');
+  const expand = figure.locator('[data-open-flowchart]');
+  await expect(expand).toBeEnabled();
+  await expand.click();
+
+  const viewer = page.locator('#flowchart-viewer');
+  const viewport = viewer.locator('.flowchart-viewport');
+  const svg = viewer.locator('.flowchart-stage svg');
+  await expect(svg.locator('.node')).toHaveCount(12);
+  const box = await viewport.boundingBox();
+  const visibleLabels = () => svg.evaluate((element, view) => [...element.querySelectorAll('.node')].flatMap(node => {
+    const rect = node.getBoundingClientRect();
+    const visible = rect.right > view.left && rect.left < view.right && rect.bottom > view.top && rect.top < view.bottom;
+    return visible ? [node.querySelector('.nodeLabel')?.textContent.replace(/\s+/g, ' ').trim()] : [];
+  }), { left: box.x, right: box.x + box.width, top: box.y, bottom: box.y + box.height });
+
+  for (let i = 0; i < 4; i++) await viewer.getByRole('button', { name: 'চিত্র বড় করুন' }).click();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 1000, box.y + box.height / 2);
+  await page.mouse.up();
+  expect(await visibleLabels()).toContain('দুর্বাসা মুনি');
+
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 2000, box.y + box.height / 2);
+  await page.mouse.up();
+  expect(await visibleLabels()).toContain('অম্বরীষ মহারাজ');
+
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 2500);
+  await page.mouse.up();
+  expect(await visibleLabels()).toContain('সংঘাতের অবসান ও পুনর্মিলন');
+  await viewer.getByRole('button', { name: 'পুরো চিত্র' }).click();
+  await viewer.getByRole('button', { name: 'বন্ধ করুন' }).click();
+  await expect(expand).toBeFocused();
 });
 
 test('already-rendered diagrams realign and remain fully scrollable after viewport changes', async ({ page }) => {
