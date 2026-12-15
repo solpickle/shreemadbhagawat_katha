@@ -102,7 +102,7 @@ Validator যা পরীক্ষা করে:
 
 `validate_bhagavatam_integration.js` approved source Markdown-এর সঙ্গে পূর্ণ fidelity পরীক্ষা করে এবং তাই local workspace-এ চালানো হয়। GitHub Actions Markdown ছাড়াই `validate_static_site.js` চালিয়ে committed HTML, embedded story data, browser script ও font assets যাচাই করে।
 
-Mermaid diagrams are built from `mermaid-diagram-registry.cjs`; `npm test` validates registry placements and runs responsive Playwright checks for rendering, alignment, retry recovery, and viewer interactions.
+Mermaid diagrams are built from `mermaid-diagram-registry.cjs`; `npm test` validates registry placements and runs responsive Playwright checks for rendering, alignment, retry recovery, and viewer interactions. The registry currently contains twelve approved diagrams across four reviewed phases. Curated mobile and desktop review captures are kept in `docs/mermaid-review/step-02/`, `step-03/`, and `step-04/`. Step 03 mobile captures use a 390 × 844 viewport, and Step 04 includes expanded-view captures for branch and culmination labels.
 
 ## GitHub Pages deployment
 
