@@ -2,9 +2,11 @@
   "name": "shreemad-bhagawat-katha-site",
   "private": true,
   "scripts": {
-    "test:mermaid": "playwright test",
+    "test": "npm run validate:static && npm run validate:mermaid && playwright test tests/quick-regression.spec.cjs",
+    "test:full": "npm run validate:static && npm run validate:mermaid && playwright test",
+    "validate:static": "node validate_static_site.js",
     "validate:mermaid": "node validate_mermaid_diagrams.js",
-    "test": "npm run validate:mermaid && npm run test:mermaid"
+    "validate:integration": "node validate_bhagavatam_integration.js"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"

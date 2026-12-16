@@ -704,6 +704,7 @@ test('viewer can be panned with touch input', async ({ page }) => {
 });
 
 test('blocked Mermaid import recovers after network restoration and retry', async ({ page }) => {
+  test.setTimeout(120_000);
   const cdn = 'https://cdn.jsdelivr.net/npm/mermaid@**';
   const blockCdn = route => route.abort();
   await page.route(cdn, blockCdn);
@@ -742,6 +743,7 @@ test('blocked Mermaid import recovers after network restoration and retry', asyn
 });
 
 test('blocked nested Mermaid CDN dependency recovers after network restoration and retry', async ({ page }) => {
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   const mainModule = 'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs';
   let nestedFailureCount = 0;

@@ -97,6 +97,10 @@ npm ci
 npm test
 ```
 
+`npm test` is the quick browser regression mode for routine work. It validates the static site and approved registry, then checks the 32 diagrams at 390px and 1280px, representative viewer interactions, homepage tab integration, and basic reading/navigation behavior. `npm run test:full` runs the comprehensive Chromium suite on demand. Use the full mode when the shared Mermaid renderer, viewer, dependency, or responsive architecture changes, or when specifically requested. GitHub Actions runs the quick mode on pull requests. Its manual **Run workflow** option offers both quick and full suites.
+
+For ordinary content edits, run static validation and `npm test`. Keep full-suite checks, viewport combinations, and screenshots focused on shared technical changes or a specific review need. Do not add browsers or test frameworks, and do not repeat a successful expensive run after unrelated small edits.
+
 Validator যা পরীক্ষা করে:
 
 - ১২টি স্কন্ধ উপস্থিত
