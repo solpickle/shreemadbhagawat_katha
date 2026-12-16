@@ -33,6 +33,15 @@
   line-height: 1.55;
 }
 
+#page-3 .timeline-content [id^="timeline-section-"] {
+  scroll-margin-top: 4.75rem;
+}
+
+#page-3 .timeline-content .legacy-anchor {
+  display: block;
+  height: 0;
+}
+
 #page-3 .timeline-content p,
 #page-3 .timeline-content li {
   color: var(--timeline-ink);
@@ -64,8 +73,16 @@
 #page-3 .timeline-content .knowledge-diagram + p { color: var(--timeline-muted); font-size: .91rem; }
 #page-3 .timeline-content .knowledge-diagram + p em { font-style: normal; }
 #page-3 .timeline-content .table-wrap { max-width: 100%; margin-block: 1.25rem 1.8rem; }
-#page-3 .timeline-content table { min-width: 600px; }
-#page-3 .timeline-content th { white-space: nowrap; }
+#page-3 .timeline-content .timeline-table-wrap { overflow-x: auto; overscroll-behavior-inline: contain; }
+#page-3 .timeline-content table.timeline-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+#page-3 .timeline-content table.timeline-table th,
+#page-3 .timeline-content table.timeline-table td { overflow-wrap: anywhere; }
+#page-3 .timeline-content table.timeline-table--yuga th:first-child,
+#page-3 .timeline-content table.timeline-table--yuga td:first-child { width: 38%; }
+#page-3 .timeline-content table.timeline-table--manvantara th:first-child,
+#page-3 .timeline-content table.timeline-table--manvantara td:first-child { width: 50%; }
+#page-3 .timeline-content table.timeline-table--character-reference { min-width: 760px; }
+#page-3 .timeline-content table.timeline-table--character-reference th { white-space: nowrap; }
 #page-3 .timeline-content hr { margin-block: 2rem; border: 0; border-block-start: 1px solid var(--timeline-line); }
 
 @media (max-width: 700px) {
@@ -73,5 +90,6 @@
   #page-3 .timeline-content h3 { margin-block-start: 2.4rem; }
   #page-3 .timeline-content h4 { margin-block-start: 1.6rem; }
   #page-3 .timeline-content .timeline-scripture-quote { padding: .85rem 1rem; font-size: 1rem; }
-  #page-3 .timeline-content .table-wrap { overflow-x: auto; overscroll-behavior-inline: contain; }
+  #page-3 .timeline-content .timeline-table--yuga,
+  #page-3 .timeline-content .timeline-table--manvantara { min-width: 0; }
 }

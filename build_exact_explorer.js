@@ -471,19 +471,14 @@ const timelineLegacyAliases = {
   "উত্তানপাদ ও ধ্রুব মহারাজ": ["timeline-section-nrzgrb"],
   "ধ্রুবের বংশধারায় পৃথু মহারাজ": ["timeline-section-1yipz21"],
   "প্রাচীনবর্হি ও প্রচেতাগণ": ["timeline-section-1yu8lsm"],
-  "বিভিন্ন সময়পর্বে দেবর্ষি নারদ": ["timeline-section-1kcwp4q"],
   "প্রিয়ব্রতের বংশধারায় ঋষভদেব ও ভরত": ["timeline-section-vyyb32"],
   "ভরত মহারাজের তিন জন্ম": ["timeline-section-1hpaaj6"],
   "৬. অবতার ও ভক্তের পুরাণীয় ইতিহাস": ["timeline-section-1gqz8ci"],
   "হিরণ্যকশিপু ও প্রহ্লাদ মহারাজ": ["timeline-section-h8orag"],
   "গজেন্দ্রের কাহিনি — তামস মন্বন্তরের প্রেক্ষাপট": ["timeline-section-1xrtquf"],
   "৭. সূর্যবংশ ও চন্দ্রবংশ — রাম ও কৃষ্ণের আবির্ভাবের পটভূমি": ["timeline-section-a6iv9a"],
-  "সূর্যবংশ": ["timeline-section-otmwrz"],
-  "চন্দ্রবংশ": ["timeline-section-b65o8n"],
   "৮. শ্রীকৃষ্ণের সমসাময়িক চরিত্রজগৎ": ["timeline-section-vngklr", "timeline-section-qrxvgs", "timeline-section-1c03aeh"],
   "বসুদেব, দেবকী ও বলরাম": ["timeline-section-1pd14n0"],
-  "বিদুর": ["timeline-section-1f5ql7b"],
-  "উদ্ধব": ["timeline-section-llw2mi"],
   "মৈত্রেয় মুনি": ["timeline-section-1ek14ye"],
   "৯. মহাভারত থেকে শ্রীমদ্ভাগবত — পরীক্ষিতের বংশপরিচয়": ["timeline-section-js00fy"],
   "শুকদেব ও পরীক্ষিৎ": ["timeline-section-zyf7f4"],
@@ -1132,7 +1127,13 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
         out.push(renderRadhaSummary(header, body, renderInline));
         continue;
       }
-      out.push(`<div class="table-wrap"><table><thead><tr>${header.map(c => `<th>${renderInline(c)}</th>`).join("")}</tr></thead><tbody>${body.map(r => `<tr>${r.map(c => `<td>${renderInline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+      const timelineTableClass = prefix === "timeline"
+        ? header[0] === "যুগ" ? " timeline-table--yuga"
+          : header[0] === "মন্বন্তর" ? " timeline-table--manvantara"
+            : header[0] === "চরিত্র" ? " timeline-table--character-reference"
+              : ""
+        : "";
+      out.push(`<div class="table-wrap${timelineTableClass ? " timeline-table-wrap" : ""}"><table${timelineTableClass ? ` class="timeline-table${timelineTableClass}"` : ""}><thead><tr>${header.map(c => `<th>${renderInline(c)}</th>`).join("")}</tr></thead><tbody>${body.map(r => `<tr>${r.map(c => `<td>${renderInline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
       continue;
     }
 
