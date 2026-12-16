@@ -105,6 +105,46 @@ detailedFiles.forEach(filename => {
   });
 });
 
+const conversationSourcePath = path.join(__dirname, 'content', 'skandha-conversations.md');
+const conversationSource = fs.readFileSync(conversationSourcePath, 'utf8').replace(/\r\n/g, '\n');
+const conversationPanelStart = html.indexOf('id="page-2"');
+assert(conversationPanelStart >= 0, 'Skandha-wise conversation tab is missing');
+const conversationSectionStart = html.lastIndexOf('<section class="page', conversationPanelStart);
+const nextConversationSection = html.indexOf('<section class="page', conversationPanelStart + 1);
+const conversationPanel = html.slice(conversationSectionStart, nextConversationSection < 0 ? html.length : nextConversationSection);
+assert((conversationSource.match(/^### [০-৯]+\./gm) || []).length === 26, 'Approved conversation Markdown must contain all twenty-six numbered entries');
+assert((conversationSource.match(/^## (?:প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম|একাদশ|দ্বাদশ) স্কন্ধ/gm) || []).length === 12, 'Approved conversation Markdown must contain all twelve Skandhas');
+assert((conversationSource.match(/^```mermaid id="[^"]+"/gm) || []).length === 7, 'Approved conversation Markdown must contain exactly seven diagram source fences');
+assert(fs.existsSync(path.join(__dirname, 'assets', 'conversations.css')), 'Conversation-specific editorial stylesheet is missing');
+const conversationVisibleText = visibleText(conversationPanel.replace(/<pre class="mermaid" hidden>[\s\S]*?<\/pre>/g, ''));
+let inMermaidFence = false;
+const sourceDisplayLines = [];
+for (const rawLine of conversationSource.split('\n')) {
+  if (/^```mermaid\b/.test(rawLine)) { inMermaidFence = true; continue; }
+  if (inMermaidFence && /^```/.test(rawLine)) { inMermaidFence = false; continue; }
+  if (inMermaidFence || !rawLine.trim() || /^\s*---+\s*$/.test(rawLine)) continue;
+  let displayLine = rawLine.trim();
+  if (displayLine.startsWith('|')) {
+    if (/^\|?\s*:?-{3,}/.test(displayLine)) continue;
+    displayLine = displayLine.replace(/^\||\|$/g, '').split('|').map(cell => cell.trim()).join(' ');
+  }
+  displayLine = displayLine
+    .replace(/^#{1,6}\s+/, '')
+    .replace(/^>\s*/, '')
+    .replace(/^[-*]\s+/, '')
+    .replace(/^[০-৯]+\.\s+/, '')
+    .replace(/\*\*|__|[*_`]/g, '');
+  const normalizedLine = normalizeText(displayLine);
+  if (normalizedLine) sourceDisplayLines.push(normalizedLine);
+}
+sourceDisplayLines.forEach((line, index) => {
+  assert(conversationVisibleText.includes(line), `Approved conversation text differs or is missing at source line ${index + 1}: ${line.slice(0, 75)}`);
+});
+const requiredLegacyAnchors = ['conversations-section-evoio1', 'conversations-section-1w06e4p', 'conversations-section-136tyba', 'conversations-section-edvlzd', 'conversations-section-oerwyt', 'conversations-section-xt322p', 'conversations-section-96tn25', 'conversations-section-ytf62n', 'conversations-section-1i3hxlj', 'conversations-section-mccaf2', 'conversations-section-3546z9', 'conversations-section-1uwzogz', 'conversations-section-2nll40', 'conversations-section-vrpygn', 'conversations-section-vknwpx', 'conversations-section-1mowgnv', 'conversations-section-187u502', 'conversations-section-rig0ew', 'conversations-section-1rj5az0', 'conversations-section-1dbd8w8', 'conversations-section-14f04m6', 'conversations-section-249to8', 'conversations-section-1n5jadz', 'conversations-section-hyq4a1', 'conversations-section-8t50ca', 'conversations-section-g95oi6', 'conversations-section-1p12zbk', 'conversations-section-xe4xwa', 'conversations-section-95pxc4', 'conversations-section-gbtegm', 'conversations-section-m7oexv', 'conversations-section-16seu15', 'conversations-section-aopi3t', 'conversations-section-1a8qmd2'];
+requiredLegacyAnchors.forEach(id => assert(conversationPanel.includes(`id="${id}"`), `Previously published conversation anchor was not preserved: ${id}`));
+assert(!conversationPanel.includes('id="undefined"'), 'Conversation navigation must not emit missing legacy anchor IDs');
+assert(!conversationPanel.includes('প্রথমে Master Architecture'), 'Old conversation prose must not leak into the approved replacement');
+
 assert(!html.includes("ওয়েবসাইটে সংযোজনের নির্দেশ"), "Implementation instructions leaked into generated homepage HTML");
 
 assert((html.match(/<button class="tab [^"]*" id="tab-/g) || []).length === 7, "Expected seven primary tabs including জীবনদর্শন");
@@ -124,6 +164,11 @@ console.log(JSON.stringify({
   expandedCards: embedded.details.length,
   detailedLessons: detailedFiles.length,
   exactSourceRowsChecked: sourceRows.length,
+  conversationSource: 'content/skandha-conversations.md',
+  conversationSourceLinesChecked: sourceDisplayLines.length,
+  conversations: 26,
+  conversationSkandhas: 12,
+  conversationFigures: 7,
   browserScriptSyntax: "valid",
   tabs: 7,
 }, null, 2));

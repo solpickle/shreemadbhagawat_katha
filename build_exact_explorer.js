@@ -6,6 +6,7 @@ const vishnuArticle = require("./build_vishnu_article").buildArticle();
 const mermaidAssetVersion = "?v=mermaid-review-20261216-1";
 
 const source = fs.readFileSync(path.join(__dirname, "..", "raw_conversation.md"), "utf8").replace(/\r\n/g, "\n");
+const conversationMarkdown = fs.readFileSync(path.join(__dirname, "content", "skandha-conversations.md"), "utf8").replace(/\r\n/g, "\n");
 const integrationSource = fs.readFileSync(path.join(__dirname, "..", "BHAGAVATAM_CODEX_INTEGRATION.md"), "utf8").replace(/\r\n/g, "\n");
 const porichoyMarkdown = fs.readFileSync(path.join(__dirname, "..", "probo_1_porichoy.md"), "utf8").replace(/\r\n/g, "\n");
 const chotushlokiArticlePath = "articles/chotushloki-bhagavat.html";
@@ -350,10 +351,7 @@ const chapters = [
   {
     id: "conversations",
     title: "স্কন্ধভিত্তিক কথোপকথন",
-    markdown: between(
-      "খুব সুন্দর। তাহলে এবার **শ্রীমদ্ভাগবতকে ১২টি স্কন্ধের collection হিসেবে নয়",
-      "\n\n----\n\n```\nPlease go ahead"
-    ),
+    markdown: conversationMarkdown,
   },
   {
     id: "timeline",
@@ -407,7 +405,8 @@ function sourceFallback(code) {
 function mermaidFigure(diagram) {
   const toneData = JSON.stringify(diagram.tones).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const sourceAnchor = diagram.sourceAnchor ? ` data-source-anchor="${escapeHtml(diagram.sourceAnchor)}"` : "";
-  return `<figure class="knowledge-diagram" data-mermaid-id="${diagram.id}"${sourceAnchor} data-node-tones="${toneData}" aria-label="${escapeHtml(diagram.ariaLabel)}"><figcaption><strong>${escapeHtml(diagram.title)}</strong><span>${escapeHtml(diagram.scriptureCaption)}</span></figcaption><button type="button" class="diagram-expand" data-open-flowchart aria-haspopup="dialog" aria-controls="flowchart-viewer" disabled>⛶ বড় করে দেখুন</button><div class="diagram-preview"><pre class="mermaid" hidden>${escapeHtml(diagram.source)}</pre></div>${diagram.supplementaryNote ? `<p class="diagram-note">${escapeHtml(diagram.supplementaryNote)}</p>` : ""}</figure>`;
+  const sourceFigureLabel = diagram.prefix === "conversations" ? '<span class="conversation-figure-label">চিত্র —</span> ' : "";
+  return `<figure class="knowledge-diagram" data-mermaid-id="${diagram.id}"${sourceAnchor} data-node-tones="${toneData}" aria-label="${escapeHtml(diagram.ariaLabel)}"><figcaption>${sourceFigureLabel}<strong>${escapeHtml(diagram.title)}</strong><span>${escapeHtml(diagram.scriptureCaption)}</span></figcaption><button type="button" class="diagram-expand" data-open-flowchart aria-haspopup="dialog" aria-controls="flowchart-viewer" disabled>⛶ বড় করে দেখুন</button><div class="diagram-preview"><pre class="mermaid" hidden>${escapeHtml(diagram.source)}</pre></div>${diagram.supplementaryNote ? `<p class="diagram-note">${escapeHtml(diagram.supplementaryNote)}</p>` : ""}</figure>`;
 }
 
 function renderMermaidDiagram(id) {
@@ -431,6 +430,40 @@ function countCodeFenceAnchors(markdown, anchor) {
     if (code[0]?.trim() === anchor) matches += 1;
   }
   return matches;
+}
+
+function mermaidFence(markdown, fenceId) {
+  const matches = [...markdown.matchAll(/^```mermaid\s+id="([^"]+)"\s*\n([\s\S]*?)^```\s*$/gm)];
+  return matches.filter(match => match[1] === fenceId);
+}
+
+function normalizeMermaidSource(source) {
+  return source.replace(/\r\n/g, "\n").split("\n").map(line => line.trim()).filter(Boolean).join("\n");
+}
+
+const conversationLegacyAliases = {
+  title: ["conversations-section-1vyn0vv"],
+  overview: ["conversations-section-aopi3t"],
+  summary: ["conversations-section-1a8qmd2"],
+  skandha: {
+    1: "conversations-section-evoio1", 2: "conversations-section-1w06e4p", 3: "conversations-section-136tyba",
+    4: "conversations-section-edvlzd", 5: "conversations-section-oerwyt", 6: "conversations-section-xt322p",
+    7: "conversations-section-96tn25", 8: "conversations-section-ytf62n", 9: "conversations-section-1i3hxlj",
+    10: "conversations-section-mccaf2", 11: "conversations-section-3546z9", 12: "conversations-section-1uwzogz",
+  },
+  entry: {
+    1: "conversations-section-2nll40", 2: "conversations-section-vrpygn", 3: "conversations-section-vknwpx",
+    6: "conversations-section-1mowgnv", 7: "conversations-section-187u502", 8: "conversations-section-rig0ew",
+    9: "conversations-section-1rj5az0", 10: "conversations-section-1dbd8w8", 11: "conversations-section-14f04m6",
+    13: "conversations-section-249to8", 14: "conversations-section-1n5jadz", 15: "conversations-section-hyq4a1",
+    16: "conversations-section-8t50ca", 17: "conversations-section-g95oi6", 20: "conversations-section-1p12zbk",
+    21: "conversations-section-xe4xwa", 22: "conversations-section-95pxc4", 23: "conversations-section-gbtegm",
+    24: "conversations-section-m7oexv", 25: "conversations-section-16seu15",
+  },
+};
+
+function legacyAliases(ids = []) {
+  return ids.filter(Boolean).map(id => `<span class="legacy-anchor" id="${id}" aria-hidden="true"></span>`).join("");
 }
 
 function responsiveDiagram(markup) {
@@ -818,14 +851,22 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
       insertionCounts.set(diagram.id, 0);
     }
     if (diagram.sourceAnchor) {
-      const anchorCount = countCodeFenceAnchors(markdown, diagram.sourceAnchor);
+      const anchorCount = diagram.sourceFenceId
+        ? mermaidFence(markdown, diagram.sourceFenceId).length
+        : countCodeFenceAnchors(markdown, diagram.sourceAnchor);
       if (anchorCount !== 1) throw new Error(`${prefix}: Mermaid replacement anchor must occur exactly once; found ${anchorCount}: ${diagram.sourceAnchor}`);
+      if (diagram.sourceFenceId) {
+        const [sourceBlock] = mermaidFence(markdown, diagram.sourceFenceId);
+        if (normalizeMermaidSource(sourceBlock[2]) !== normalizeMermaidSource(diagram.source)) {
+          throw new Error(`${prefix}: approved Mermaid source differs from registry for ${diagram.id}`);
+        }
+      }
       replacementCounts.set(diagram.id, 0);
     }
   }
   if (prefix === "shlokas") return renderShlokaChapter(markdown, prefix);
   if (prefix === "intro" && !preserveSource) markdown = editIntroduction(markdown);
-  if (prefix === "conversations") markdown = editConversations(markdown);
+  if (prefix === "conversations" && !preserveSource) markdown = editConversations(markdown);
   if (prefix === "timeline") markdown = editTimeline(markdown);
   if (["porbo4", "shibtotto", "krishnashakti", "radha", "porbo8", "porbo9", "porbo10", "porbo11", "porbo12", "porbo13", "porbo14", "porbo15", "shikha1", "shikha2", "shikha3", "shikha4", "shikha5", "shikha6", "shikha7", "shikha8"].includes(prefix)) {
     markdown = joinShortNarrativeParagraphs(markdown);
@@ -874,9 +915,17 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
       i++;
       while (i < lines.length && !lines[i].startsWith("```")) code.push(lines[i++]);
       i++;
+      const isMermaid = /^mermaid(?:\s|$)/.test(language);
+      const fenceId = language.match(/\bid="([^"]+)"/)?.[1];
       const isDiagram = language === "text";
       const replacement = isDiagram && mermaidSpecs.find(diagram => diagram.sourceAnchor === code[0]?.trim());
-      if (replacement) {
+      const approvedMermaid = isMermaid && mermaidSpecs.find(diagram => diagram.sourceFenceId === fenceId);
+      if (approvedMermaid) {
+        replacementCounts.set(approvedMermaid.id, replacementCounts.get(approvedMermaid.id) + 1);
+        out.push(renderMermaidDiagram(approvedMermaid.id));
+      } else if (isMermaid) {
+        throw new Error(`${prefix}: unregistered Mermaid source fence ${fenceId || "(missing id)"}`);
+      } else if (replacement) {
         replacementCounts.set(replacement.id, replacementCounts.get(replacement.id) + 1);
         out.push(renderMermaidDiagram(replacement.id));
       } else {
@@ -899,13 +948,29 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
       if (prefix === "shibtotto" && heading[1].length === 2) currentSection = clean;
       if (prefix === "krishnashakti" && heading[1].length === 2) currentSection = clean;
       if (prefix === "radha" && heading[1].length === 2) currentSection = clean;
-      const baseId = slugify(clean, prefix);
+      const conversationTitle = prefix === "conversations" && heading[1].length === 1;
+      const skandhaMatch = prefix === "conversations" && heading[1].length === 2
+        ? clean.match(/^(প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম|একাদশ|দ্বাদশ) স্কন্ধ — (.+)$/u)
+        : null;
+      const conversationNumber = prefix === "conversations" && heading[1].length === 3
+        ? clean.match(/^([০-৯]+)\.\s+/u)?.[1]
+        : null;
+      const conversationEntryNumber = conversationNumber ? Number(numericValue(conversationNumber)) : 0;
+      const isConversationSummary = prefix === "conversations" && clean === "বারো স্কন্ধের কথোপকথন একনজরে";
+      const isConversationOverview = prefix === "conversations" && clean === "ভাগবতের মূল কথন-কাঠামো";
+      const fixedConversationId = conversationTitle ? "conversations-title"
+        : skandhaMatch ? `conversations-skandha-${String(["প্রথম", "দ্বিতীয়", "তৃতীয়", "চতুর্থ", "পঞ্চম", "ষষ্ঠ", "সপ্তম", "অষ্টম", "নবম", "দশম", "একাদশ", "দ্বাদশ"].indexOf(skandhaMatch[1]) + 1).padStart(2, "0")}`
+        : conversationEntryNumber ? `conversations-entry-${String(conversationEntryNumber).padStart(2, "0")}`
+        : isConversationSummary ? "conversations-summary"
+        : isConversationOverview ? "conversations-narrative-structure"
+        : "";
+      const baseId = fixedConversationId || slugify(clean, prefix);
       const headingIdCount = (headingIdCounts.get(baseId) || 0) + 1;
       headingIdCounts.set(baseId, headingIdCount);
       const id = prefix === "chotushloki" && headingIdCount > 1 ? `${baseId}-${headingIdCount}` : baseId;
-      const isDialogue = prefix === "conversations" && /^[④-⑳]/u.test(clean);
-      const isSkandha = prefix === "conversations" && /^স্কন্ধ [০-৯]+ /u.test(clean);
-      const isOverview = prefix === "conversations" && clean === "প্রথমে Master Architecture";
+      const isDialogue = Boolean(conversationEntryNumber);
+      const isSkandha = Boolean(skandhaMatch);
+      const isOverview = isConversationOverview;
       const level = isDialogue ? 4 : isSkandha || isOverview ? 3 : prefix === "porbo11" ? Math.min(Math.max(heading[1].length - 1, 2), 4) : Math.min(heading[1].length + 1, 4);
       const headings = prefix === "intro" ? introHeadings
         : prefix === "conversations" ? conversationHeadings
@@ -914,9 +979,18 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
       const displayTitle = preserveSource ? headingText : (prefix === "conversations" ? conversationHeadingValue(headings, clean) : headings[clean]) ?? headingText;
       if (heading[1].length <= 3) nav.push({ id, title: displayTitle === headingText ? clean : displayTitle, level: heading[1].length });
       if (isSkandha) {
-        const [number, topic] = displayTitle.split(" — ", 2);
+        const number = `${["প্রথম", "দ্বিতীয়", "তৃতীয়", "চতুর্থ", "পঞ্চম", "ষষ্ঠ", "সপ্তম", "অষ্টম", "নবম", "দশম", "একাদশ", "দ্বাদশ"][Number(id.slice(-2)) - 1]} স্কন্ধ`;
+        const topic = skandhaMatch[2];
         skandhaStops.push({ id, number, topic, position: out.length });
-        out.push(`<h3 id="${id}" class="skandha-stop"><span>${inline(number)}</span> ${inline(topic)}</h3>`);
+        const aliases = legacyAliases([conversationLegacyAliases.skandha[Number(id.slice(-2))]]);
+        out.push(`${aliases}<h3 id="${id}" class="skandha-stop conversation-skandha-heading"><span>${inline(number)}</span> ${renderInline(topic)}</h3>`);
+      } else if (isDialogue) {
+        const aliases = legacyAliases([conversationLegacyAliases.entry[conversationEntryNumber]]);
+        const numbered = displayTitle.match(/^([০-৯]+\.)\s+(.+)$/u);
+        const headingContent = numbered
+          ? `<span class="conversation-entry-number">${renderInline(numbered[1])}</span> <span class="conversation-entry-title">${renderInline(numbered[2])}</span>`
+          : renderInline(displayTitle);
+        out.push(`${aliases}<h4 id="${id}" class="conversation-entry-heading">${headingContent}</h4>`);
       } else {
         const introClass = prefix === "intro" ? ' class="intro-heading"' : "";
         if (prefix === "porichoy" && heading[1].length === 2) {
@@ -931,7 +1005,13 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
           const subtitleClass = /শিক্ষা|মোড়/.test(clean) ? " porichoy-reflection-heading" : "";
           out.push(`<h${level} id="${id}" class="porichoy-subheading${subtitleClass}">${renderInline(displayTitle)}</h${level}>`);
         } else {
-          out.push(`<h${level} id="${id}"${introClass}>${renderInline(displayTitle)}</h${level}>`);
+          const aliases = prefix === "conversations"
+            ? legacyAliases(conversationTitle ? conversationLegacyAliases.title : isConversationOverview ? conversationLegacyAliases.overview : isConversationSummary ? conversationLegacyAliases.summary : [])
+            : "";
+          const conversationClass = prefix === "conversations"
+            ? conversationTitle ? " conversation-title" : isConversationOverview ? " conversation-overview-heading" : isConversationSummary ? " conversation-summary-heading" : heading[1].length === 2 ? " conversation-major-heading" : " conversation-subheading"
+            : "";
+          out.push(`${aliases}<h${level} id="${id}"${introClass || (conversationClass ? ` class="${conversationClass.trim()}"` : "")}>${renderInline(displayTitle)}</h${level}>`);
         }
       }
       if (prefix === "shibtotto" && heading[1].length === 2 && clean.startsWith("১৬.")) out.push(renderMayaContrastChart());
@@ -1002,7 +1082,18 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
         if (lines[i].startsWith(">")) quote.push(lines[i].replace(/^>\s?/, ""));
         i++;
       }
-      const quoteClass = prefix === "porichoy" ? ' class="porichoy-scripture-quote"' : "";
+      const quoteClass = prefix === "porichoy" ? ' class="porichoy-scripture-quote"' : prefix === "conversations" ? ' class="conversation-scripture"' : "";
+      if (prefix === "conversations") {
+        while (i < lines.length && !lines[i].trim()) i++;
+        const reference = lines[i]?.match(/^\*\*(শ্রীমদ্ভাগবত[^*]+)\*\*$/u);
+        if (reference) {
+          const quoteId = `conversation-scripture-${out.filter(block => block.includes('class="conversation-scripture"')).length + 1}`;
+          const referenceId = `${quoteId}-reference`;
+          out.push(`<figure class="conversation-scripture-figure"><blockquote id="${quoteId}" class="conversation-scripture" aria-describedby="${referenceId}">${renderInline(quote.join("\n")).replace(/\n/g, "<br>")}</blockquote><figcaption id="${referenceId}" class="conversation-scripture-reference">${renderInline(reference[1])}</figcaption></figure>`);
+          i++;
+          continue;
+        }
+      }
       out.push(`<blockquote${quoteClass}>${renderInline(quote.join("\n")).replace(/\n/g, "<br>")}</blockquote>`);
       continue;
     }
@@ -1055,6 +1146,18 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
       continue;
     }
 
+    if (prefix === "conversations" && /^\*\*চিত্র — (.+)\*\*$/.test(line.trim())) {
+      let next = i + 1;
+      while (next < lines.length && !lines[next].trim()) next++;
+      const fence = lines[next]?.match(/^```mermaid\s+id="([^"]+)"/);
+      const diagram = fence && mermaidSpecs.find(item => item.sourceFenceId === fence[1]);
+      if (!diagram) throw new Error(`Conversation figure title is not followed by its approved Mermaid source at line ${i + 1}`);
+      const sourceTitle = line.trim().match(/^\*\*চিত্র — (.+)\*\*$/)[1];
+      if (sourceTitle !== diagram.title) throw new Error(`Conversation figure title differs from registry for ${diagram.id}`);
+      i++;
+      continue;
+    }
+
     const paragraph = [line.trim()];
     i++;
     while (
@@ -1075,6 +1178,15 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
     }
     if (prefix === "porichoy" && (line.startsWith("**পাঠমালা:**") || line.startsWith("**প্রধান শাস্ত্রীয় ভিত্তি:**"))) {
       paragraphClass = ' class="porichoy-meta"';
+    }
+    if (prefix === "conversations" && /^\*\*পরীক্ষিতের জিজ্ঞাসার সারমর্ম\*\*$/.test(paragraph.join(" "))) {
+      paragraphClass = ' class="conversation-question-label"';
+    }
+    if (prefix === "conversations" && /^\*\*সহজ বাংলা ভাবার্থ:\*\*/.test(paragraph.join(" "))) {
+      paragraphClass = ' class="conversation-meaning"';
+    }
+    if (prefix === "conversations" && /^\*\*আধ্যাত্মিক শিক্ষা:\*\*/.test(paragraph.join(" "))) {
+      paragraphClass = ' class="conversation-teaching"';
     }
     if (prefix === "porichoy" && !paragraphClass) {
       const text = paragraph.join(" ");
@@ -1123,8 +1235,9 @@ function combineEditorialParagraphs(blocks) {
 }
 
 function addSkandhaNavigation(blocks, stops) {
-  const overview = blocks.findIndex(block => block.startsWith("<h3 "));
-  const recap = blocks.findLastIndex(block => block.startsWith("<h2 "));
+  const overview = blocks.findIndex(block => block.includes('class="skandha-stop conversation-skandha-heading"'));
+  const summaryIndex = blocks.findIndex(block => block.includes('class="conversation-summary-heading"'));
+  const recap = summaryIndex >= 0 ? summaryIndex : blocks.findLastIndex(block => block.startsWith("<h2 "));
   const recapId = blocks[recap].match(/id="([^"]+)"/)[1];
   for (let index = stops.length - 1; index >= 0; index--) {
     const previous = stops[index - 1];
@@ -2004,12 +2117,13 @@ const html = `<!DOCTYPE html>
 }
 @media print{.skandha-links{display:none}}
 </style>
+<link rel="stylesheet" href="assets/conversations.css?v=step-07-1">
 </head>
 <body>
 <a class="skip-link" id="skip-link" href="#main-0">মূল লেখায় যান</a>
 <header class="hero"><div class="eyebrow">শ্রবণ • কীর্তন • স্মরণ • ভক্তি</div><h1>শ্রীমদ্ভাগবত মহাপুরাণ</h1></header>
 <nav class="tabs" id="tabs" role="tablist" aria-label="প্রধান বিভাগ">${tabOrder.map((pageIndex,position)=>`<button class="tab ${position===0?"active":""}" id="tab-${pageIndex}" role="tab" aria-selected="${position===0}" aria-controls="page-${pageIndex}" tabindex="${position===0?0:-1}" data-tab="${pageIndex}">${rendered[pageIndex].title}</button>`).join("")}</nav>
-<div id="pages">${rendered.map((x,i)=>`<section class="page ${i===0?"active":""}" id="page-${i}" role="tabpanel" aria-labelledby="tab-${i}" ${i===0?"":"hidden"}><aside class="side" aria-label="এই বিভাগের সূচি">${x.storyModule?`<div data-story-skandha-nav><div class="side-title">১২ স্কন্ধ</div><nav class="story-side-nav" aria-label="স্কন্ধ নির্বাচন">${storyIntegration.skandhas.map((item,index)=>`<button type="button" class="${index===0?"active":""}" data-select-skandha="${item.number}" aria-pressed="${index===0}">${item.ordinal} স্কন্ধ</button>`).join("")}</nav></div>`:`<div class="desktop-toc"><div class="side-title">এই বিভাগের সূচি</div><input class="search" type="search" aria-label="এই বিভাগে খুঁজুন" placeholder="এই বিভাগে খুঁজুন…" data-search="${i}">${x.nav.map(n=>`<a href="#${n.id}">${n.title}</a>`).join("")}</div><details class="mobile-toc"><summary>এই বিভাগের সূচি</summary><div class="mobile-toc-links"><input class="search" type="search" aria-label="এই বিভাগে খুঁজুন" placeholder="এই বিভাগে খুঁজুন…" data-search="${i}">${x.nav.map(n=>`<a href="#${n.id}">${n.title}</a>`).join("")}</div></details>`}</aside><main class="main-content" id="main-${i}" tabindex="-1"><article class="content" data-content="${i}">${x.html}</article></main></section>`).join("")}</div>
+<div id="pages">${rendered.map((x,i)=>`<section class="page ${i===0?"active":""}" id="page-${i}" role="tabpanel" aria-labelledby="tab-${i}" ${i===0?"":"hidden"}><aside class="side" aria-label="এই বিভাগের সূচি">${x.storyModule?`<div data-story-skandha-nav><div class="side-title">১২ স্কন্ধ</div><nav class="story-side-nav" aria-label="স্কন্ধ নির্বাচন">${storyIntegration.skandhas.map((item,index)=>`<button type="button" class="${index===0?"active":""}" data-select-skandha="${item.number}" aria-pressed="${index===0}">${item.ordinal} স্কন্ধ</button>`).join("")}</nav></div>`:`<div class="desktop-toc"><div class="side-title">এই বিভাগের সূচি</div><input class="search" type="search" aria-label="এই বিভাগে খুঁজুন" placeholder="এই বিভাগে খুঁজুন…" data-search="${i}">${x.nav.map(n=>`<a href="#${n.id}">${n.title}</a>`).join("")}</div><details class="mobile-toc"><summary>এই বিভাগের সূচি</summary><div class="mobile-toc-links"><input class="search" type="search" aria-label="এই বিভাগে খুঁজুন" placeholder="এই বিভাগে খুঁজুন…" data-search="${i}">${x.nav.map(n=>`<a href="#${n.id}">${n.title}</a>`).join("")}</div></details>`}</aside><main class="main-content" id="main-${i}" tabindex="-1"><article class="content${x.id === "conversations" ? " conversation-content" : ""}" data-content="${i}">${x.html}</article></main></section>`).join("")}</div>
 <dialog id="diagram-viewer" class="diagram-viewer" aria-labelledby="diagram-viewer-title" data-diagram-viewer><div class="diagram-viewer-shell"><header class="diagram-viewer-toolbar"><h2 id="diagram-viewer-title" class="diagram-viewer-title">কথোপকথনের প্রধান স্থাপত্য</h2><div class="diagram-viewer-controls"><button type="button" data-map-zoom-out aria-label="চিত্র ছোট করুন">−</button><button type="button" data-map-zoom-in aria-label="চিত্র বড় করুন">+</button><button type="button" data-map-fit>পুরো চিত্র</button><button type="button" data-map-close aria-label="চিত্র বন্ধ করুন">বন্ধ</button></div></header><div class="diagram-viewer-viewport" data-map-viewport tabindex="0" aria-label="চিত্র টেনে সরান বা দুই আঙুলে বড়-ছোট করুন"><div class="diagram-viewer-stage" data-map-stage></div></div></div></dialog>
 ${renderMermaidViewer()}
 <footer>॥ ওঁ নমো ভগবতে বাসুদেবায় ॥<br>ঘটনার কালক্রম ও কথনের কালক্রম ইচ্ছাকৃতভাবে আলাদা রাখা হয়েছে।</footer>

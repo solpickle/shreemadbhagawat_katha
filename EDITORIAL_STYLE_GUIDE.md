@@ -77,6 +77,7 @@ Before publishing a navigation change, inspect both numbered and unnumbered entr
 - Keep explanatory narrative in `<p>` elements. Use `<blockquote>` for actual quotations, including Sanskrit ślokas, and preserve line breaks that belong to verse form.
 - Decorative quote marks must never overlap text. Check pseudo-elements, top padding, and mobile overrides together; hide the decoration if it cannot be positioned safely for the content.
 - Use a subdued callout only for a genuine question, definition, key teaching, or concise thesis. Do not add a colored panel to every paragraph.
+- In the Skandha-wise conversation panel, render Bengali scripture quotations with `.conversation-scripture` and pair each quotation with its supplied source reference. Preserve verse line breaks and remove the oversized decorative quote mark in that panel only. Keep a paraphrased question summary visually distinct from verbatim scripture.
 
 ### Lists, tables, diagrams, and images
 
@@ -124,3 +125,9 @@ Validate source and generated HTML consistency, approved labels/relationships/to
 4. Check that diagrams and tables do not cause page-level horizontal overflow on a phone-sized viewport.
 5. Confirm the article still matches the site's editorial palette and that ordinary prose has not become a wall of identical cards or a series of disconnected fragments.
 6. Rebuild generated HTML when the site uses its builder, then run the repository's targeted validation and inspect the generated output.
+
+### Approved Skandha-wise conversation source
+
+`content/skandha-conversations.md` is the approved, publishable source for the homepage's **স্কন্ধভিত্তিক কথোপকথন** tab. Preserve its prose and paragraph boundaries, headings, Bengali numbers, verse text and line breaks, references, diagram captions and notes, table, synthesis, conclusion, and reading sources. The old `editConversations()` transformations do not apply to it. Technical rendering can add semantic wrappers and layout classes while retaining all source words and order.
+
+Its seven Mermaid fences have stable source IDs, matched one-to-one with the shared registry. The builder verifies source equivalence and replaces each fence in place with one shared-renderer figure. The registry contains 27 approved figures in total, with 8 in **চরিত্র ও সময়রেখা** and 7 in **স্কন্ধভিত্তিক কথোপকথন**. Keep the existing timeline figures and both shared and legacy viewer shells intact. Use semantic conversation heading IDs and preserve prior published topic anchors through aliases that point to the same subject even when section order changes.

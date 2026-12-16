@@ -8,6 +8,7 @@ const articles = [
 ];
 
 const timelineDiagrams = registryDiagrams.filter(diagram => diagram.destinationPage === 'page-3');
+const conversationDiagrams = registryDiagrams.filter(diagram => diagram.destinationPage === 'page-2');
 const timelineWidths = [320, 360, 390, 430, 768, 1280, 1440];
 const captureStepSixScreenshots = process.env.MERMAID_REVIEW_SCREENSHOTS === '1';
 articles.push(
@@ -937,20 +938,165 @@ test('GitHub Pages index copy includes the timeline diagrams and shared viewer',
   await expect(page.locator('#page-3 .knowledge-diagram svg')).toHaveCount(8);
 });
 
-test('legacy conversation diagram viewer remains independent and functional', async ({ page }) => {
+test('approved conversation article preserves its sections, semantic anchors and responsive diagrams', async ({ page }) => {
+  expect(conversationDiagrams).toHaveLength(7);
+  for (const width of timelineWidths) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.goto('/srimad_bhagavatam_bengali_explorer.html');
+    const panel = page.locator('#page-2');
+    await expect(panel.locator('.knowledge-diagram')).toHaveCount(7);
+    await expect(panel.locator('.knowledge-diagram svg:visible')).toHaveCount(0);
+    await page.getByRole('tab', { name: 'স্কন্ধভিত্তিক কথোপকথন' }).click();
+    await expect(panel.locator('.conversation-entry-heading')).toHaveCount(26);
+    await expect(panel.locator('.conversation-skandha-heading')).toHaveCount(12);
+    await expect(panel.locator('.skandha-links.skandha-step')).toHaveCount(12);
+    await expect(panel.locator('.conversation-scripture-figure')).toHaveCount(8);
+    await expect(panel.locator('.conversation-question-label')).toContainText('পরীক্ষিতের জিজ্ঞাসার সারমর্ম');
+    const decorativeQuoteMarks = await panel.locator('.conversation-content blockquote').evaluateAll(blockquotes => blockquotes.map(quote => getComputedStyle(quote, '::before').content));
+    expect(decorativeQuoteMarks.every(content => content === 'none' || content === 'normal')).toBe(true);
+    for (const diagram of conversationDiagrams) {
+      const figure = panel.locator(`.knowledge-diagram[data-mermaid-id="${diagram.id}"]`);
+      await expect(figure.locator('svg')).toBeVisible({ timeout: 60_000 });
+      await expect(figure.locator('pre.mermaid')).toBeHidden();
+      const result = await figure.evaluate(element => {
+        const svg = element.querySelector('svg');
+        const nodes = [...svg.querySelectorAll('.node')].map(node => ({
+          label: node.querySelector('.nodeLabel')?.textContent.replace(/\s+/g, ' ').trim(),
+          tone: node.getAttribute('data-tone'),
+        }));
+        const edges = [...svg.querySelectorAll('.edgePaths path')].map(edge => ({
+          type: edge.classList.contains('edge-pattern-dotted') ? 'dotted' : 'solid',
+          dash: getComputedStyle(edge).strokeDasharray,
+        }));
+        return { nodes, edges, pageWidth: document.documentElement.scrollWidth, viewportWidth: document.documentElement.clientWidth };
+      });
+      expect(result.nodes).toHaveLength(diagram.expected.nodes);
+      expect(result.nodes.map(node => node.label)).toEqual(expect.arrayContaining(diagram.expected.labels));
+      expect(Object.fromEntries(result.nodes.map(node => [node.label, node.tone]))).toEqual(diagram.tones);
+      expect(result.edges).toHaveLength(diagram.expected.edges);
+      expect(result.edges.filter(edge => edge.type === 'dotted')).toHaveLength(diagram.expected.dottedEdges);
+      expect(result.pageWidth).toBeLessThanOrEqual(result.viewportWidth + 1);
+      await expect(figure.locator('.diagram-expand')).toBeEnabled();
+    }
+    const duplicateIds = await panel.locator('svg [id]').evaluateAll(elements => {
+      const ids = elements.map(element => element.id);
+      return ids.length === new Set(ids).size;
+    });
+    expect(duplicateIds).toBe(true);
+  }
+});
+
+test('each conversation figure opens in the shared viewer at phone and desktop widths', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/srimad_bhagavatam_bengali_explorer.html');
   await page.getByRole('tab', { name: 'স্কন্ধভিত্তিক কথোপকথন' }).click();
-  const opener = page.locator('#page-2 [data-open-diagram-viewer]').first();
-  await expect(opener).toBeVisible();
-  await opener.click();
+  const panel = page.locator('#page-2');
+  const viewer = page.locator('#flowchart-viewer');
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    for (const diagram of conversationDiagrams) {
+      const figure = panel.locator(`.knowledge-diagram[data-mermaid-id="${diagram.id}"]`);
+      const opener = figure.locator('[data-open-flowchart]');
+      await opener.scrollIntoViewIfNeeded();
+      await opener.focus();
+      await opener.click();
+      await expect(viewer).toHaveJSProperty('open', true);
+      const svg = viewer.locator('.flowchart-stage svg');
+      await expect(svg).toBeVisible();
+      const content = await svg.evaluate(element => element.textContent.replace(/\s+/g, ' '));
+      for (const label of diagram.expected.labels) expect(content).toContain(label);
+      await expect(svg.locator('.node')).toHaveCount(diagram.expected.nodes);
+      await expect(svg.locator('.edgePaths path')).toHaveCount(diagram.expected.edges);
+      const beforeZoom = await viewer.locator('.flowchart-stage').evaluate(element => getComputedStyle(element).transform);
+      await viewer.getByRole('button', { name: 'চিত্র বড় করুন' }).click();
+      const afterZoom = await viewer.locator('.flowchart-stage').evaluate(element => getComputedStyle(element).transform);
+      expect(afterZoom).not.toBe(beforeZoom);
+      await viewer.getByRole('button', { name: 'পুরো চিত্র' }).click();
+      await expect(viewer.locator('.flowchart-stage svg')).toBeVisible();
+      if (width === 390 && diagram.id === 'conversations-spiritual-teachings-synthesis') {
+        await panLabelsFullyIntoView(page, viewer, diagram.expected.labels.slice(-1));
+      }
+      await viewer.getByRole('button', { name: 'বন্ধ করুন' }).click();
+      await expect(viewer).not.toHaveJSProperty('open', true);
+      await expect(opener).toBeFocused();
+    }
+  }
+});
+
+test('conversation navigation supports all legacy anchors and Eleventh-Skandha order', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/srimad_bhagavatam_bengali_explorer.html#conversations-section-m7oexv');
+  const tab = page.getByRole('tab', { name: 'স্কন্ধভিত্তিক কথোপকথন' });
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#conversations-entry-24')).toBeVisible();
+  await expect(page.locator('#conversations-section-m7oexv')).toBeAttached();
+  const eleventh = page.locator('#page-2 .skandha-links.skandha-step[aria-label="একাদশ স্কন্ধ থেকে অন্য অংশে যান"]');
+  await expect(eleventh.locator('a[rel="prev"]')).toHaveAttribute('href', '#conversations-skandha-10');
+  await expect(eleventh.locator('a[rel="next"]')).toHaveAttribute('href', '#conversations-skandha-12');
+  const desktopSearch = page.locator('#page-2 .desktop-toc [data-search="2"]');
+  await desktopSearch.fill('চতুঃশ্লোকী');
+  await expect(page.locator('#page-2 .desktop-toc a[href="#conversations-entry-05"]')).toBeVisible();
+  await desktopSearch.fill('');
+  await page.locator('#page-2 .skandha-links.skandha-step[aria-label="দ্বিতীয় স্কন্ধ থেকে অন্য অংশে যান"] a[rel="next"]').click();
+  await expect(page).toHaveURL(/#conversations-skandha-03$/);
+  await expect(page.locator('#conversations-skandha-03')).toBeVisible();
+});
+
+test('Step 07 mobile and desktop review screenshots use the declared viewport dimensions', async ({ page }) => {
+  test.skip(!reviewScreenshotCapture, 'Set MERMAID_REVIEW_SCREENSHOTS=1 to update curated review captures');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const outputDirectory = path.join(__dirname, '..', 'docs', 'mermaid-review', 'step-07');
+  fs.mkdirSync(outputDirectory, { recursive: true });
+  for (const width of [390, 1280]) {
+    const height = width === 390 ? 844 : 900;
+    await page.setViewportSize({ width, height });
+    await page.goto('/srimad_bhagavatam_bengali_explorer.html');
+    await page.getByRole('tab', { name: 'স্কন্ধভিত্তিক কথোপকথন' }).click();
+    await expect(page.locator('#page-2 .knowledge-diagram svg')).toHaveCount(7);
+    const size = `${width}x${height}`;
+    await page.screenshot({ path: path.join(outputDirectory, `conversation-introduction-${size}.png`) });
+    for (const [selector, name] of [
+      ['#conversations-entry-01', 'conversation-entry-01'],
+      ['#page-2 .conversation-scripture-figure', 'scripture-block'],
+    ]) {
+      await page.locator(selector).first().scrollIntoViewIfNeeded();
+      await page.screenshot({ path: path.join(outputDirectory, `${name}-${size}.png`) });
+    }
+    for (const [id, name] of [
+      ['conversations-bhagavatam-narrative-overview', 'main-narrative-overview'],
+      ['conversations-vidura-maitreya-kapila', 'skandha-3-narrative'],
+      ['conversations-uddhava-vraja-prema', 'uddhava-vrindavan'],
+      ['conversations-spiritual-teachings-synthesis', 'spiritual-synthesis'],
+    ]) {
+      const figure = page.locator(`#page-2 [data-mermaid-id="${id}"]`);
+      await figure.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: path.join(outputDirectory, `${name}-${size}.png`) });
+    }
+    if (width === 390) {
+      const opener = page.locator('#page-2 [data-mermaid-id="conversations-spiritual-teachings-synthesis"] [data-open-flowchart]');
+      await opener.click();
+      await expect(page.locator('#flowchart-viewer svg')).toBeVisible();
+      await page.locator('#flowchart-viewer .flowchart-shell').screenshot({ path: path.join(outputDirectory, 'spiritual-synthesis-viewer-390x844.png') });
+      await page.locator('#flowchart-viewer [data-close-flowchart]').click();
+    }
+  }
+});
+
+test('legacy custom diagram viewer remains as an unused independent compatibility shell', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/srimad_bhagavatam_bengali_explorer.html');
+  await page.getByRole('tab', { name: 'স্কন্ধভিত্তিক কথোপকথন' }).click();
   const legacyViewer = page.locator('#diagram-viewer');
-  await expect(legacyViewer).toHaveJSProperty('open', true);
-  await expect(legacyViewer.locator('[data-map-stage] .diagram-canvas')).toBeVisible();
-  await expect(page.locator('#flowchart-viewer')).not.toHaveJSProperty('open', true);
-  await legacyViewer.locator('[data-map-close]').click();
+  await expect(legacyViewer).toHaveCount(1);
+  await expect(page.locator('#page-2 [data-open-diagram-viewer]')).toHaveCount(0);
   await expect(legacyViewer).not.toHaveJSProperty('open', true);
-  await expect(opener).toBeFocused();
+  const mermaidOpener = page.locator('#page-2 [data-mermaid-id="conversations-bhagavatam-narrative-overview"] [data-open-flowchart]');
+  await mermaidOpener.click();
+  await expect(page.locator('#flowchart-viewer')).toHaveJSProperty('open', true);
+  await expect(page.locator('#flowchart-viewer svg')).toBeVisible();
+  await page.locator('#flowchart-viewer [data-close-flowchart]').click();
+  await expect(mermaidOpener).toBeFocused();
 });
 
 test('article return links preserve browser back and forward navigation', async ({ page }) => {
