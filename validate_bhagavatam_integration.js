@@ -116,30 +116,76 @@ assert((conversationSource.match(/^### [০-৯]+\./gm) || []).length === 26, 'A
 assert((conversationSource.match(/^## (?:প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম|একাদশ|দ্বাদশ) স্কন্ধ/gm) || []).length === 12, 'Approved conversation Markdown must contain all twelve Skandhas');
 assert((conversationSource.match(/^```mermaid id="[^"]+"/gm) || []).length === 7, 'Approved conversation Markdown must contain exactly seven diagram source fences');
 assert(fs.existsSync(path.join(__dirname, 'assets', 'conversations.css')), 'Conversation-specific editorial stylesheet is missing');
-const conversationVisibleText = visibleText(conversationPanel.replace(/<pre class="mermaid" hidden>[\s\S]*?<\/pre>/g, ''));
+const conversationArticleMatch = conversationPanel.match(/<article\b[^>]*class="[^"]*\bconversation-content\b[^"]*"[^>]*>([\s\S]*?)<\/article>/);
+assert(conversationArticleMatch, 'Conversation article body is missing');
+const conversationArticleHtml = conversationArticleMatch[1];
+const conversationBodyHtml = conversationArticleHtml
+  .replace(/<nav\b[^>]*class="[^"]*\bskandha-links\b[^"]*"[^>]*>[\s\S]*?<\/nav>/g, ' ')
+  .replace(/<button\b[^>]*class="[^"]*\bdiagram-expand\b[^"]*"[^>]*>[\s\S]*?<\/button>/g, ' ')
+  .replace(/<pre\b[^>]*class="[^"]*\bmermaid\b[^"]*"[^>]*>[\s\S]*?<\/pre>/g, ' ')
+  .replace(/<svg\b[\s\S]*?<\/svg>/g, ' ')
+  .replace(/<span\b[^>]*class="[^"]*\blegacy-anchor\b[^"]*"[^>]*>[\s\S]*?<\/span>/g, ' ');
+const conversationVisibleText = visibleText(conversationBodyHtml);
 let inMermaidFence = false;
 const sourceDisplayLines = [];
+const sourceHeadings = [];
+const sourceScriptureLines = [];
+let activeScriptureLines = null;
+const sourceTableRows = [];
 for (const rawLine of conversationSource.split('\n')) {
   if (/^```mermaid\b/.test(rawLine)) { inMermaidFence = true; continue; }
   if (inMermaidFence && /^```/.test(rawLine)) { inMermaidFence = false; continue; }
-  if (inMermaidFence || !rawLine.trim() || /^\s*---+\s*$/.test(rawLine)) continue;
+  if (inMermaidFence) continue;
+  const trimmed = rawLine.trim();
+  if (trimmed.startsWith('>')) {
+    const verseLine = trimmed.replace(/^>\s?/, '').trim();
+    if (verseLine) {
+      if (!activeScriptureLines) activeScriptureLines = [];
+      activeScriptureLines.push(normalizeText(verseLine));
+    }
+  } else if (activeScriptureLines) {
+    sourceScriptureLines.push(activeScriptureLines);
+    activeScriptureLines = null;
+  }
+  if (!trimmed || /^---+$/.test(trimmed)) continue;
+  const heading = trimmed.match(/^(#{1,6})\s+(.+)$/);
+  if (heading) sourceHeadings.push(normalizeText(heading[2].replace(/\*\*|__|[*_`]/g, '')));
   let displayLine = rawLine.trim();
   if (displayLine.startsWith('|')) {
     if (/^\|?\s*:?-{3,}/.test(displayLine)) continue;
-    displayLine = displayLine.replace(/^\||\|$/g, '').split('|').map(cell => cell.trim()).join(' ');
+    const cells = displayLine.replace(/^\||\|$/g, '').split('|').map(cell => normalizeText(cell.trim().replace(/\*\*|__|[*_`]/g, '')));
+    sourceTableRows.push(cells);
+    displayLine = cells.join(' ');
   }
+  const isHeading = /^#{1,6}\s+/.test(displayLine);
   displayLine = displayLine
     .replace(/^#{1,6}\s+/, '')
     .replace(/^>\s*/, '')
     .replace(/^[-*]\s+/, '')
-    .replace(/^[০-৯]+\.\s+/, '')
+    .replace(/^[০-৯]+\.\s+/, isHeading ? '$&' : '')
     .replace(/\*\*|__|[*_`]/g, '');
   const normalizedLine = normalizeText(displayLine);
   if (normalizedLine) sourceDisplayLines.push(normalizedLine);
 }
-sourceDisplayLines.forEach((line, index) => {
-  assert(conversationVisibleText.includes(line), `Approved conversation text differs or is missing at source line ${index + 1}: ${line.slice(0, 75)}`);
-});
+if (activeScriptureLines) sourceScriptureLines.push(activeScriptureLines);
+const approvedConversationText = normalizeText(sourceDisplayLines.join(' '));
+if (conversationVisibleText !== approvedConversationText) {
+  let mismatchAt = 0;
+  while (mismatchAt < conversationVisibleText.length && conversationVisibleText[mismatchAt] === approvedConversationText[mismatchAt]) mismatchAt += 1;
+  assert(false, `Conversation article body does not reproduce the approved source in order at character ${mismatchAt}. Expected “${approvedConversationText.slice(Math.max(0, mismatchAt - 45), mismatchAt + 90)}”, found “${conversationVisibleText.slice(Math.max(0, mismatchAt - 45), mismatchAt + 90)}”`);
+}
+const articleHeadings = [...conversationArticleHtml.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/g)].map(match => normalizeText(visibleText(match[1])));
+assert(JSON.stringify(articleHeadings) === JSON.stringify(sourceHeadings), 'Conversation headings must appear in the article body, in the same order as the approved source');
+const articleScriptureLines = [...conversationArticleHtml.matchAll(/<blockquote\b[^>]*class="[^"]*\bconversation-scripture\b[^"]*"[^>]*>([\s\S]*?)<\/blockquote>/g)].map(match => match[1]
+  .replace(/<br\s*\/?>/gi, '\n')
+  .replace(/<[^>]+>/g, '')
+  .split('\n')
+  .map(line => normalizeText(decodeHtml(line)))
+  .filter(Boolean));
+assert(JSON.stringify(articleScriptureLines) === JSON.stringify(sourceScriptureLines), 'Conversation scripture wording, verse grouping, and line breaks must match the approved source');
+const articleTableRows = [...conversationArticleHtml.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].map(row => [...row[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/g)].map(cell => normalizeText(visibleText(cell[1]))));
+assert(JSON.stringify(articleTableRows) === JSON.stringify(sourceTableRows), 'Conversation summary-table rows and cells must match the approved source in order');
+assert((conversationArticleHtml.match(/class="conversation-scripture-reference"/g) || []).length === sourceScriptureLines.length, 'Every approved scripture excerpt must retain its associated reference');
 const requiredLegacyAnchors = ['conversations-section-evoio1', 'conversations-section-1w06e4p', 'conversations-section-136tyba', 'conversations-section-edvlzd', 'conversations-section-oerwyt', 'conversations-section-xt322p', 'conversations-section-96tn25', 'conversations-section-ytf62n', 'conversations-section-1i3hxlj', 'conversations-section-mccaf2', 'conversations-section-3546z9', 'conversations-section-1uwzogz', 'conversations-section-2nll40', 'conversations-section-vrpygn', 'conversations-section-vknwpx', 'conversations-section-1mowgnv', 'conversations-section-187u502', 'conversations-section-rig0ew', 'conversations-section-1rj5az0', 'conversations-section-1dbd8w8', 'conversations-section-14f04m6', 'conversations-section-249to8', 'conversations-section-1n5jadz', 'conversations-section-hyq4a1', 'conversations-section-8t50ca', 'conversations-section-g95oi6', 'conversations-section-1p12zbk', 'conversations-section-xe4xwa', 'conversations-section-95pxc4', 'conversations-section-gbtegm', 'conversations-section-m7oexv', 'conversations-section-16seu15', 'conversations-section-aopi3t', 'conversations-section-1a8qmd2'];
 requiredLegacyAnchors.forEach(id => assert(conversationPanel.includes(`id="${id}"`), `Previously published conversation anchor was not preserved: ${id}`));
 assert(!conversationPanel.includes('id="undefined"'), 'Conversation navigation must not emit missing legacy anchor IDs');
@@ -166,6 +212,10 @@ console.log(JSON.stringify({
   exactSourceRowsChecked: sourceRows.length,
   conversationSource: 'content/skandha-conversations.md',
   conversationSourceLinesChecked: sourceDisplayLines.length,
+  conversationArticleText: 'ordered exact match after removing documented UI controls',
+  conversationHeadings: articleHeadings.length,
+  conversationVerseLines: articleScriptureLines.length,
+  conversationTableRows: articleTableRows.length,
   conversations: 26,
   conversationSkandhas: 12,
   conversationFigures: 7,

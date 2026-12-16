@@ -109,8 +109,17 @@ for (const diagram of diagrams) {
     assert(connections.filter(connection => connection.type === '-.->').length === diagram.expected.dottedEdges, `${diagram.article}: dotted edge count differs from approval`);
     for (const label of diagram.expected.edgeLabels || []) assert(source.includes(`|"${label}"|`), `${diagram.article}: approved edge label missing: ${label}`);
   }
-  assert(figure.includes(`<strong>${diagram.title}</strong>`) && figure.includes(`<span>${diagram.scriptureCaption}</span>`), `${diagram.article}: title or scripture caption differs from registry`);
-  if (diagram.supplementaryNote) assert(figure.includes(`<p class="diagram-note">${diagram.supplementaryNote}</p>`), `${diagram.article}: supplementary note missing`);
+  assert(figure.includes(`<strong>${diagram.title}</strong>`), `${diagram.article}: title differs from registry`);
+  if (diagram.prefix === 'conversations') {
+    assert(!figure.includes(`<span>${diagram.scriptureCaption}</span>`), `${diagram.id}: source-authored scripture caption must remain in article flow without a duplicate figure copy`);
+  } else {
+    assert(figure.includes(`<span>${diagram.scriptureCaption}</span>`), `${diagram.article}: scripture caption differs from registry`);
+  }
+  if (diagram.supplementaryNote && diagram.prefix === 'conversations') {
+    assert(!figure.includes(`<p class="diagram-note">${diagram.supplementaryNote}</p>`), `${diagram.id}: source-authored note must remain in article flow without a duplicate figure copy`);
+  } else if (diagram.supplementaryNote) {
+    assert(figure.includes(`<p class="diagram-note">${diagram.supplementaryNote}</p>`), `${diagram.article}: supplementary note missing`);
+  }
   const toneData = decodeHtml(figure.match(/data-node-tones="([^"]+)"/)?.[1] || '');
   assert(JSON.stringify(JSON.parse(toneData)) === JSON.stringify(diagram.tones), `${diagram.article}: semantic tones differ from registry`);
   if (diagram.destinationPage) {

@@ -402,17 +402,19 @@ function sourceFallback(code) {
   return `<details class="diagram-source"><summary>মূল পাঠ্যচিত্র দেখুন</summary><pre><code>${escapeHtml(code)}</code></pre></details>`;
 }
 
-function mermaidFigure(diagram) {
+function mermaidFigure(diagram, { includeSupplementaryNote = true, includeScriptureCaption = true } = {}) {
   const toneData = JSON.stringify(diagram.tones).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const sourceAnchor = diagram.sourceAnchor ? ` data-source-anchor="${escapeHtml(diagram.sourceAnchor)}"` : "";
   const sourceFigureLabel = diagram.prefix === "conversations" ? '<span class="conversation-figure-label">চিত্র —</span> ' : "";
-  return `<figure class="knowledge-diagram" data-mermaid-id="${diagram.id}"${sourceAnchor} data-node-tones="${toneData}" aria-label="${escapeHtml(diagram.ariaLabel)}"><figcaption>${sourceFigureLabel}<strong>${escapeHtml(diagram.title)}</strong><span>${escapeHtml(diagram.scriptureCaption)}</span></figcaption><button type="button" class="diagram-expand" data-open-flowchart aria-haspopup="dialog" aria-controls="flowchart-viewer" disabled>⛶ বড় করে দেখুন</button><div class="diagram-preview"><pre class="mermaid" hidden>${escapeHtml(diagram.source)}</pre></div>${diagram.supplementaryNote ? `<p class="diagram-note">${escapeHtml(diagram.supplementaryNote)}</p>` : ""}</figure>`;
+  const supplementaryNote = includeSupplementaryNote && diagram.supplementaryNote ? `<p class="diagram-note">${escapeHtml(diagram.supplementaryNote)}</p>` : "";
+  const scriptureCaption = includeScriptureCaption && diagram.scriptureCaption ? `<span>${escapeHtml(diagram.scriptureCaption)}</span>` : "";
+  return `<figure class="knowledge-diagram" data-mermaid-id="${diagram.id}"${sourceAnchor} data-node-tones="${toneData}" aria-label="${escapeHtml(diagram.ariaLabel)}"><figcaption>${sourceFigureLabel}<strong>${escapeHtml(diagram.title)}</strong>${scriptureCaption}</figcaption><button type="button" class="diagram-expand" data-open-flowchart aria-haspopup="dialog" aria-controls="flowchart-viewer" disabled>⛶ বড় করে দেখুন</button><div class="diagram-preview"><pre class="mermaid" hidden>${escapeHtml(diagram.source)}</pre></div>${supplementaryNote}</figure>`;
 }
 
-function renderMermaidDiagram(id) {
+function renderMermaidDiagram(id, options) {
   const diagram = mermaidDiagrams.find(item => item.id === id);
   if (!diagram) throw new Error(`Unknown approved Mermaid diagram: ${id}`);
-  return mermaidFigure(diagram);
+  return mermaidFigure(diagram, options);
 }
 
 function renderMermaidViewer() {
@@ -922,7 +924,10 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
       const approvedMermaid = isMermaid && mermaidSpecs.find(diagram => diagram.sourceFenceId === fenceId);
       if (approvedMermaid) {
         replacementCounts.set(approvedMermaid.id, replacementCounts.get(approvedMermaid.id) + 1);
-        out.push(renderMermaidDiagram(approvedMermaid.id));
+        out.push(renderMermaidDiagram(approvedMermaid.id, {
+          includeSupplementaryNote: prefix !== "conversations",
+          includeScriptureCaption: prefix !== "conversations",
+        }));
       } else if (isMermaid) {
         throw new Error(`${prefix}: unregistered Mermaid source fence ${fenceId || "(missing id)"}`);
       } else if (replacement) {
@@ -983,7 +988,7 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
         const topic = skandhaMatch[2];
         skandhaStops.push({ id, number, topic, position: out.length });
         const aliases = legacyAliases([conversationLegacyAliases.skandha[Number(id.slice(-2))]]);
-        out.push(`${aliases}<h3 id="${id}" class="skandha-stop conversation-skandha-heading"><span>${inline(number)}</span> ${renderInline(topic)}</h3>`);
+        out.push(`${aliases}<h3 id="${id}" class="skandha-stop conversation-skandha-heading"><span>${inline(number)}</span> — ${renderInline(topic)}</h3>`);
       } else if (isDialogue) {
         const aliases = legacyAliases([conversationLegacyAliases.entry[conversationEntryNumber]]);
         const numbered = displayTitle.match(/^([০-৯]+\.)\s+(.+)$/u);
