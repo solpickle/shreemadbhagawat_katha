@@ -7,9 +7,9 @@ const testPort = Number(process.env.PORT) || 4174;
 module.exports = defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.cjs',
-  fullyParallel: false,
-  timeout: 120_000,
-  expect: { timeout: 60_000 },
+  fullyParallel: true,
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
   reporter: 'list',
   workers: process.env.CI ? 2 : 1,
   use: {

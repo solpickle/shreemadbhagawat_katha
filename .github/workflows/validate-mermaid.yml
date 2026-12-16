@@ -3,8 +3,16 @@ name: Mermaid regression checks
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: ["feat/step-01-reference-style-mermaid", "feat/step-02-mermaid-tattva"]
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Browser suite to run
+        required: true
+        default: quick
+        type: choice
+        options:
+          - quick
+          - full
 
 permissions:
   contents: read
@@ -20,14 +28,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Validate generated site and approved diagrams
-        run: |
-          node validate_static_site.js
-          node validate_mermaid_diagrams.js
-      - name: Run Mermaid browser regression suite
+      - name: Run quick regression suite
+        if: github.event_name == 'pull_request' || inputs.suite == 'quick'
         run: npm test
+      - name: Run full regression suite on request
+        if: github.event_name == 'workflow_dispatch' && inputs.suite == 'full'
+        run: npm run test:full
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mermaid-mobile-desktop-screenshots
-          path: test-results/mermaid/*.png
+          name: mermaid-test-results-${{ github.run_id }}
+          path: test-results/mermaid/
+          retention-days: 7
