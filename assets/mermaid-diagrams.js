@@ -199,8 +199,13 @@ async function retry(figure, source) {
   }
 }
 let visibleRenderPromise;
+let visibleRenderRequested = false;
 async function renderVisible() {
-  if (visibleRenderPromise) return visibleRenderPromise;
+  if (visibleRenderPromise) {
+    visibleRenderRequested = true;
+    return visibleRenderPromise;
+  }
+  if (!diagramSources.some(({ figure }) => figure.getClientRects().length)) return;
   visibleRenderPromise = (async () => {
     try {
       const mermaid = await loadMermaid();
@@ -209,7 +214,12 @@ async function renderVisible() {
       console.error('Mermaid CDN or initialization failed:', error);
       diagramSources.filter(({ figure }) => figure.getClientRects().length).forEach(({ figure, text }) => showFailure(figure, text, retry));
     }
-  })().finally(() => { visibleRenderPromise = null; });
+  })().finally(() => {
+    const rerun = visibleRenderRequested;
+    visibleRenderRequested = false;
+    visibleRenderPromise = null;
+    if (rerun) requestAnimationFrame(() => { void renderVisible(); });
+  });
   return visibleRenderPromise;
 }
 enableViewer();
@@ -220,4 +230,5 @@ if ('ResizeObserver' in window) {
   figures.forEach(figure => { const preview = figure.querySelector('.diagram-preview'); if (preview) diagramResizeObserver.observe(preview); });
 }
 document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => requestAnimationFrame(renderVisible)));
+window.addEventListener('hashchange', () => requestAnimationFrame(renderVisible));
 renderVisible();

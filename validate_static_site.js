@@ -3,12 +3,14 @@ const path = require("path");
 
 const htmlPath = "srimad_bhagavatam_bengali_explorer.html";
 const html = fs.readFileSync(htmlPath, "utf8");
+const pagesWorkflow = fs.readFileSync(path.join('.github', 'workflows', 'deploy-pages.yml'), 'utf8');
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
 assert(html.startsWith("<!DOCTYPE html>"), "Main HTML document is missing its doctype");
+assert(pagesWorkflow.includes('cp srimad_bhagavatam_bengali_explorer.html _site/index.html'), 'GitHub Pages must publish the generated homepage as index.html');
 assert(html.includes('<html lang="bn">'), "Bengali document language is missing");
 assert(html.includes(">গল্প ও শিক্ষা</button>"), "গল্প ও শিক্ষা tab is missing");
 assert(html.includes('data-tab="5">তত্ত্বদর্শন</button>'), "তত্ত্বদর্শন primary tab is missing");
@@ -52,7 +54,7 @@ const orderIndexes = [
 ];
 assert(orderIndexes.every(index => index >= 0) && orderIndexes.every((index, i) => i === 0 || orderIndexes[i - 1] < index), 'বিশদ পাঠ order must keep Parts 2–3 first, thematic readings next, and Brahma’s lesson last');
 
-const scriptMatch = html.match(/<script>([\s\S]*)<\/script>/);
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
 assert(scriptMatch, "Generated browser script is missing");
 new Function(scriptMatch[1]);
 

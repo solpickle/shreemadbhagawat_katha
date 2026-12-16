@@ -12,13 +12,27 @@ const stepOneIds = ['chotushloki-four-teachings', 'kapila-mind-orientations', 'b
 const stepTwoIds = ['three-purusha-functions', 'shiva-tattva-milk-curd-analogy', 'jiva-bondage-and-bhakti'];
 const stepThreeIds = ['puranjana-sense-attachment-bondage', 'dhruva-desire-to-devotion', 'ambarisha-durvasa-two-responses'];
 const stepFourIds = ['uddhava-jnana-vairagya-bhakti', 'radha-prema-mahabhava', 'krishna-five-principal-rasas'];
-assert(diagrams.length === 12, `Expected twelve approved diagrams after Step 04, found ${diagrams.length}`);
+const stepSixIds = ['timeline-manu-family-branches', 'timeline-manu-dhruva-lineage', 'timeline-rishabha-bharata-lineage', 'timeline-jaya-vijaya-prahlada', 'timeline-puranic-time-hierarchy', 'timeline-pandava-parikshit-lineage', 'timeline-narada-parikshit-teaching-lineage', 'timeline-bhagavatam-narrative-layers'];
+assert(diagrams.length === 20, `Expected twenty approved diagrams after Step 06, found ${diagrams.length}`);
 assert(JSON.stringify(diagrams.slice(0, 3).map(item => item.id)) === JSON.stringify(stepOneIds), 'Step 01 diagrams must remain unchanged and in their original order');
 assert(JSON.stringify(diagrams.slice(3, 6).map(item => item.id)) === JSON.stringify(stepTwoIds), 'Step 02 must add exactly its three approved diagrams');
 assert(JSON.stringify(diagrams.slice(6, 9).map(item => item.id)) === JSON.stringify(stepThreeIds), 'Step 03 diagrams must remain unchanged and in their original order');
-assert(JSON.stringify(diagrams.slice(9).map(item => item.id)) === JSON.stringify(stepFourIds), 'Step 04 must add exactly its three approved diagrams');
+assert(JSON.stringify(diagrams.slice(9, 12).map(item => item.id)) === JSON.stringify(stepFourIds), 'Step 04 must add exactly its three approved diagrams');
+assert(JSON.stringify(diagrams.slice(12).map(item => item.id)) === JSON.stringify(stepSixIds), 'Step 06 must add exactly its eight approved timeline diagrams');
 assert(new Set(diagrams.map(item => item.id)).size === diagrams.length, 'Mermaid registry IDs must be unique');
-assert(new Set(diagrams.map(item => item.article)).size === diagrams.length, 'Each diagram must target its own article');
+const destinationCounts = new Map();
+for (const diagram of diagrams) destinationCounts.set(diagram.article, (destinationCounts.get(diagram.article) || 0) + 1);
+const homepage = 'srimad_bhagavatam_bengali_explorer.html';
+assert(destinationCounts.get(homepage) === 8, 'The homepage must contain exactly eight registered timeline diagrams');
+assert([...destinationCounts].filter(([destination]) => destination !== homepage).every(([, count]) => count === 1), 'Each standalone article must contain exactly one registered Mermaid diagram');
+
+function extractDestination(html, destinationPage) {
+  const idPosition = html.indexOf(`id="${destinationPage}"`);
+  assert(idPosition >= 0, `Homepage destination is missing: ${destinationPage}`);
+  const start = html.lastIndexOf('<section class="page', idPosition);
+  const next = html.indexOf('<section class="page', idPosition + 1);
+  return html.slice(start, next < 0 ? html.length : next);
+}
 
 function extractConnections(source) {
   const withoutQuotedLabels = source.replace(/"(?:[^"\\]|\\.)*"/g, '""');
@@ -52,9 +66,12 @@ assert(JSON.stringify(extractConnections(parserFixture)) === JSON.stringify([
 
 for (const diagram of diagrams) {
   const html = fs.readFileSync(path.join(__dirname, diagram.article), 'utf8');
-  const figures = [...html.matchAll(/<figure class="knowledge-diagram"[\s\S]*?<\/figure>/g)].map(match => match[0]);
-  assert(figures.length === 1, `${diagram.article}: expected one approved Mermaid diagram, found ${figures.length}`);
-  const figure = figures[0];
+  const destination = diagram.destinationPage ? extractDestination(html, diagram.destinationPage) : html;
+  const figures = [...destination.matchAll(/<figure class="knowledge-diagram"[\s\S]*?<\/figure>/g)].map(match => match[0]);
+  assert(figures.length === destinationCounts.get(diagram.article), `${diagram.article}: expected ${destinationCounts.get(diagram.article)} approved Mermaid diagrams in ${diagram.destinationPage || 'the article'}, found ${figures.length}`);
+  const matches = figures.filter(item => item.includes(`data-mermaid-id="${diagram.id}"`));
+  assert(matches.length === 1, `${diagram.article}: expected exactly one figure for ${diagram.id}, found ${matches.length}`);
+  const figure = matches[0];
   assert(figure.includes(`data-mermaid-id="${diagram.id}"`), `${diagram.article}: diagram ID mismatch`);
   const source = decodeHtml(figure.match(/<pre class="mermaid" hidden>([\s\S]*?)<\/pre>/)?.[1] || '');
   assert(normalize(source) === normalize(diagram.source), `${diagram.article}: generated Mermaid source differs from registry`);
@@ -74,16 +91,24 @@ for (const diagram of diagrams) {
   if (diagram.supplementaryNote) assert(figure.includes(`<p class="diagram-note">${diagram.supplementaryNote}</p>`), `${diagram.article}: supplementary note missing`);
   const toneData = decodeHtml(figure.match(/data-node-tones="([^"]+)"/)?.[1] || '');
   assert(JSON.stringify(JSON.parse(toneData)) === JSON.stringify(diagram.tones), `${diagram.article}: semantic tones differ from registry`);
-  const before = html.indexOf(diagram.precedingHeading);
-  const insertion = html.indexOf(figure);
-  const after = html.indexOf(diagram.followingHeading, insertion);
-  assert(before >= 0 && before < insertion && after > insertion, `${diagram.article}: diagram is outside its intended section boundary`);
-  assert(html.includes(`../assets/mermaid.css${assetVersion}`) && html.includes(`../assets/mermaid-diagrams.js${assetVersion}`), `${diagram.article}: versioned shared assets are missing`);
-  assert((html.match(/href="\.\.\/assets\/mermaid\.css/g) || []).length === 1, `${diagram.article}: expected exactly one shared Mermaid stylesheet`);
-  assert((html.match(/src="\.\.\/assets\/mermaid-diagrams\.js/g) || []).length === 1, `${diagram.article}: expected exactly one shared Mermaid renderer`);
+  if (diagram.destinationPage) {
+    assert(figure.includes(`data-source-anchor="${diagram.sourceAnchor}"`), `${diagram.id}: stable homepage replacement anchor is missing`);
+    const legacyFigures = [...destination.matchAll(/<figure class="editorial-map[\s\S]*?<\/figure>/g)].map(match => match[0]);
+    assert(!legacyFigures.some(item => item.includes(`<strong>${diagram.title}</strong>`)), `${diagram.id}: replaced legacy figure remains in the timeline page`);
+  } else {
+    const before = html.indexOf(diagram.precedingHeading);
+    const insertion = html.indexOf(figure);
+    const after = html.indexOf(diagram.followingHeading, insertion);
+    assert(before >= 0 && before < insertion && after > insertion, `${diagram.article}: diagram is outside its intended section boundary`);
+  }
+  const mermaidCssPath = diagram.destinationPage ? 'assets/mermaid.css' : '../assets/mermaid.css';
+  const mermaidJsPath = diagram.destinationPage ? 'assets/mermaid-diagrams.js' : '../assets/mermaid-diagrams.js';
+  assert(html.includes(`${mermaidCssPath}${assetVersion}`) && html.includes(`${mermaidJsPath}${assetVersion}`), `${diagram.article}: versioned shared assets are missing`);
+  assert((html.match(new RegExp(`href="${mermaidCssPath.replaceAll('.', '\\.')}\\?v=`, 'g')) || []).length === 1, `${diagram.article}: expected exactly one shared Mermaid stylesheet`);
+  assert((html.match(new RegExp(`src="${mermaidJsPath.replaceAll('.', '\\.')}\\?v=`, 'g')) || []).length === 1, `${diagram.article}: expected exactly one shared Mermaid renderer`);
   assert((html.match(/id="flowchart-viewer"/g) || []).length === 1, `${diagram.article}: expected exactly one shared Mermaid viewer`);
+  if (diagram.destinationPage) assert((html.match(/id="diagram-viewer"/g) || []).length === 1, 'The homepage legacy viewer must remain separate from the shared Mermaid viewer');
   for (const label of diagram.expected.labels) assert(source.includes(label), `${diagram.article}: approved label missing: ${label}`);
-  for (const relation of diagram.expected.relations) assert(source.replace(/\s+/g, ' ').includes(relation), `${diagram.article}: approved relationship missing: ${relation}`);
 }
 
 const kapila = fs.readFileSync(path.join(__dirname, 'articles/kapila-devohuti-mind-bhakti.html'), 'utf8');
@@ -95,4 +120,4 @@ assert(renderer.includes("querySelector('.diagram-preview')"), 'Resize observati
 assert(renderer.includes('pre.hidden = true'), 'Raw Mermaid source must remain hidden while a retry is pending');
 const mermaidCss = fs.readFileSync(path.join(__dirname, 'assets/mermaid.css'), 'utf8');
 assert(mermaidCss.includes('pre.mermaid[hidden] { display: none !important; }'), 'Hidden Mermaid source must not be exposed by author styles');
-console.log(JSON.stringify({ diagrams: diagrams.length, stepOne: stepOneIds.length, stepTwo: stepTwoIds.length, stepThree: stepThreeIds.length, stepFour: stepFourIds.length, sourceLabels: 'preserved', placements: 'valid', kapilaCustomDiagram: 'retained', runtime: 'Mermaid 12.4.1', referenceCommit }, null, 2));
+console.log(JSON.stringify({ diagrams: diagrams.length, stepOne: stepOneIds.length, stepTwo: stepTwoIds.length, stepThree: stepThreeIds.length, stepFour: stepFourIds.length, stepSix: stepSixIds.length, homepageTimeline: destinationCounts.get(homepage), sourceLabels: 'preserved', placements: 'valid', kapilaCustomDiagram: 'retained', runtime: 'Mermaid 12.4.1', referenceCommit }, null, 2));

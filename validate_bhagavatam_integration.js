@@ -114,7 +114,7 @@ assert(html.includes('data-tab="6">জীবনদর্শন</button>'), "জ�
 assert(!html.includes("data-story-mode"), "বিশদ পাঠ is still nested inside গল্প ও শিক্ষা");
 assert(html.includes("গল্পের সারাংশ ও শিক্ষামূলক ব্যাখ্যা; মূল শ্লোকের বিকল্প নয়।"), "Required story-card note missing");
 
-const scriptMatch = html.match(/<script>([\s\S]*)<\/script>/);
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
 assert(scriptMatch, "Generated browser script missing");
 new Function(scriptMatch[1]);
 
