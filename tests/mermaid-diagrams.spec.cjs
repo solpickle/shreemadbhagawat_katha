@@ -1,4 +1,6 @@
 const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
 const { diagrams: registryDiagrams } = require('../mermaid-diagram-registry.cjs');
 
 const articles = [
@@ -10,7 +12,7 @@ const articles = [
 const timelineDiagrams = registryDiagrams.filter(diagram => diagram.destinationPage === 'page-3');
 const conversationDiagrams = registryDiagrams.filter(diagram => diagram.destinationPage === 'page-2');
 const timelineWidths = [320, 360, 390, 430, 768, 1280, 1440];
-const captureStepSixScreenshots = process.env.MERMAID_REVIEW_SCREENSHOTS === '1';
+const captureStepEightScreenshots = process.env.MERMAID_REVIEW_SCREENSHOTS === '1';
 articles.push(
   { path: '/articles/krishna-vishnu-tattva.html', key: 'three-purusha-functions', nodes: 7, edges: 6, labels: ['ভগবানের তিন পুরুষাবতার', 'কারণোদকশায়ী মহাবিষ্ণু', 'গর্ভোদকশায়ী বিষ্ণু', 'ক্ষীরোদকশায়ী বিষ্ণু', 'অসংখ্য ব্রহ্মাণ্ডের প্রকাশ', 'প্রতিটি ব্রহ্মাণ্ডে প্রবেশ ও ব্রহ্মার আবির্ভাব', 'সকল জীবের হৃদয়ে পরমাত্মা'], tones: { 'ভগবানের তিন পুরুষাবতার': 'saffron', 'কারণোদকশায়ী মহাবিষ্ণু': 'saffron', 'গর্ভোদকশায়ী বিষ্ণু': 'saffron', 'ক্ষীরোদকশায়ী বিষ্ণু': 'saffron', 'অসংখ্য ব্রহ্মাণ্ডের প্রকাশ': 'blue', 'প্রতিটি ব্রহ্মাণ্ডে প্রবেশ ও ব্রহ্মার আবির্ভাব': 'blue', 'সকল জীবের হৃদয়ে পরমাত্মা': 'blue' } },
   { path: '/articles/brahma-shiva-shakti-tattva.html', key: 'shiva-tattva-milk-curd-analogy', nodes: 8, edges: 8, labels: ['ব্রহ্মসংহিতার দুধ ও দইয়ের উপমা', 'উপমার দিক', 'তাত্ত্বিক দিক', 'দুধ', 'দই', 'গোবিন্দ', 'শম্ভু — শিবতত্ত্ব', 'উৎসের সঙ্গে সম্পর্ক, অথচ স্বরূপ ও কার্যে বিশেষত্ব'], edgeLabels: ['বিশেষ প্রক্রিয়ায়', 'বিশেষ কার্যের জন্য'], tones: { 'ব্রহ্মসংহিতার দুধ ও দইয়ের উপমা': 'blue', 'উপমার দিক': 'stone', 'তাত্ত্বিক দিক': 'blue', 'দুধ': 'saffron', 'দই': 'blue', 'গোবিন্দ': 'saffron', 'শম্ভু — শিবতত্ত্ব': 'sage', 'উৎসের সঙ্গে সম্পর্ক, অথচ স্বরূপ ও কার্যে বিশেষত্ব': 'blue' } },
@@ -47,16 +49,66 @@ const expectedDottedEdges = {
   'radha-prema-mahabhava': ['H_I']
 };
 const expectedTimelineTopology = {
-  'timeline-manu-family-branches': ['A_B', 'A_C', 'B_D', 'C_E'],
-  'timeline-manu-dhruva-lineage': ['A_B', 'B_C', 'D_C'],
-  'timeline-rishabha-bharata-lineage': ['A_B'],
-  'timeline-jaya-vijaya-prahlada': ['A_B', 'A_C', 'B_D', 'C_E', 'C_F'],
-  'timeline-puranic-time-hierarchy': ['A_B', 'B_C', 'B_D', 'B_E', 'C_F', 'D_G', 'E_H'],
-  'timeline-pandava-parikshit-lineage': ['A_B', 'A_C', 'A_D', 'D_E', 'E_F', 'F_G'],
-  'timeline-narada-parikshit-teaching-lineage': ['A_B', 'B_C', 'C_D'],
-  'timeline-bhagavatam-narrative-layers': ['A_B', 'B_C', 'C_D']
+  'timeline-puranic-time-hierarchy': ['A_B','B_C','C_D','D_E','D_F','D_G','D_H'],
+  'timeline-manu-family-branches': ['A_B','A_C','A_D','A_E','A_F','B_G','C_H','E_I','F_J'],
+  'timeline-manu-dhruva-lineage': ['A_B','B_C','B_D','C_E','D_F','G_E'],
+  'timeline-dhruva-prithu-prachetas': ['A_B','B_C','C_D','D_E','E_F','G_E','H_F'],
+  'timeline-rishabha-bharata-lineage': ['A_B','B_C','C_D','D_E','E_F'],
+  'timeline-bharata-three-births': ['A_B','B_C','C_D','D_E','E_F','F_G'],
+  'timeline-jaya-vijaya-three-births': ['A_B','B_C','C_D','B_E','C_F','D_G'],
+  'timeline-jaya-vijaya-prahlada': ['A_B','A_C','C_D','E_B','F_C','F_D'],
+  'timeline-narada-spiritual-relationships': ['A_B','A_C','A_D','A_E','A_F'],
+  'timeline-solar-lunar-dynasties': ['A_B','B_C','C_D','D_E','E_F','F_G','H_I','I_J','J_K','K_L','K_M','L_N','N_O','O_P','M_Q','Q_R'],
+  'timeline-krishna-contemporary-relationships': ['A_B','B_C','B_D','A_E','E_F','E_G','A_H','H_I','H_J','A_K','K_L','K_M'],
+  'timeline-pandava-parikshit-lineage': ['A_B','A_C','A_D','A_E','A_F','D_G','G_H','H_I','J_H'],
+  'timeline-narada-parikshit-teaching-lineage': ['A_B','B_C','C_D','D_E','E_F','E_G','G_H']
 };
+const expectedTimelineDottedEdges = {
+  'timeline-manu-dhruva-lineage': ['G_E'],
+  'timeline-dhruva-prithu-prachetas': ['G_E', 'H_F'],
+  'timeline-jaya-vijaya-prahlada': ['F_D'],
+  'timeline-pandava-parikshit-lineage': ['J_H']
+};
+const legacyTimelineDestinations = [
+  ['timeline-section-onobvp', '১. ভূমিকা — ভাগবতের বিশাল চরিত্রজগৎ'],
+  ['timeline-section-vywdnl', '৩. সৃষ্টির আদিপর্ব — ব্রহ্মা, ঋষি ও প্রজাপতি'],
+  ['timeline-section-vhncak', 'ব্রহ্মা থেকে সৃষ্টির বিস্তার'],
+  ['timeline-section-1n6td2k', '৪. স্বায়ম্ভুব মনুর বংশপরম্পরা'],
+  ['timeline-section-1wlqac4', '৪. স্বায়ম্ভুব মনুর বংশপরম্পরা'],
+  ['timeline-section-137dfjh', 'দেবহূতি ও ভগবান কপিলদেব'],
+  ['timeline-section-1lscpa1', 'দেবহূতি ও ভগবান কপিলদেব'],
+  ['timeline-section-nrzgrb', 'উত্তানপাদ ও ধ্রুব মহারাজ'],
+  ['timeline-section-1yipz21', 'ধ্রুবের বংশধারায় পৃথু মহারাজ'],
+  ['timeline-section-1yu8lsm', 'প্রাচীনবর্হি ও প্রচেতাগণ'],
+  ['timeline-section-1kcwp4q', 'বিভিন্ন সময়পর্বে দেবর্ষি নারদ'],
+  ['timeline-section-vyyb32', 'প্রিয়ব্রতের বংশধারায় ঋষভদেব ও ভরত'],
+  ['timeline-section-1hpaaj6', 'ভরত মহারাজের তিন জন্ম'],
+  ['timeline-section-1gqz8ci', '৬. অবতার ও ভক্তের পুরাণীয় ইতিহাস'],
+  ['timeline-section-h8orag', 'হিরণ্যকশিপু ও প্রহ্লাদ মহারাজ'],
+  ['timeline-section-1xrtquf', 'গজেন্দ্রের কাহিনি — তামস মন্বন্তরের প্রেক্ষাপট'],
+  ['timeline-section-a6iv9a', '৭. সূর্যবংশ ও চন্দ্রবংশ — রাম ও কৃষ্ণের আবির্ভাবের পটভূমি'],
+  ['timeline-section-otmwrz', 'সূর্যবংশ'],
+  ['timeline-section-b65o8n', 'চন্দ্রবংশ'],
+  ['timeline-section-vngklr', '৮. শ্রীকৃষ্ণের সমসাময়িক চরিত্রজগৎ'],
+  ['timeline-section-qrxvgs', '৮. শ্রীকৃষ্ণের সমসাময়িক চরিত্রজগৎ'],
+  ['timeline-section-1c03aeh', '৮. শ্রীকৃষ্ণের সমসাময়িক চরিত্রজগৎ'],
+  ['timeline-section-1pd14n0', 'বসুদেব, দেবকী ও বলরাম'],
+  ['timeline-section-1f5ql7b', 'বিদুর'],
+  ['timeline-section-llw2mi', 'উদ্ধব'],
+  ['timeline-section-1ek14ye', 'মৈত্রেয় মুনি'],
+  ['timeline-section-js00fy', '৯. মহাভারত থেকে শ্রীমদ্ভাগবত — পরীক্ষিতের বংশপরিচয়'],
+  ['timeline-section-zyf7f4', 'শুকদেব ও পরীক্ষিৎ'],
+  ['timeline-section-15wpira', 'শুকদেব ও সূত গোস্বামী'],
+  ['timeline-section-roj6rk', '১১. প্রধান চরিত্র ও পুরাণীয় কালপর্ব একনজরে'],
+  ['timeline-section-qkq25h', '১২. ভাগবতের চরিত্রজগৎ বোঝার তিনটি দৃষ্টিকোণ']
+];
 const reviewScreenshotCapture = process.env.MERMAID_REVIEW_SCREENSHOTS === '1';
+
+function hasNonzeroDottedStroke(dashArray) {
+  const values = (dashArray && dashArray !== 'none' ? dashArray : '')
+    .split(/[\s,]+/).map(Number.parseFloat).filter(value => Number.isFinite(value) && value > 0);
+  return values.length >= 5 && values.slice(0, -1).every((value, index, pattern) => Math.abs(value - pattern[index % 2]) < 0.01);
+}
 
 async function diagramLabelGeometry(viewer, labels) {
   return viewer.locator('.flowchart-stage svg').evaluate((svg, expectedLabels) => {
@@ -97,6 +149,7 @@ async function zoomForReadableLabels(viewer, labels, minScale = 0.85) {
 async function panLabelsFullyIntoView(page, viewer, labels) {
   const viewport = viewer.locator('.flowchart-viewport');
   let geometry = await diagramLabelGeometry(viewer, labels);
+  expect(geometry.measurements.every(item => !item.missing), `Expected SVG node labels exist: ${labels.join(' | ')}`).toBe(true);
   for (let attempt = 0; attempt < 12 && !geometry.measurements.every(item => item.completeNodeInsideViewer && item.labelInsideNode); attempt += 1) {
     const box = await viewport.boundingBox();
     const targetBoxes = geometry.measurements.filter(item => !item.missing).map(item => item.node);
@@ -115,11 +168,24 @@ async function panLabelsFullyIntoView(page, viewer, labels) {
 
 async function pageMouseDrag(page, viewer, dx, dy) {
   const box = await viewer.locator('.flowchart-viewport').boundingBox();
-  const startX = box.x + box.width / 2;
-  const startY = box.y + box.height / 2;
+  const viewport = page.viewportSize();
+  if (!box || !viewport || ![dx, dy, box.x, box.y, box.width, box.height, viewport.width, viewport.height].every(Number.isFinite)) {
+    throw new Error(`Cannot pan diagram with finite geometry: ${JSON.stringify({ box, viewport, dx, dy })}`);
+  }
+  const deltaX = Math.max(-(viewport.width - 20), Math.min(viewport.width - 20, dx));
+  const deltaY = Math.max(-(viewport.height - 20), Math.min(viewport.height - 20, dy));
+  const startX = deltaX >= 0
+    ? Math.max(10, Math.min(box.x + box.width / 2, viewport.width - 10 - deltaX))
+    : Math.min(viewport.width - 10, Math.max(box.x + box.width / 2, 10 - deltaX));
+  const startY = deltaY >= 0
+    ? Math.max(10, Math.min(box.y + box.height / 2, viewport.height - 10 - deltaY))
+    : Math.min(viewport.height - 10, Math.max(box.y + box.height / 2, 10 - deltaY));
+  if (![startX, startY, startX + deltaX, startY + deltaY].every(Number.isFinite)) {
+    throw new Error(`Computed invalid pan coordinates: ${JSON.stringify({ box, viewport, dx, dy, startX, startY, deltaX, deltaY })}`);
+  }
   await page.mouse.move(startX, startY);
   await page.mouse.down();
-  await page.mouse.move(startX + dx, startY + dy, { steps: 4 });
+  await page.mouse.move(startX + deltaX, startY + deltaY, { steps: 4 });
   await page.mouse.up();
 }
 
@@ -712,15 +778,15 @@ test('blocked nested Mermaid CDN dependency recovers after network restoration a
   await page.locator('#flowchart-viewer [data-close-flowchart]').click();
 });
 
-test('homepage timeline tab renders the eight approved figures responsively and only once', async ({ page }) => {
-  expect(timelineDiagrams).toHaveLength(8);
+test('homepage timeline tab renders the thirteen approved figures responsively and only once', async ({ page }) => {
+  expect(timelineDiagrams).toHaveLength(13);
   for (const width of timelineWidths) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.goto('/srimad_bhagavatam_bengali_explorer.html');
     const tab = page.getByRole('tab', { name: 'চরিত্র ও সময়রেখা' });
     await expect(tab).toHaveAttribute('aria-selected', 'false');
     const pagePanel = page.locator('#page-3');
-    await expect(pagePanel.locator('.knowledge-diagram[data-mermaid-id^="timeline-"]')).toHaveCount(8);
+    await expect(pagePanel.locator('.knowledge-diagram[data-mermaid-id^="timeline-"]')).toHaveCount(13);
     await expect(pagePanel.locator('.knowledge-diagram svg:visible')).toHaveCount(0);
     await tab.click();
     for (const diagram of timelineDiagrams) {
@@ -735,6 +801,8 @@ test('homepage timeline tab renders the eight approved figures responsively and 
       expect(Object.fromEntries(rendered.nodes.map(node => [node.label, node.tone]))).toEqual(diagram.tones);
       expect(rendered.edgeLabels).toEqual(expect.arrayContaining(diagram.expected.edgeLabels || []));
       expect(rendered.edges.filter(edge => edge.pattern === 'dotted')).toHaveLength(diagram.expected.dottedEdges || 0);
+      expect(rendered.edges.filter(edge => edge.pattern === 'solid')).toHaveLength(diagram.expected.solidEdges || 0);
+      expect(rendered.edges.filter(edge => edge.pattern === 'dotted' && !edge.dottedPattern), `${diagram.id} dotted edges must render as actual dashed strokes`).toHaveLength(0);
       const expectedEdges = expectedTimelineTopology[diagram.id];
       expect(expectedEdges, `${diagram.id} has an independent topology fixture`).toBeDefined();
       expect(rendered.edges.map(edge => expectedEdges.find(pair => edge.id.includes(`_${pair}_`))).filter(Boolean).sort()).toEqual([...expectedEdges].sort());
@@ -746,29 +814,43 @@ test('homepage timeline tab renders the eight approved figures responsively and 
       expect(Math.min(...rendered.fontSizes), `${diagram.id} Bengali labels remain readable`).toBeGreaterThanOrEqual(14);
       expect(rendered.previewScrollWidth).toBeGreaterThanOrEqual(rendered.svgWidth - 1);
       expect(rendered.documentWidth).toBeLessThanOrEqual(rendered.clientWidth + 1);
-      if (diagram.id === 'timeline-manu-dhruva-lineage') {
+      if (expectedTimelineDottedEdges[diagram.id]) {
+        const expectedPairs = expectedTimelineDottedEdges[diagram.id];
         const edgeByPair = pair => rendered.edges.find(edge => edge.id.includes(`_${pair}_`));
-        expect(edgeByPair('D_C').pattern).toBe('dotted');
-        expect(edgeByPair('D_C').dottedPattern).toBe(true);
-        for (const pair of ['A_B', 'B_C']) {
-          expect(edgeByPair(pair).pattern).toBe('solid');
-          expect(edgeByPair(pair).dottedPattern).toBe(false);
+        for (const pair of expectedPairs) {
+          expect(edgeByPair(pair)?.pattern, `${diagram.id} ${pair} is dotted inline`).toBe('dotted');
+          expect(edgeByPair(pair)?.dottedPattern, `${diagram.id} ${pair} has a nonzero repeating dash pattern inline`).toBe(true);
+        }
+        for (const edge of rendered.edges.filter(edge => !expectedPairs.some(pair => edge.id.includes(`_${pair}_`)))) {
+          expect(edge.pattern, `${diagram.id} ${edge.id} remains solid inline`).toBe('solid');
+          expect(edge.dottedPattern, `${diagram.id} ${edge.id} does not gain a dotted dash pattern inline`).toBe(false);
         }
       }
       await expect(figure.locator('svg')).toHaveCount(1);
     }
     if (width === 390 || width === 1280) {
-      if (captureStepSixScreenshots) {
+      if (captureStepEightScreenshots) {
         const size = width === 390 ? 'mobile-390x844' : 'desktop-1280x900';
         const reviewFigures = [
+          ['.timeline-content > h2', 'timeline-introduction'],
+          ['timeline-puranic-time-hierarchy', 'puranic-time-hierarchy'],
           ['timeline-manu-family-branches', 'manu-family'],
-          ['timeline-jaya-vijaya-prahlada', 'jaya-vijaya'],
-          ['timeline-puranic-time-hierarchy', 'puranic-time'],
-          ['timeline-pandava-parikshit-lineage', 'pandava-parikshit'],
+          ['timeline-solar-lunar-dynasties', 'solar-lunar-dynasties'],
+          ['timeline-krishna-contemporary-relationships', 'krishna-contemporary-characters'],
+          ['timeline-pandava-parikshit-lineage', 'parikshit-genealogy'],
+          ['timeline-narada-parikshit-teaching-lineage', 'bhagavatam-transmission'],
+          ['.timeline-content table', 'character-reference-table'],
         ];
-        for (const [id, filename] of reviewFigures) {
-          await pagePanel.locator(`.knowledge-diagram[data-mermaid-id="${id}"]`).scrollIntoViewIfNeeded();
-          const screenshot = await page.screenshot({ path: `docs/mermaid-review/step-06/${filename}-${size}.png` });
+        for (const [selector, filename] of reviewFigures) {
+          const figure = selector === '.timeline-content table'
+            ? pagePanel.locator(selector).last()
+            : selector.startsWith('.')
+              ? pagePanel.locator(selector)
+              : pagePanel.locator(`.knowledge-diagram[data-mermaid-id="${selector}"]`);
+          await figure.scrollIntoViewIfNeeded();
+          const screenshotPath = `docs/mermaid-review/step-08/${filename}-${size}.png`;
+          fs.mkdirSync(path.dirname(screenshotPath), { recursive: true });
+          const screenshot = await page.screenshot({ path: screenshotPath });
           expect(screenshot.readUInt32BE(16)).toBe(width);
           expect(screenshot.readUInt32BE(20)).toBe(width === 390 ? 844 : 900);
         }
@@ -810,13 +892,128 @@ test('timeline diagrams remain aligned after resizing without reloading and dire
         fontSizes: [...svg.querySelectorAll('.node .nodeLabel')].map(node => Number.parseFloat(getComputedStyle(node).fontSize))
       };
     }));
-    expect(result).toHaveLength(8);
+    expect(result).toHaveLength(13);
     for (const [index, figure] of result.entries()) {
       expect(figure.centered, `${timelineDiagrams[index].id} centered at ${width}px`).toBe(figure.fits);
       if (!figure.fits) expect(figure.startAligned, `${timelineDiagrams[index].id} start aligned at ${width}px`).toBe(true);
       expect(figure.documentWidth).toBeLessThanOrEqual(figure.clientWidth + 1);
       expect(Math.min(...figure.fontSizes)).toBeGreaterThanOrEqual(14);
     }
+  }
+});
+
+test('timeline further-reading links activate their matching homepage tabs', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/srimad_bhagavatam_bengali_explorer.html');
+  const timelineTab = page.getByRole('tab', { name: 'চরিত্র ও সময়রেখা' });
+  await timelineTab.click();
+  const expectedLinks = [
+    ['স্কন্ধভিত্তিক কথোপকথন', 'conversations-title'],
+    ['তত্ত্বদর্শন', 'detailed-lessons-title'],
+    ['জীবনদর্শন', 'shikha-title'],
+    ['গল্প ও শিক্ষা', 'stories-title'],
+  ];
+  for (const [label, target] of expectedLinks) {
+    await page.locator(`#page-3 .timeline-content a[href="#${target}"]`).click();
+    await expect(page.getByRole('tab', { name: label })).toHaveAttribute('aria-selected', 'true');
+    await timelineTab.click();
+  }
+});
+
+test('all legacy timeline hashes resolve to their semantic headings and remain below the sticky header', async ({ page }) => {
+  expect(legacyTimelineDestinations).toHaveLength(31);
+  expect(new Set(legacyTimelineDestinations.map(([id]) => id)).size).toBe(31);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.goto('/srimad_bhagavatam_bengali_explorer.html#timeline-section-onobvp', { waitUntil: 'domcontentloaded' });
+  await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
+  const mappings = await page.locator('#page-3 .timeline-content').evaluate((content, entries) => entries.map(([id, expectedHeading]) => {
+    const matches = [...document.querySelectorAll('[id]')].filter(element => element.id === id);
+    const anchor = matches[0];
+    let heading = anchor && /^H[2-4]$/.test(anchor.tagName) ? anchor : anchor?.nextElementSibling;
+    while (heading && !/^H[2-4]$/.test(heading.tagName)) heading = heading.nextElementSibling;
+    return {
+      id,
+      matches: matches.length,
+      headingText: heading?.textContent.replace(/\s+/g, ' ').trim() || null,
+      accessibleHeading: Boolean(heading && content.contains(heading)),
+      anchorScrollMargin: Number.parseFloat(getComputedStyle(anchor).scrollMarginTop),
+      headingScrollMargin: Number.parseFloat(getComputedStyle(heading).scrollMarginTop),
+      expectedHeading
+    };
+  }), legacyTimelineDestinations);
+  expect(mappings).toHaveLength(31);
+  for (const mapping of mappings) {
+    expect(mapping.matches, `${mapping.id} resolves to one unique element`).toBe(1);
+    expect(mapping.accessibleHeading, `${mapping.id} resolves to a heading in the timeline article`).toBe(true);
+    expect(mapping.headingText, `${mapping.id} keeps its intended semantic destination`).toBe(mapping.expectedHeading);
+    expect(mapping.anchorScrollMargin, `${mapping.id} has sticky-header clearance`).toBeGreaterThanOrEqual(52);
+    expect(mapping.headingScrollMargin, `${mapping.id} destination heading has sticky-header clearance`).toBeGreaterThanOrEqual(52);
+  }
+  const tab = page.getByRole('tab', { name: 'চরিত্র ও সময়রেখা' });
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: 'পরিচয়' }).click();
+  await page.evaluate(() => { location.hash = '#timeline-section-qkq25h'; });
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#timeline-section-qkq25h');
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  const lastHeading = page.locator('#timeline-section-qkq25h');
+  const geometry = await lastHeading.evaluate(heading => ({
+    top: heading.getBoundingClientRect().top,
+    navBottom: document.querySelector('.tabs').getBoundingClientRect().bottom
+  }));
+  expect(geometry.top, 'Direct legacy-hash navigation keeps the destination below the sticky tabs').toBeGreaterThanOrEqual(geometry.navBottom - 2);
+});
+
+test('timeline tables remain responsive and contained at mobile and desktop widths', async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+    await page.goto('/srimad_bhagavatam_bengali_explorer.html#timeline-section-1cdxjvm');
+    const tables = page.locator('#page-3 .timeline-content');
+    await expect(page.getByRole('tab', { name: 'চরিত্র ও সময়রেখা' })).toHaveAttribute('aria-selected', 'true');
+    const yuga = tables.locator('.timeline-table--yuga');
+    const manvantara = tables.locator('.timeline-table--manvantara');
+    const characters = tables.locator('.timeline-table--character-reference');
+    await expect(yuga).toHaveCount(1);
+    await expect(manvantara).toHaveCount(1);
+    await expect(characters).toHaveCount(1);
+    for (const table of [yuga, manvantara]) {
+      const sizes = await table.evaluate(element => ({
+        width: element.getBoundingClientRect().width,
+        wrapper: element.parentElement.getBoundingClientRect().width,
+        scrollWidth: element.parentElement.scrollWidth,
+        pageWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        cellWidths: [...element.rows[0].cells].map(cell => cell.getBoundingClientRect().width)
+      }));
+      expect(sizes.width).toBeLessThanOrEqual(sizes.wrapper + 1);
+      expect(sizes.scrollWidth).toBeLessThanOrEqual(sizes.wrapper + 1);
+      expect(sizes.pageWidth).toBeLessThanOrEqual(sizes.clientWidth + 1);
+      expect(sizes.cellWidths.every(cellWidth => cellWidth > 0)).toBe(true);
+    }
+    const reference = await characters.evaluate(table => {
+      const wrapper = table.parentElement;
+      const finalCell = table.rows[1].cells[table.rows[1].cells.length - 1];
+      wrapper.scrollLeft = wrapper.scrollWidth;
+      const wrapperRect = wrapper.getBoundingClientRect();
+      const cellRect = finalCell.getBoundingClientRect();
+      return {
+        columns: table.rows[0].cells.length,
+        rows: table.rows.length,
+        maxScroll: wrapper.scrollWidth - wrapper.clientWidth,
+        rightmostColumnVisible: cellRect.right <= wrapperRect.right + 1 && cellRect.left >= wrapperRect.left - 1,
+        scriptureHeader: table.rows[0].cells[3].textContent.trim(),
+        pageWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth
+      };
+    });
+    expect(reference.columns).toBe(4);
+    expect(reference.rows).toBe(36);
+    if (width === 390) expect(reference.maxScroll).toBeGreaterThan(0);
+    else expect(reference.rightmostColumnVisible).toBe(true);
+    expect(reference.rightmostColumnVisible).toBe(true);
+    expect(reference.scriptureHeader).toBe('শাস্ত্রীয় সূত্র');
+    expect(reference.pageWidth).toBeLessThanOrEqual(reference.clientWidth + 1);
   }
 });
 
@@ -852,7 +1049,7 @@ test('hidden timeline avoids Mermaid loading and rapid tab switching renders eac
   expect(moduleRequests.length).toBeGreaterThan(0);
 });
 
-test('all eight timeline diagrams open, zoom, pan, fit and restore focus in the shared viewer', async ({ page }) => {
+test('all thirteen timeline diagrams open, zoom, pan, fit and restore focus in the shared viewer', async ({ page }) => {
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.goto('/srimad_bhagavatam_bengali_explorer.html');
@@ -861,6 +1058,12 @@ test('all eight timeline diagrams open, zoom, pan, fit and restore focus in the 
     for (const diagram of timelineDiagrams) {
       const figure = page.locator(`#page-3 .knowledge-diagram[data-mermaid-id="${diagram.id}"]`);
       const opener = figure.locator('[data-open-flowchart]');
+      if (!(await opener.isEnabled())) {
+        const retry = figure.locator('.diagram-error button');
+        if (await retry.isVisible().catch(() => false)) {
+          await retry.click();
+        }
+      }
       await expect(opener).toBeEnabled();
       await opener.click();
       await expect(viewer).toHaveJSProperty('open', true);
@@ -875,16 +1078,31 @@ test('all eight timeline diagrams open, zoom, pan, fit and restore focus in the 
       const expectedEdges = expectedTimelineTopology[diagram.id];
       expect(edgeIds.map(id => expectedEdges.find(pair => id.includes(`_${pair}_`))).filter(Boolean).sort()).toEqual([...expectedEdges].sort());
       if (diagram.expected.edgeLabels?.length) await expect(expanded.locator('.edgeLabel')).toContainText(diagram.expected.edgeLabels);
-      if (diagram.id === 'timeline-manu-dhruva-lineage') {
-        await expect(expanded.locator('.edgePaths path.edge-pattern-dotted')).toHaveCount(1);
-        const dashPatterns = await expanded.locator('.edgePaths path').evaluateAll(paths => paths.map(path => {
-          const dash = getComputedStyle(path).strokeDasharray;
-          const values = (dash && dash !== 'none' ? dash : '').split(/[\s,]+/).map(Number.parseFloat).filter(value => Number.isFinite(value) && value > 0);
-          return { id: path.id, dottedClass: path.classList.contains('edge-pattern-dotted'), solidClass: path.classList.contains('edge-pattern-solid'), repeated: values.length >= 5 && values.slice(0, -1).every((value, index, pattern) => Math.abs(value - pattern[index % 2]) < 0.01) };
-        }));
-        const relation = pair => dashPatterns.find(edge => edge.id.includes(`_${pair}_`));
-        expect(relation('D_C')).toMatchObject({ dottedClass: true, repeated: true });
-        for (const pair of ['A_B', 'B_C']) expect(relation(pair)).toMatchObject({ solidClass: true, repeated: false });
+      const expandedDotted = await expanded.locator('.edgePaths path').evaluateAll(paths => paths.filter(path => path.classList.contains('edge-pattern-dotted')).map(path => ({ id: path.id, dash: getComputedStyle(path).strokeDasharray })));
+      expect(expandedDotted).toHaveLength(diagram.expected.dottedEdges || 0);
+      for (const edge of expandedDotted) expect(hasNonzeroDottedStroke(edge.dash), `${diagram.id} ${edge.id} expanded dotted stroke uses a nonzero repeating dash pattern`).toBe(true);
+      const expandedSolid = await expanded.locator('.edgePaths path').evaluateAll(paths => paths.filter(path => path.classList.contains('edge-pattern-solid') && !path.classList.contains('edge-pattern-dotted')).map(path => getComputedStyle(path).strokeDasharray));
+      expect(expandedSolid, `${diagram.id} solid SVG path count`).toHaveLength(diagram.expected.solidEdges || 0);
+      for (const dash of expandedSolid) {
+        expect(hasNonzeroDottedStroke(dash), `${diagram.id} ordinary connector must not use a dotted stroke`).toBe(false);
+      }
+      if (expectedTimelineDottedEdges[diagram.id]) {
+        const expectedPairs = expectedTimelineDottedEdges[diagram.id];
+        const edges = await expanded.locator('.edgePaths path').evaluateAll(paths => paths.map(path => ({
+          id: path.id,
+          dotted: path.classList.contains('edge-pattern-dotted'),
+          solid: path.classList.contains('edge-pattern-solid'),
+          dash: getComputedStyle(path).strokeDasharray
+        })));
+        for (const pair of expectedPairs) {
+          const edge = edges.find(candidate => candidate.id.includes(`_${pair}_`));
+          expect(edge?.dotted, `${diagram.id} ${pair} remains dotted in the viewer`).toBe(true);
+          expect(hasNonzeroDottedStroke(edge?.dash), `${diagram.id} ${pair} keeps its real dash pattern in the viewer`).toBe(true);
+        }
+        for (const edge of edges.filter(candidate => !expectedPairs.some(pair => candidate.id.includes(`_${pair}_`)))) {
+          expect(edge.solid, `${diagram.id} ${edge.id} remains solid in the viewer`).toBe(true);
+          expect(hasNonzeroDottedStroke(edge.dash), `${diagram.id} ${edge.id} does not become dotted in the viewer`).toBe(false);
+        }
       }
       const svgIdsUnique = await page.locator('#page-3 svg, #flowchart-viewer svg').evaluateAll(svgs => {
         const ids = svgs.flatMap(svg => [svg, ...svg.querySelectorAll('[id]')].map(element => element.id).filter(Boolean));
@@ -896,26 +1114,23 @@ test('all eight timeline diagrams open, zoom, pan, fit and restore focus in the 
       await viewer.getByRole('button', { name: 'চিত্র বড় করুন' }).click();
       const zoomed = await stage.evaluate(element => element.style.transform);
       expect(zoomed).not.toBe(fitted);
-      const viewport = viewer.locator('.flowchart-viewport');
-      const box = await viewport.boundingBox();
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(box.x + box.width / 2 + 24, box.y + box.height / 2 + 18, { steps: 3 });
-      await page.mouse.up();
+      await pageMouseDrag(page, viewer, 24, 18);
       const panned = await stage.evaluate(element => element.style.transform);
       if (width === 390 && diagram.id === 'timeline-puranic-time-hierarchy') expect(panned).not.toBe(zoomed);
       await viewer.getByRole('button', { name: 'পুরো চিত্র' }).click();
       const reset = await stage.evaluate(element => element.style.transform);
       expect(reset).not.toBe(panned);
-      if (captureStepSixScreenshots && width === 390 && diagram.id === 'timeline-jaya-vijaya-prahlada') {
-        const screenshot = await viewer.locator('.flowchart-shell').screenshot({ path: 'docs/mermaid-review/step-06/jaya-vijaya-viewer-mobile-390x844.png' });
+      if (captureStepEightScreenshots && width === 390 && diagram.id === 'timeline-puranic-time-hierarchy') {
+        const screenshotPath = 'docs/mermaid-review/step-08/puranic-time-viewer-mobile-390x844.png';
+        fs.mkdirSync(path.dirname(screenshotPath), { recursive: true });
+        const screenshot = await viewer.locator('.flowchart-shell').screenshot({ path: screenshotPath });
         expect(screenshot.readUInt32BE(16)).toBe(390);
         expect(screenshot.readUInt32BE(20)).toBe(844);
       }
       await viewer.getByRole('button', { name: 'বন্ধ করুন' }).click();
       await expect(viewer).not.toHaveJSProperty('open', true);
       await expect(viewer.locator('svg')).toHaveCount(0);
-      await expect(page.locator('#page-3 .knowledge-diagram svg')).toHaveCount(8);
+      await expect(page.locator('#page-3 .knowledge-diagram svg')).toHaveCount(13);
       await expect(opener).toBeFocused();
     }
   }
@@ -927,9 +1142,11 @@ test('mobile viewer keeps timeline outer branches and lower nodes fully reachabl
   await page.getByRole('tab', { name: 'চরিত্র ও সময়রেখা' }).click();
   const viewer = page.locator('#flowchart-viewer');
   const cases = [
-    { id: 'timeline-jaya-vijaya-prahlada', labels: ['হিরণ্যাক্ষ', 'প্রহ্লাদ মহারাজ — নৃসিংহদেবের ভক্ত'] },
-    { id: 'timeline-puranic-time-hierarchy', labels: ['সত্য • ত্রেতা • দ্বাপর • কলি', 'বিভিন্ন সময়পর্ব'] },
-    { id: 'timeline-pandava-parikshit-lineage', labels: ['যুধিষ্ঠির — জ্যেষ্ঠ পাণ্ডব', 'জনমেজয় — পরীক্ষিতের পুত্র'] }
+    { id: 'timeline-jaya-vijaya-prahlada', labels: ['হিরণ্যাক্ষ', 'প্রহ্লাদ মহারাজ'] },
+    { id: 'timeline-puranic-time-hierarchy', labels: ['সত্যযুগ', 'কলিযুগ'] },
+    { id: 'timeline-pandava-parikshit-lineage', labels: ['যুধিষ্ঠির', 'জনমেজয়'] },
+    { id: 'timeline-solar-lunar-dynasties', labels: ['সূর্যবংশ', 'চন্দ্রবংশ', 'শ্রীরামচন্দ্র', 'শ্রীকৃষ্ণ', 'পাণ্ডবগণ'] },
+    { id: 'timeline-krishna-contemporary-relationships', labels: ['বসুদেব ও দেবকী', 'গোপবালক ও ব্রজগোপীগণ', 'কুন্তী ও পাণ্ডবগণ', 'মৈত্রেয় মুনি'] }
   ];
   for (const { id, labels } of cases) {
     const figure = page.locator(`#page-3 .knowledge-diagram[data-mermaid-id="${id}"]`);
@@ -956,10 +1173,10 @@ test('GitHub Pages index copy includes the timeline diagrams and shared viewer',
   await page.goto('/index.html');
   await expect(page).toHaveTitle(/শ্রীমদ্ভাগবত মহাপুরাণ/);
   await page.getByRole('tab', { name: 'চরিত্র ও সময়রেখা' }).click();
-  await expect(page.locator('#page-3 .knowledge-diagram[data-mermaid-id^="timeline-"]')).toHaveCount(8);
+  await expect(page.locator('#page-3 .knowledge-diagram[data-mermaid-id^="timeline-"]')).toHaveCount(13);
   await expect(page.locator('#flowchart-viewer')).toHaveCount(1);
   await expect(page.locator('#diagram-viewer')).toHaveCount(1);
-  await expect(page.locator('#page-3 .knowledge-diagram svg')).toHaveCount(8);
+  await expect(page.locator('#page-3 .knowledge-diagram svg')).toHaveCount(13);
 });
 
 test('approved conversation article preserves its sections, semantic anchors and responsive diagrams', async ({ page }) => {
@@ -1045,7 +1262,7 @@ test('conversation and timeline Mermaid tabs render together without stale SVGs 
     const ids = svgs.flatMap(svg => [svg, ...svg.querySelectorAll('[id]')].map(element => element.id).filter(Boolean));
     return { svgCount: svgs.length, idCount: ids.length, unique: ids.length === new Set(ids).size };
   });
-  expect(idAudit).toEqual({ svgCount: 15, idCount: expect.any(Number), unique: true });
+  expect(idAudit).toEqual({ svgCount: 20, idCount: expect.any(Number), unique: true });
 
   const viewer = page.locator('#flowchart-viewer');
   const conversationOpener = conversationPanel.locator('.knowledge-diagram[data-mermaid-id="conversations-bhagavatam-narrative-overview"] [data-open-flowchart]');

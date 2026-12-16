@@ -191,6 +191,90 @@ requiredLegacyAnchors.forEach(id => assert(conversationPanel.includes(`id="${id}
 assert(!conversationPanel.includes('id="undefined"'), 'Conversation navigation must not emit missing legacy anchor IDs');
 assert(!conversationPanel.includes('প্রথমে Master Architecture'), 'Old conversation prose must not leak into the approved replacement');
 
+const timelineSourcePath = path.join(__dirname, 'content', 'character-genealogy-chronology.md');
+const timelineSource = fs.readFileSync(timelineSourcePath, 'utf8').replace(/\r\n/g, '\n');
+const timelinePanelStart = html.indexOf('id="page-3"');
+assert(timelinePanelStart >= 0, 'Character and Timeline tab is missing');
+const timelineSectionStart = html.lastIndexOf('<section class="page', timelinePanelStart);
+const nextTimelineSection = html.indexOf('<section class="page', timelinePanelStart + 1);
+const timelinePanel = html.slice(timelineSectionStart, nextTimelineSection < 0 ? html.length : nextTimelineSection);
+const timelineArticleMatch = timelinePanel.match(/<article\b[^>]*class="[^`"]*\btimeline-content\b[^`"]*"[^>]*>([\s\S]*?)<\/article>/);
+assert(timelineArticleMatch, 'Approved timeline article body is missing');
+const timelineArticleHtml = timelineArticleMatch[1];
+assert(fs.existsSync(path.join(__dirname, 'assets', 'timeline.css')), 'Timeline editorial stylesheet is missing');
+assert((timelineSource.match(/^## [০-৯]+\./gm) || []).length === 12, 'Timeline source must retain all twelve numbered major sections');
+assert((timelineSource.match(/^```mermaid id="[^\"]+"/gm) || []).length === 13, 'Timeline source must contain exactly thirteen approved Mermaid fences');
+assert((timelineSource.match(/^\|/gm) || []).filter((_, index, rows) => index >= 0).length > 0, 'Timeline source tables are missing');
+const timelineBodyHtml = timelineArticleHtml
+  .replace(/<button\b[^>]*class="[^\"]*\bdiagram-expand\b[^\"]*"[^>]*>[\s\S]*?<\/button>/g, ' ')
+  .replace(/<pre\b[^>]*class="[^\"]*\bmermaid\b[^\"]*"[^>]*>[\s\S]*?<\/pre>/g, ' ')
+  .replace(/<svg\b[\s\S]*?<\/svg>/g, ' ')
+  .replace(/<span\b[^>]*class="[^\"]*\blegacy-anchor\b[^\"]*"[^>]*>[\s\S]*?<\/span>/g, ' ');
+const timelineVisibleText = visibleText(timelineBodyHtml);
+let timelineInMermaid = false;
+const timelineDisplayLines = [];
+const timelineHeadingsInSource = [];
+const timelineQuoteLines = [];
+let activeTimelineQuote = null;
+const timelineTableRows = [];
+for (const rawLine of timelineSource.split('\n')) {
+  if (/^```mermaid\b/.test(rawLine)) { timelineInMermaid = true; continue; }
+  if (timelineInMermaid && /^```/.test(rawLine)) { timelineInMermaid = false; continue; }
+  if (timelineInMermaid) continue;
+  const trimmed = rawLine.trim();
+  if (trimmed.startsWith('>')) {
+    const quoteLine = normalizeText(trimmed.replace(/^>\s?/, ''));
+    if (quoteLine) { if (!activeTimelineQuote) activeTimelineQuote = []; activeTimelineQuote.push(quoteLine); }
+  } else if (activeTimelineQuote) { timelineQuoteLines.push(activeTimelineQuote); activeTimelineQuote = null; }
+  if (!trimmed || /^---+$/.test(trimmed)) continue;
+  const heading = trimmed.match(/^(#{1,6})\s+(.+)$/);
+  if (heading) timelineHeadingsInSource.push(normalizeText(heading[2].replace(/\*\*|__|[*_`]/g, '')));
+  let displayLine = rawLine.trim();
+  if (displayLine.startsWith('|')) {
+    if (/^\|?\s*:?-{3,}/.test(displayLine)) continue;
+    const cells = displayLine.replace(/^\||\|$/g, '').split('|').map(cell => normalizeText(cell.trim().replace(/\*\*|__|[*_`]/g, '')));
+    timelineTableRows.push(cells);
+    displayLine = cells.join(' ');
+  }
+  const isHeading = /^#{1,6}\s+/.test(displayLine);
+  displayLine = displayLine
+    .replace(/^#{1,6}\s+/, '')
+    .replace(/^>\s*/, '')
+    .replace(/^[-*]\s+/, '')
+    .replace(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1')
+    .replace(/\*\*|__|[*_`]/g, '');
+  const normalizedLine = normalizeText(displayLine);
+  if (normalizedLine) timelineDisplayLines.push(normalizedLine);
+}
+if (activeTimelineQuote) timelineQuoteLines.push(activeTimelineQuote);
+const approvedTimelineText = normalizeText(timelineDisplayLines.join(' '));
+if (timelineVisibleText !== approvedTimelineText) {
+  let mismatchAt = 0;
+  while (mismatchAt < timelineVisibleText.length && timelineVisibleText[mismatchAt] === approvedTimelineText[mismatchAt]) mismatchAt += 1;
+  assert(false, `Timeline article differs from approved source in order at character ${mismatchAt}. Expected “${approvedTimelineText.slice(Math.max(0, mismatchAt - 45), mismatchAt + 90)}”, found “${timelineVisibleText.slice(Math.max(0, mismatchAt - 45), mismatchAt + 90)}”`);
+}
+const timelineArticleHeadings = [...timelineArticleHtml.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/g)].map(match => normalizeText(visibleText(match[1])));
+assert(JSON.stringify(timelineArticleHeadings) === JSON.stringify(timelineHeadingsInSource), 'Timeline headings must preserve source wording, hierarchy order, and count');
+const timelineArticleQuotes = [...timelineArticleHtml.matchAll(/<blockquote\b[^>]*class="[^\"]*\btimeline-scripture-quote\b[^\"]*"[^>]*>([\s\S]*?)<\/blockquote>/g)].map(match => match[1]
+  .replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').split('\n').map(line => normalizeText(decodeHtml(line))).filter(Boolean));
+assert(JSON.stringify(timelineArticleQuotes) === JSON.stringify(timelineQuoteLines), 'Timeline scripture wording and line grouping must match the approved source');
+const timelineArticleRows = [...timelineArticleHtml.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].map(row => [...row[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/g)].map(cell => normalizeText(visibleText(cell[1]))));
+assert(JSON.stringify(timelineArticleRows) === JSON.stringify(timelineTableRows), 'Timeline reference-table rows and cells must exactly match the approved source');
+const timelineRegistry = require('./mermaid-diagram-registry.cjs').diagrams.filter(diagram => diagram.prefix === 'timeline');
+assert(timelineRegistry.length === 13, `Timeline Mermaid registry must contain thirteen approved figures, found ${timelineRegistry.length}`);
+timelineRegistry.forEach(diagram => {
+  const sourceFence = timelineSource.match(new RegExp('^```mermaid id="' + diagram.sourceFenceId + '"\\r?\\n([\\s\\S]*?)^```', 'm'));
+  assert(sourceFence && normalizeText(sourceFence[1]) === normalizeText(diagram.source), `Timeline Mermaid source mismatch for ${diagram.id}`);
+  assert((timelineArticleHtml.match(new RegExp(`data-mermaid-id="${diagram.id}"`, 'g')) || []).length === 1, `Timeline figure must render exactly once: ${diagram.id}`);
+  assert(timelineArticleHtml.includes(`id="${diagram.sourceAnchor}"`) || timelineArticleHtml.includes(`data-source-anchor="${diagram.sourceAnchor}"`), `Timeline figure placement anchor missing: ${diagram.id}`);
+});
+const timelineLegacyAnchors = ['timeline-section-onobvp','timeline-section-vywdnl','timeline-section-vhncak','timeline-section-1n6td2k','timeline-section-1wlqac4','timeline-section-137dfjh','timeline-section-1lscpa1','timeline-section-nrzgrb','timeline-section-1yipz21','timeline-section-1yu8lsm','timeline-section-1kcwp4q','timeline-section-vyyb32','timeline-section-1hpaaj6','timeline-section-1gqz8ci','timeline-section-h8orag','timeline-section-1xrtquf','timeline-section-a6iv9a','timeline-section-otmwrz','timeline-section-b65o8n','timeline-section-1pd14n0','timeline-section-1c03aeh','timeline-section-vngklr','timeline-section-qrxvgs','timeline-section-1f5ql7b','timeline-section-llw2mi','timeline-section-1ek14ye','timeline-section-js00fy','timeline-section-zyf7f4','timeline-section-15wpira','timeline-section-roj6rk','timeline-section-qkq25h'];
+timelineLegacyAnchors.forEach(id => assert(timelinePanel.includes(`id="${id}"`), `Previously published timeline deep link was not preserved: ${id}`));
+for (const [label, target] of Object.entries({ 'স্কন্ধভিত্তিক কথোপকথন': 'conversations-title', 'তত্ত্বদর্শন': 'detailed-lessons-title', 'জীবনদর্শন': 'shikha-title', 'গল্প ও শিক্ষা': 'stories-title' })) {
+  assert(new RegExp(`href="#${target}">${label}[।.!?]?</a>`).test(timelineArticleHtml), `Timeline cross-navigation link missing for ${label}`);
+}
+
 assert(!html.includes("ওয়েবসাইটে সংযোজনের নির্দেশ"), "Implementation instructions leaked into generated homepage HTML");
 
 assert((html.match(/<button class="tab [^"]*" id="tab-/g) || []).length === 7, "Expected seven primary tabs including জীবনদর্শন");
@@ -219,6 +303,13 @@ console.log(JSON.stringify({
   conversations: 26,
   conversationSkandhas: 12,
   conversationFigures: 7,
+  timelineSource: 'content/character-genealogy-chronology.md',
+  timelineSourceLinesChecked: timelineDisplayLines.length,
+  timelineArticleText: 'ordered exact match after removing documented UI controls',
+  timelineHeadings: timelineArticleHeadings.length,
+  timelineScriptureQuotes: timelineArticleQuotes.length,
+  timelineTableRows: timelineArticleRows.length,
+  timelineFigures: timelineRegistry.length,
   browserScriptSyntax: "valid",
   tabs: 7,
 }, null, 2));

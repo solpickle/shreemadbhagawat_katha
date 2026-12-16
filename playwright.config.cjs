@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const { defineConfig } = require('@playwright/test');
 
 const systemChrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const testPort = Number(process.env.PORT) || 4174;
 
 module.exports = defineConfig({
   testDir: './tests',
@@ -12,7 +13,7 @@ module.exports = defineConfig({
   reporter: 'list',
   workers: process.env.CI ? 2 : 1,
   use: {
-    baseURL: 'http://127.0.0.1:4174',
+    baseURL: `http://127.0.0.1:${testPort}`,
     browserName: 'chromium',
     hasTouch: true,
     launchOptions: process.env.CHROME_PATH
@@ -23,7 +24,7 @@ module.exports = defineConfig({
   },
   webServer: {
     command: 'node tests/server.cjs',
-    url: 'http://127.0.0.1:4174/srimad_bhagavatam_bengali_explorer.html',
+    url: `http://127.0.0.1:${testPort}/srimad_bhagavatam_bengali_explorer.html`,
     reuseExistingServer: !process.env.CI,
     timeout: 15_000
   },
