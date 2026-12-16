@@ -12,20 +12,20 @@ const stepOneIds = ['chotushloki-four-teachings', 'kapila-mind-orientations', 'b
 const stepTwoIds = ['three-purusha-functions', 'shiva-tattva-milk-curd-analogy', 'jiva-bondage-and-bhakti'];
 const stepThreeIds = ['puranjana-sense-attachment-bondage', 'dhruva-desire-to-devotion', 'ambarisha-durvasa-two-responses'];
 const stepFourIds = ['uddhava-jnana-vairagya-bhakti', 'radha-prema-mahabhava', 'krishna-five-principal-rasas'];
-const stepSixIds = ['timeline-manu-family-branches', 'timeline-manu-dhruva-lineage', 'timeline-rishabha-bharata-lineage', 'timeline-jaya-vijaya-prahlada', 'timeline-puranic-time-hierarchy', 'timeline-pandava-parikshit-lineage', 'timeline-narada-parikshit-teaching-lineage', 'timeline-bhagavatam-narrative-layers'];
+const stepEightIds = ['timeline-puranic-time-hierarchy', 'timeline-manu-family-branches', 'timeline-manu-dhruva-lineage', 'timeline-dhruva-prithu-prachetas', 'timeline-rishabha-bharata-lineage', 'timeline-bharata-three-births', 'timeline-jaya-vijaya-three-births', 'timeline-jaya-vijaya-prahlada', 'timeline-narada-spiritual-relationships', 'timeline-solar-lunar-dynasties', 'timeline-krishna-contemporary-relationships', 'timeline-pandava-parikshit-lineage', 'timeline-narada-parikshit-teaching-lineage'];
 const stepSevenIds = ['conversations-bhagavatam-narrative-overview', 'conversations-chatushloki-teachings', 'conversations-vidura-maitreya-kapila', 'conversations-ajamila-dharma-dialogues', 'conversations-uddhava-vraja-prema', 'conversations-eleventh-skandha-teachings', 'conversations-spiritual-teachings-synthesis'];
-assert(diagrams.length === 27, `Expected twenty-seven approved diagrams after Step 07, found ${diagrams.length}`);
+assert(diagrams.length === 32, `Expected thirty-two approved diagrams after Step 08, found ${diagrams.length}`);
 assert(JSON.stringify(diagrams.slice(0, 3).map(item => item.id)) === JSON.stringify(stepOneIds), 'Step 01 diagrams must remain unchanged and in their original order');
 assert(JSON.stringify(diagrams.slice(3, 6).map(item => item.id)) === JSON.stringify(stepTwoIds), 'Step 02 must add exactly its three approved diagrams');
 assert(JSON.stringify(diagrams.slice(6, 9).map(item => item.id)) === JSON.stringify(stepThreeIds), 'Step 03 diagrams must remain unchanged and in their original order');
 assert(JSON.stringify(diagrams.slice(9, 12).map(item => item.id)) === JSON.stringify(stepFourIds), 'Step 04 must add exactly its three approved diagrams');
-assert(JSON.stringify(diagrams.slice(12, 20).map(item => item.id)) === JSON.stringify(stepSixIds), 'Step 06 must add exactly its eight approved timeline diagrams');
-assert(JSON.stringify(diagrams.slice(20).map(item => item.id)) === JSON.stringify(stepSevenIds), 'Step 07 must add exactly its seven approved conversation diagrams');
+assert(JSON.stringify(diagrams.slice(12, 25).map(item => item.id)) === JSON.stringify(stepEightIds), 'Step 08 must replace the timeline registry with exactly thirteen approved figures');
+assert(JSON.stringify(diagrams.slice(25).map(item => item.id)) === JSON.stringify(stepSevenIds), 'Step 07 diagrams must remain unchanged and in their original order');
 assert(new Set(diagrams.map(item => item.id)).size === diagrams.length, 'Mermaid registry IDs must be unique');
 const destinationCounts = new Map();
 for (const diagram of diagrams) destinationCounts.set(diagram.article, (destinationCounts.get(diagram.article) || 0) + 1);
 const homepage = 'srimad_bhagavatam_bengali_explorer.html';
-assert(destinationCounts.get(homepage) === 15, 'The homepage must contain exactly fifteen Mermaid diagrams across timeline and conversation sections');
+assert(destinationCounts.get(homepage) === 20, 'The homepage must contain exactly twenty Mermaid diagrams across timeline and conversation sections');
 assert(diagrams.filter(item => !item.destinationPage).length === 12, 'Exactly twelve Mermaid diagrams must remain on standalone article pages');
 assert([...destinationCounts].filter(([destination]) => destination !== homepage).every(([, count]) => count === 1), 'Each standalone article must contain exactly one registered Mermaid diagram');
 
@@ -40,7 +40,7 @@ function extractDestination(html, destinationPage) {
 const homepageHtml = fs.readFileSync(path.join(__dirname, homepage), 'utf8');
 const timelineSection = extractDestination(homepageHtml, 'page-3');
 const conversationsSection = extractDestination(homepageHtml, 'page-2');
-assert((timelineSection.match(/class="knowledge-diagram"/g) || []).length === 8, 'The Character and Timeline section must retain all eight approved diagrams');
+assert((timelineSection.match(/class="knowledge-diagram"/g) || []).length === 13, 'The Character and Timeline section must contain exactly thirteen approved diagrams');
 assert((conversationsSection.match(/class="knowledge-diagram"/g) || []).length === 7, 'The Conversation section must contain exactly seven approved diagrams');
 assert((homepageHtml.match(/id="flowchart-viewer"/g) || []).length === 1, 'Homepage must retain exactly one shared Mermaid viewer');
 assert((homepageHtml.match(/id="diagram-viewer"/g) || []).length === 1, 'Homepage must retain the separate legacy custom viewer shell');
@@ -110,12 +110,12 @@ for (const diagram of diagrams) {
     for (const label of diagram.expected.edgeLabels || []) assert(source.includes(`|"${label}"|`), `${diagram.article}: approved edge label missing: ${label}`);
   }
   assert(figure.includes(`<strong>${diagram.title}</strong>`), `${diagram.article}: title differs from registry`);
-  if (diagram.prefix === 'conversations') {
+  if (['conversations', 'timeline'].includes(diagram.prefix)) {
     assert(!figure.includes(`<span>${diagram.scriptureCaption}</span>`), `${diagram.id}: source-authored scripture caption must remain in article flow without a duplicate figure copy`);
   } else {
     assert(figure.includes(`<span>${diagram.scriptureCaption}</span>`), `${diagram.article}: scripture caption differs from registry`);
   }
-  if (diagram.supplementaryNote && diagram.prefix === 'conversations') {
+  if (diagram.supplementaryNote && ['conversations', 'timeline'].includes(diagram.prefix)) {
     assert(!figure.includes(`<p class="diagram-note">${diagram.supplementaryNote}</p>`), `${diagram.id}: source-authored note must remain in article flow without a duplicate figure copy`);
   } else if (diagram.supplementaryNote) {
     assert(figure.includes(`<p class="diagram-note">${diagram.supplementaryNote}</p>`), `${diagram.article}: supplementary note missing`);
@@ -151,4 +151,4 @@ assert(renderer.includes("querySelector('.diagram-preview')"), 'Resize observati
 assert(renderer.includes('pre.hidden = true'), 'Raw Mermaid source must remain hidden while a retry is pending');
 const mermaidCss = fs.readFileSync(path.join(__dirname, 'assets/mermaid.css'), 'utf8');
 assert(mermaidCss.includes('pre.mermaid[hidden] { display: none !important; }'), 'Hidden Mermaid source must not be exposed by author styles');
-console.log(JSON.stringify({ diagrams: diagrams.length, stepOne: stepOneIds.length, stepTwo: stepTwoIds.length, stepThree: stepThreeIds.length, stepFour: stepFourIds.length, standalone: 12, homepageTimeline: 8, homepageConversations: 7, homepageTotal: destinationCounts.get(homepage), sourceLabels: 'preserved', placements: 'valid', kapilaCustomDiagram: 'retained', conversationLegacyViewer: 'no current homepage consumers; compatibility shell retained', runtime: 'Mermaid 12.4.1', referenceCommit }, null, 2));
+console.log(JSON.stringify({ diagrams: diagrams.length, stepOne: stepOneIds.length, stepTwo: stepTwoIds.length, stepThree: stepThreeIds.length, stepFour: stepFourIds.length, standalone: 12, homepageTimeline: 13, homepageConversations: 7, homepageTotal: destinationCounts.get(homepage), sourceLabels: 'preserved', placements: 'valid', kapilaCustomDiagram: 'retained', conversationLegacyViewer: 'no current homepage consumers; compatibility shell retained', runtime: 'Mermaid 12.4.1', referenceCommit }, null, 2));

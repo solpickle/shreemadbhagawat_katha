@@ -1,0 +1,77 @@
+/* Step 08 presentation for the approved character, genealogy, and chronology source. */
+#page-3 .timeline-content {
+  --timeline-ink: #302b26;
+  --timeline-muted: #70675e;
+  --timeline-rust: #a8320c;
+  --timeline-line: #ded8ce;
+  color: var(--timeline-ink);
+  line-height: 1.9;
+}
+
+#page-3 .timeline-content > h2 {
+  margin: .2rem 0 2.2rem;
+  color: var(--timeline-rust);
+  font-size: clamp(1.65rem, 3vw, 2.55rem);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+#page-3 .timeline-content h3 {
+  margin: 3.2rem 0 1rem;
+  padding-block-end: .55rem;
+  border-block-end: 1px solid var(--timeline-line);
+  color: var(--timeline-rust);
+  font-size: clamp(1.3rem, 2.1vw, 1.8rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+#page-3 .timeline-content h4 {
+  margin: 2rem 0 .7rem;
+  color: #315d65;
+  font-size: clamp(1.12rem, 1.7vw, 1.4rem);
+  line-height: 1.55;
+}
+
+#page-3 .timeline-content p,
+#page-3 .timeline-content li {
+  color: var(--timeline-ink);
+  line-height: 1.9;
+}
+
+#page-3 .timeline-content li + li { margin-block-start: .42rem; }
+#page-3 .timeline-content strong { color: #3e3329; }
+#page-3 .timeline-content a { color: #8f3217; text-underline-offset: .18em; }
+#page-3 .timeline-content a:hover { color: #5f6f5c; }
+
+#page-3 .timeline-content .timeline-scripture-quote {
+  margin: 1.6rem 0;
+  padding: 1rem 1.3rem;
+  border: 1px solid #d8e0dc;
+  border-inline-start: 3px solid #668782;
+  border-radius: 0 7px 7px 0;
+  background: #f5f8f6;
+  color: #315d65;
+  font-size: 1.08em;
+  line-height: 1.95;
+}
+
+#page-3 .timeline-content .timeline-scripture-quote::before { content: none; }
+#page-3 .timeline-content .knowledge-diagram { margin-block: 1.6rem 1.9rem; }
+#page-3 .timeline-content .knowledge-diagram figcaption { align-items: baseline; }
+#page-3 .timeline-content .knowledge-diagram figcaption .conversation-figure-label { color: #a8320c; }
+#page-3 .timeline-content .knowledge-diagram figcaption strong { color: #7e2d12; font-size: .96rem; }
+#page-3 .timeline-content .knowledge-diagram + p { color: var(--timeline-muted); font-size: .91rem; }
+#page-3 .timeline-content .knowledge-diagram + p em { font-style: normal; }
+#page-3 .timeline-content .table-wrap { max-width: 100%; margin-block: 1.25rem 1.8rem; }
+#page-3 .timeline-content table { min-width: 600px; }
+#page-3 .timeline-content th { white-space: nowrap; }
+#page-3 .timeline-content hr { margin-block: 2rem; border: 0; border-block-start: 1px solid var(--timeline-line); }
+
+@media (max-width: 700px) {
+  #page-3 .timeline-content { line-height: 1.85; }
+  #page-3 .timeline-content h3 { margin-block-start: 2.4rem; }
+  #page-3 .timeline-content h4 { margin-block-start: 1.6rem; }
+  #page-3 .timeline-content .timeline-scripture-quote { padding: .85rem 1rem; font-size: 1rem; }
+  #page-3 .timeline-content .table-wrap { overflow-x: auto; overscroll-behavior-inline: contain; }
+}

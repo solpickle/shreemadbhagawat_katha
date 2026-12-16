@@ -10,5 +10,6 @@ raw_conversation.md
 BHAGAVATAM_CODEX_INTEGRATION.md
 content/*
 !content/skandha-conversations.md
+!content/character-genealogy-chronology.md
 test-results/
 playwright-report/

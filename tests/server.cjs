@@ -15,4 +15,4 @@ http.createServer((request, response) => {
     response.writeHead(200, { 'Content-Type': contentTypes[path.extname(target)] || 'application/octet-stream' });
     response.end(data);
   });
-}).listen(4174, '127.0.0.1');
+}).listen(Number(process.env.PORT) || 4174, '127.0.0.1');
