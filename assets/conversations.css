@@ -1,0 +1,191 @@
+/* Article-specific presentation for the approved Skandha-wise conversation source. */
+#page-2 .conversation-content {
+  max-width: 960px;
+  overflow-wrap: break-word;
+}
+
+#page-2 .conversation-content h2,
+#page-2 .conversation-content h3,
+#page-2 .conversation-content h4 {
+  scroll-margin-top: 88px;
+}
+
+#page-2 .conversation-content .conversation-title {
+  max-width: 850px;
+  margin: 0 0 1.35rem;
+  color: #9c2d09;
+  font-size: clamp(1.75rem, 3vw, 2.55rem);
+  line-height: 1.4;
+}
+
+#page-2 .conversation-content .conversation-major-heading {
+  margin: 3.4rem 0 1rem;
+  padding: .2rem 0 .3rem .85rem;
+  border-inline-start: 3px solid #b75025;
+  background: linear-gradient(90deg, #faf5ee, transparent 80%);
+  color: #96320f;
+  font-size: clamp(1.35rem, 2.3vw, 1.8rem);
+  line-height: 1.55;
+}
+
+#page-2 .conversation-content .conversation-overview-heading,
+#page-2 .conversation-content .conversation-summary-heading {
+  margin-top: 3.1rem;
+  padding-bottom: .45rem;
+  border-bottom: 1px solid #dedbd4;
+  color: #9c2d09;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  line-height: 1.55;
+}
+
+#page-2 .conversation-content .conversation-skandha-heading {
+  margin: 3rem 0 1.2rem;
+  padding: .55rem .85rem;
+  border: 1px solid #e2ded6;
+  border-inline-start: 4px solid #315e63;
+  border-radius: 4px;
+  background: #f7f8f5;
+  color: #273e3e;
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  line-height: 1.6;
+}
+
+#page-2 .conversation-content .conversation-skandha-heading > span:first-child {
+  color: #a8320c;
+  font-weight: 600;
+}
+
+#page-2 .conversation-content .conversation-entry-heading {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: .35rem;
+  align-items: start;
+  margin: 2.5rem 0 .8rem;
+  color: #8f3214;
+  font-size: clamp(1.14rem, 1.6vw, 1.36rem);
+  line-height: 1.65;
+}
+
+#page-2 .conversation-entry-number {
+  color: #a8320c;
+  font-variant-numeric: lining-nums;
+}
+
+#page-2 .conversation-entry-title {
+  min-width: 0;
+}
+
+#page-2 .conversation-content p {
+  max-width: 78ch;
+  font-size: 1.04rem;
+  line-height: 1.95;
+}
+
+#page-2 .conversation-content .conversation-question-label {
+  width: fit-content;
+  margin: 1.3rem 0 .4rem;
+  padding: .15rem .6rem;
+  border-inline-start: 3px solid #b98a55;
+  background: #faf6ef;
+  color: #79502d;
+  font-size: .92rem;
+}
+
+#page-2 .conversation-content .conversation-scripture-figure {
+  margin: 1.5rem 0 1.8rem;
+  padding: 1rem 1.15rem .7rem;
+  border: 1px solid #dce4e2;
+  border-inline-start: 3px solid #527c7c;
+  border-radius: 3px;
+  background: #f5f8f7;
+}
+
+#page-2 .conversation-content blockquote.conversation-scripture {
+  margin: 0;
+  padding: .15rem 0;
+  border: 0;
+  background: transparent;
+  color: #315e63;
+  font-size: 1.04rem;
+  line-height: 2;
+}
+
+#page-2 .conversation-content blockquote.conversation-scripture::before {
+  content: none;
+  display: none;
+}
+
+#page-2 .conversation-content .conversation-scripture-reference {
+  margin-top: .45rem;
+  color: #71695f;
+  font-size: .88rem;
+  line-height: 1.7;
+}
+
+#page-2 .conversation-content .conversation-meaning,
+#page-2 .conversation-content .conversation-teaching {
+  padding: .45rem .8rem;
+  border-inline-start: 2px solid #c69a62;
+  background: #fcfaf6;
+}
+
+#page-2 .conversation-content .conversation-meaning strong,
+#page-2 .conversation-content .conversation-teaching strong {
+  color: #8f3214;
+}
+
+#page-2 .conversation-content .knowledge-diagram {
+  margin-block: 1.5rem 2rem;
+}
+
+#page-2 .conversation-content .table-wrap {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+}
+
+#page-2 .conversation-content table {
+  min-width: 620px;
+}
+
+#page-2 .conversation-content .skandha-links {
+  margin-block: 1.2rem 2.4rem;
+}
+
+#page-2 .conversation-content .legacy-anchor {
+  display: block;
+  height: 0;
+  scroll-margin-top: 88px;
+}
+
+@media (max-width: 700px) {
+  #page-2 .conversation-content .conversation-title {
+    font-size: clamp(1.55rem, 6vw, 2rem);
+  }
+
+  #page-2 .conversation-content .conversation-major-heading,
+  #page-2 .conversation-content .conversation-overview-heading,
+  #page-2 .conversation-content .conversation-summary-heading {
+    margin-top: 2.35rem;
+  }
+
+  #page-2 .conversation-content .conversation-skandha-heading {
+    margin-top: 2.25rem;
+    padding: .45rem .65rem;
+  }
+
+  #page-2 .conversation-content .conversation-entry-heading {
+    grid-template-columns: 1.8rem minmax(0, 1fr);
+    gap: .15rem;
+    margin-top: 1.9rem;
+    font-size: 1.08rem;
+  }
+
+  #page-2 .conversation-content p {
+    font-size: 1rem;
+    line-height: 1.9;
+  }
+
+  #page-2 .conversation-content .conversation-scripture-figure {
+    padding: .8rem .85rem .55rem;
+  }
+}

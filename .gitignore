@@ -8,6 +8,7 @@ Thumbs.db
 # Approved source Markdown stays outside this repository.
 raw_conversation.md
 BHAGAVATAM_CODEX_INTEGRATION.md
-content/
+content/*
+!content/skandha-conversations.md
 test-results/
 playwright-report/

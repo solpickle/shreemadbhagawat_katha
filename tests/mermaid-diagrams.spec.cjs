@@ -8,6 +8,7 @@ const articles = [
 ];
 
 const timelineDiagrams = registryDiagrams.filter(diagram => diagram.destinationPage === 'page-3');
+const conversationDiagrams = registryDiagrams.filter(diagram => diagram.destinationPage === 'page-2');
 const timelineWidths = [320, 360, 390, 430, 768, 1280, 1440];
 const captureStepSixScreenshots = process.env.MERMAID_REVIEW_SCREENSHOTS === '1';
 articles.push(
@@ -120,6 +121,76 @@ async function pageMouseDrag(page, viewer, dx, dy) {
   await page.mouse.down();
   await page.mouse.move(startX + dx, startY + dy, { steps: 4 });
   await page.mouse.up();
+}
+
+async function inlineDiagramGeometry(figure) {
+  return figure.evaluate(element => {
+    const svg = element.querySelector('svg');
+    const preview = element.querySelector('.mermaid');
+    const previewRect = preview.getBoundingClientRect();
+    const svgRect = svg.getBoundingClientRect();
+    const originalScrollLeft = preview.scrollLeft;
+    preview.scrollLeft = 0;
+    const leftRect = svg.getBoundingClientRect();
+    const leftAccessible = leftRect.left >= preview.getBoundingClientRect().left - 1;
+    const fits = svgRect.width <= preview.clientWidth + 2;
+    const centered = fits && Math.abs((svgRect.left + svgRect.right) / 2 - (previewRect.left + previewRect.right) / 2) < 4;
+    const startAligned = !fits && Math.abs(leftRect.left - preview.getBoundingClientRect().left) < 2;
+    const maxScroll = Math.max(0, preview.scrollWidth - preview.clientWidth);
+    preview.scrollLeft = maxScroll;
+    const rightRect = svg.getBoundingClientRect();
+    const rightAccessible = rightRect.right <= preview.getBoundingClientRect().right + 1;
+    const atMaximum = Math.abs(preview.scrollLeft - maxScroll) < 1;
+    preview.scrollLeft = originalScrollLeft;
+    const nodes = [...svg.querySelectorAll('.node')].map(node => ({
+      label: node.querySelector('.nodeLabel')?.textContent.replace(/\s+/g, ' ').trim(),
+      tone: node.getAttribute('data-tone'),
+    }));
+    const edges = [...svg.querySelectorAll('.edgePaths path')].map(edge => {
+      const dash = getComputedStyle(edge).strokeDasharray;
+      const values = (dash && dash !== 'none' ? dash : '').split(/[\s,]+/).map(Number.parseFloat).filter(value => Number.isFinite(value) && value > 0);
+      const dottedPattern = values.length >= 5 && values.slice(0, -1).every((value, index, pattern) => Math.abs(value - pattern[index % 2]) < 0.01);
+      return { id: edge.id, pattern: edge.classList.contains('edge-pattern-dotted') ? 'dotted' : 'solid', dottedPattern, dashValues: values };
+    });
+    return {
+      centered, startAligned, leftAccessible, rightAccessible, atMaximum, fits,
+      edges,
+      edgeLabels: [...svg.querySelectorAll('.edgeLabel')].map(label => label.textContent.replace(/\s+/g, ' ').trim()),
+      nodes,
+      fontSizes: [...svg.querySelectorAll('.node .nodeLabel')].map(node => Number.parseFloat(getComputedStyle(node).fontSize)),
+      previewWidth: preview.clientWidth,
+      previewScrollWidth: preview.scrollWidth,
+      svgWidth: svgRect.width,
+      documentWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+      negativeOverflow: Math.max(0, previewRect.left - svgRect.left),
+    };
+  });
+}
+
+function expectSynthesisEdgePatterns(edges, label) {
+  const dottedPairs = ['B_G', 'C_G', 'D_G', 'E_G', 'F_G'];
+  const solidPairs = ['A_B', 'A_C', 'A_D', 'A_E', 'A_F'];
+  const find = pair => edges.find(edge => edge.id.includes(`_${pair}_`));
+  for (const pair of dottedPairs) {
+    const edge = find(pair);
+    expect(edge, `${label}: dotted connection ${pair} exists`).toBeDefined();
+    expect(edge.pattern, `${label}: ${pair} uses dotted edge style`).toBe('dotted');
+    expect(edge.dottedPattern, `${label}: ${pair} has a computed nonzero dash pattern`).toBe(true);
+    expect(edge.dashValues.some(value => value > 0), `${label}: ${pair} has nonzero dash lengths`).toBe(true);
+  }
+  for (const pair of solidPairs) {
+    const edge = find(pair);
+    expect(edge, `${label}: solid connection ${pair} exists`).toBeDefined();
+    expect(edge.pattern, `${label}: ${pair} remains solid`).toBe('solid');
+    expect(edge.dottedPattern, `${label}: ${pair} has no repeated dotted pattern`).toBe(false);
+  }
+  expect(edges).toHaveLength(10);
+}
+
+function expectPngDimensions(buffer, width, height) {
+  expect(buffer.readUInt32BE(16)).toBe(width);
+  expect(buffer.readUInt32BE(20)).toBe(height);
 }
 
 test('all approved Mermaid diagrams render cleanly at required viewports', async ({ page }) => {
@@ -657,53 +728,7 @@ test('homepage timeline tab renders the eight approved figures responsively and 
       await expect(figure.locator('svg')).toBeVisible({ timeout: 60_000 });
       await expect(figure.locator('.diagram-error')).toHaveCount(0);
       await expect(figure.locator('pre.mermaid')).toBeHidden();
-      const rendered = await figure.evaluate(element => {
-        const svg = element.querySelector('svg');
-        const nodes = [...svg.querySelectorAll('.node')].map(node => ({
-          label: node.querySelector('.nodeLabel')?.textContent.replace(/\s+/g, ' ').trim(),
-          tone: node.getAttribute('data-tone'),
-        }));
-        const edges = [...svg.querySelectorAll('.edgePaths path')].map(edge => {
-          const dash = getComputedStyle(edge).strokeDasharray;
-          const values = (dash && dash !== 'none' ? dash : '').split(/[\s,]+/).map(Number.parseFloat).filter(value => Number.isFinite(value) && value > 0);
-          const dottedPattern = values.length >= 5 && values.slice(0, -1).every((value, index, pattern) => Math.abs(value - pattern[index % 2]) < 0.01);
-          return { id: edge.id, pattern: edge.classList.contains('edge-pattern-dotted') ? 'dotted' : 'solid', dottedPattern };
-        });
-        const edgeLabels = [...svg.querySelectorAll('.edgeLabel')].map(label => label.textContent.replace(/\s+/g, ' ').trim());
-        const preview = element.querySelector('.mermaid');
-        const svgRect = svg.getBoundingClientRect();
-        const previewRect = preview.getBoundingClientRect();
-        const originalScrollLeft = preview.scrollLeft;
-        preview.scrollLeft = 0;
-        const leftRect = svg.getBoundingClientRect();
-        const leftAccessible = leftRect.left >= preview.getBoundingClientRect().left - 1;
-        const fits = svgRect.width <= preview.clientWidth + 2;
-        const centered = fits && Math.abs((svgRect.left + svgRect.right) / 2 - (previewRect.left + previewRect.right) / 2) < 4;
-        const startAligned = !fits && Math.abs(leftRect.left - preview.getBoundingClientRect().left) < 2;
-        const maxScroll = Math.max(0, preview.scrollWidth - preview.clientWidth);
-        preview.scrollLeft = maxScroll;
-        const rightRect = svg.getBoundingClientRect();
-        const rightAccessible = rightRect.right <= preview.getBoundingClientRect().right + 1;
-        const atMaximum = Math.abs(preview.scrollLeft - maxScroll) < 1;
-        preview.scrollLeft = originalScrollLeft;
-        return {
-          nodes,
-          edges,
-          edgeLabels,
-          centered,
-          startAligned,
-          leftAccessible,
-          rightAccessible,
-          atMaximum,
-          fits,
-          fontSizes: [...svg.querySelectorAll('.node .nodeLabel')].map(node => Number.parseFloat(getComputedStyle(node).fontSize)),
-          previewWidth: preview.clientWidth,
-          previewScrollWidth: preview.scrollWidth,
-          svgWidth: svgRect.width,
-          documentWidth: document.documentElement.scrollWidth,
-          clientWidth: document.documentElement.clientWidth,
-        };
-      });
+      const rendered = await inlineDiagramGeometry(figure);
       expect(rendered.nodes).toHaveLength(diagram.expected.nodes);
       expect(rendered.edges).toHaveLength(diagram.expected.edges);
       expect(rendered.nodes.map(node => node.label)).toEqual(expect.arrayContaining(diagram.expected.labels));
@@ -937,20 +962,245 @@ test('GitHub Pages index copy includes the timeline diagrams and shared viewer',
   await expect(page.locator('#page-3 .knowledge-diagram svg')).toHaveCount(8);
 });
 
-test('legacy conversation diagram viewer remains independent and functional', async ({ page }) => {
+test('approved conversation article preserves its sections, semantic anchors and responsive diagrams', async ({ page }) => {
+  expect(conversationDiagrams).toHaveLength(7);
+  for (const width of timelineWidths) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.goto('/srimad_bhagavatam_bengali_explorer.html');
+    const panel = page.locator('#page-2');
+    await expect(panel.locator('.knowledge-diagram')).toHaveCount(7);
+    await expect(panel.locator('.knowledge-diagram svg:visible')).toHaveCount(0);
+    await page.getByRole('tab', { name: 'স্কন্ধভিত্তিক কথোপকথন' }).click();
+    await expect(panel.locator('.conversation-entry-heading')).toHaveCount(26);
+    await expect(panel.locator('.conversation-skandha-heading')).toHaveCount(12);
+    await expect(panel.locator('.skandha-links.skandha-step')).toHaveCount(12);
+    await expect(panel.locator('.conversation-scripture-figure')).toHaveCount(8);
+    await expect(panel.locator('.conversation-question-label')).toContainText('পরীক্ষিতের জিজ্ঞাসার সারমর্ম');
+    const decorativeQuoteMarks = await panel.locator('.conversation-content blockquote').evaluateAll(blockquotes => blockquotes.map(quote => getComputedStyle(quote, '::before').content));
+    expect(decorativeQuoteMarks.every(content => content === 'none' || content === 'normal')).toBe(true);
+    for (const diagram of conversationDiagrams) {
+      const figure = panel.locator(`.knowledge-diagram[data-mermaid-id="${diagram.id}"]`);
+      await expect(figure.locator('svg')).toBeVisible({ timeout: 60_000 });
+      await expect(figure.locator('pre.mermaid')).toBeHidden();
+      const result = await figure.evaluate(element => {
+        const svg = element.querySelector('svg');
+        const nodes = [...svg.querySelectorAll('.node')].map(node => ({
+          label: node.querySelector('.nodeLabel')?.textContent.replace(/\s+/g, ' ').trim(),
+          tone: node.getAttribute('data-tone'),
+        }));
+        return { nodes };
+      });
+      const geometry = await inlineDiagramGeometry(figure);
+      expect(result.nodes).toHaveLength(diagram.expected.nodes);
+      expect(result.nodes.map(node => node.label)).toEqual(expect.arrayContaining(diagram.expected.labels));
+      expect(Object.fromEntries(result.nodes.map(node => [node.label, node.tone]))).toEqual(diagram.tones);
+      expect(geometry.edges).toHaveLength(diagram.expected.edges);
+      expect(geometry.edges.filter(edge => edge.pattern === 'dotted')).toHaveLength(diagram.expected.dottedEdges);
+      expect(geometry.centered, `${diagram.id} centers when it fits at ${width}px`).toBe(geometry.fits);
+      if (!geometry.fits) expect(geometry.startAligned, `${diagram.id} start-aligns when oversized at ${width}px`).toBe(true);
+      expect(geometry.leftAccessible, `${diagram.id} left boundary is reachable at ${width}px`).toBe(true);
+      expect(geometry.rightAccessible, `${diagram.id} right boundary is reachable at ${width}px`).toBe(true);
+      expect(geometry.atMaximum).toBe(true);
+      expect(geometry.negativeOverflow, `${diagram.id} does not expose inaccessible negative overflow`).toBeLessThanOrEqual(1);
+      expect(geometry.previewScrollWidth).toBeGreaterThanOrEqual(geometry.svgWidth - 1);
+      expect(Math.min(...geometry.fontSizes), `${diagram.id} Bengali labels remain readable`).toBeGreaterThanOrEqual(14);
+      expect(geometry.documentWidth, `${diagram.id} does not cause page-level horizontal overflow`).toBeLessThanOrEqual(geometry.clientWidth + 1);
+      if (diagram.id === 'conversations-spiritual-teachings-synthesis') expectSynthesisEdgePatterns(geometry.edges, `inline ${width}px`);
+      await expect(figure.locator('.diagram-expand')).toBeEnabled();
+    }
+    const duplicateIds = await panel.locator('svg [id]').evaluateAll(elements => {
+      const ids = elements.map(element => element.id);
+      return ids.length === new Set(ids).size;
+    });
+    expect(duplicateIds).toBe(true);
+  }
+});
+
+test('conversation and timeline Mermaid tabs render together without stale SVGs or duplicate IDs', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/srimad_bhagavatam_bengali_explorer.html');
+  const conversationTab = page.getByRole('tab', { name: 'স্কন্ধভিত্তিক কথোপকথন' });
+  const timelineTab = page.getByRole('tab', { name: 'চরিত্র ও সময়রেখা' });
+  const conversationPanel = page.locator('#page-2');
+  const timelinePanel = page.locator('#page-3');
+  await conversationTab.click();
+  for (const diagram of conversationDiagrams) {
+    await expect(conversationPanel.locator(`.knowledge-diagram[data-mermaid-id="${diagram.id}"] svg`)).toHaveCount(1, { timeout: 60_000 });
+  }
+  await timelineTab.click();
+  for (const diagram of timelineDiagrams) {
+    await expect(timelinePanel.locator(`.knowledge-diagram[data-mermaid-id="${diagram.id}"] svg`)).toHaveCount(1, { timeout: 60_000 });
+  }
+  await conversationTab.click();
+  await timelineTab.click();
+  for (const [panel, diagrams] of [[conversationPanel, conversationDiagrams], [timelinePanel, timelineDiagrams]]) {
+    for (const diagram of diagrams) {
+      const figure = panel.locator(`.knowledge-diagram[data-mermaid-id="${diagram.id}"]`);
+      await expect(figure.locator('svg')).toHaveCount(1);
+      await expect(figure.locator('.diagram-error')).toHaveCount(0);
+    }
+  }
+  const idAudit = await page.locator('#page-2, #page-3').evaluateAll(panels => {
+    const svgs = panels.flatMap(panel => [...panel.querySelectorAll('.knowledge-diagram svg')]);
+    const ids = svgs.flatMap(svg => [svg, ...svg.querySelectorAll('[id]')].map(element => element.id).filter(Boolean));
+    return { svgCount: svgs.length, idCount: ids.length, unique: ids.length === new Set(ids).size };
+  });
+  expect(idAudit).toEqual({ svgCount: 15, idCount: expect.any(Number), unique: true });
+
+  const viewer = page.locator('#flowchart-viewer');
+  const conversationOpener = conversationPanel.locator('.knowledge-diagram[data-mermaid-id="conversations-bhagavatam-narrative-overview"] [data-open-flowchart]');
+  await conversationTab.click();
+  await conversationOpener.scrollIntoViewIfNeeded();
+  await conversationOpener.focus();
+  await conversationOpener.click();
+  await expect(viewer).toHaveJSProperty('open', true);
+  await expect(viewer.locator('.flowchart-stage svg')).toContainText('নৈমিষারণ্য — শৌনকাদি ঋষিগণ');
+  await expect(viewer.locator('.flowchart-stage svg')).not.toContainText('স্বায়ম্ভুব মনু ও শতরূপা');
+  await viewer.getByRole('button', { name: 'বন্ধ করুন' }).click();
+  await expect(conversationOpener).toBeFocused();
+
+  const timelineOpener = timelinePanel.locator('.knowledge-diagram[data-mermaid-id="timeline-manu-family-branches"] [data-open-flowchart]');
+  await timelineTab.click();
+  await timelineOpener.scrollIntoViewIfNeeded();
+  await timelineOpener.focus();
+  await timelineOpener.click();
+  await expect(viewer).toHaveJSProperty('open', true);
+  await expect(viewer.locator('.flowchart-stage svg')).toContainText('স্বায়ম্ভুব মনু ও শতরূপা');
+  await expect(viewer.locator('.flowchart-stage svg')).not.toContainText('নৈমিষারণ্য — শৌনকাদি ঋষিগণ');
+  await viewer.getByRole('button', { name: 'বন্ধ করুন' }).click();
+  await expect(timelineOpener).toBeFocused();
+});
+
+test('each conversation figure opens in the shared viewer at phone and desktop widths', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/srimad_bhagavatam_bengali_explorer.html');
   await page.getByRole('tab', { name: 'স্কন্ধভিত্তিক কথোপকথন' }).click();
-  const opener = page.locator('#page-2 [data-open-diagram-viewer]').first();
-  await expect(opener).toBeVisible();
-  await opener.click();
+  const panel = page.locator('#page-2');
+  const viewer = page.locator('#flowchart-viewer');
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    for (const diagram of conversationDiagrams) {
+      const figure = panel.locator(`.knowledge-diagram[data-mermaid-id="${diagram.id}"]`);
+      const opener = figure.locator('[data-open-flowchart]');
+      await opener.scrollIntoViewIfNeeded();
+      await opener.focus();
+      await opener.click();
+      await expect(viewer).toHaveJSProperty('open', true);
+      const svg = viewer.locator('.flowchart-stage svg');
+      await expect(svg).toBeVisible();
+      const content = await svg.evaluate(element => element.textContent.replace(/\s+/g, ' '));
+      for (const label of diagram.expected.labels) expect(content).toContain(label);
+      await expect(svg.locator('.node')).toHaveCount(diagram.expected.nodes);
+      await expect(svg.locator('.edgePaths path')).toHaveCount(diagram.expected.edges);
+      if (diagram.id === 'conversations-spiritual-teachings-synthesis') {
+        const renderedEdges = await svg.evaluate(element => [...element.querySelectorAll('.edgePaths path')].map(edge => {
+          const dash = getComputedStyle(edge).strokeDasharray;
+          const dashValues = (dash && dash !== 'none' ? dash : '').split(/[\s,]+/).map(Number.parseFloat).filter(value => Number.isFinite(value) && value > 0);
+          const dottedPattern = dashValues.length >= 5 && dashValues.slice(0, -1).every((value, index, pattern) => Math.abs(value - pattern[index % 2]) < 0.01);
+          return { id: edge.id, pattern: edge.classList.contains('edge-pattern-dotted') ? 'dotted' : 'solid', dottedPattern, dashValues };
+        }));
+        expectSynthesisEdgePatterns(renderedEdges, `expanded viewer ${width}px`);
+      }
+      const beforeZoom = await viewer.locator('.flowchart-stage').evaluate(element => getComputedStyle(element).transform);
+      await viewer.getByRole('button', { name: 'চিত্র বড় করুন' }).click();
+      const afterZoom = await viewer.locator('.flowchart-stage').evaluate(element => getComputedStyle(element).transform);
+      expect(afterZoom).not.toBe(beforeZoom);
+      await viewer.getByRole('button', { name: 'পুরো চিত্র' }).click();
+      await expect(viewer.locator('.flowchart-stage svg')).toBeVisible();
+      if (width === 390 && diagram.id === 'conversations-spiritual-teachings-synthesis') {
+        const positions = await diagramLabelGeometry(viewer, diagram.expected.labels);
+        const branches = positions.measurements.filter(item => diagram.expected.labels.slice(1, -1).includes(item.label));
+        const leftmost = branches.reduce((left, item) => item.node.left < left.node.left ? item : left);
+        const rightmost = branches.reduce((right, item) => item.node.left > right.node.left ? item : right);
+        for (const label of [leftmost.label, rightmost.label, diagram.expected.labels.at(-1)]) {
+          await viewer.getByRole('button', { name: 'পুরো চিত্র' }).click();
+          await zoomForReadableLabels(viewer, [label], 0.85);
+          const geometry = await panLabelsFullyIntoView(page, viewer, [label]);
+          expect(geometry.measurements[0].completeNodeInsideViewer, `${label} node is fully reachable in the mobile viewer`).toBe(true);
+          expect(geometry.measurements[0].labelInsideNode, `${label} is fully readable in the mobile viewer`).toBe(true);
+        }
+      }
+      await viewer.getByRole('button', { name: 'বন্ধ করুন' }).click();
+      await expect(viewer).not.toHaveJSProperty('open', true);
+      await expect(opener).toBeFocused();
+    }
+  }
+});
+
+test('conversation navigation supports all legacy anchors and Eleventh-Skandha order', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/srimad_bhagavatam_bengali_explorer.html#conversations-section-m7oexv');
+  const tab = page.getByRole('tab', { name: 'স্কন্ধভিত্তিক কথোপকথন' });
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#conversations-entry-24')).toBeVisible();
+  await expect(page.locator('#conversations-section-m7oexv')).toBeAttached();
+  const eleventh = page.locator('#page-2 .skandha-links.skandha-step[aria-label="একাদশ স্কন্ধ থেকে অন্য অংশে যান"]');
+  await expect(eleventh.locator('a[rel="prev"]')).toHaveAttribute('href', '#conversations-skandha-10');
+  await expect(eleventh.locator('a[rel="next"]')).toHaveAttribute('href', '#conversations-skandha-12');
+  const desktopSearch = page.locator('#page-2 .desktop-toc [data-search="2"]');
+  await desktopSearch.fill('চতুঃশ্লোকী');
+  await expect(page.locator('#page-2 .desktop-toc a[href="#conversations-entry-05"]')).toBeVisible();
+  await desktopSearch.fill('');
+  await page.locator('#page-2 .skandha-links.skandha-step[aria-label="দ্বিতীয় স্কন্ধ থেকে অন্য অংশে যান"] a[rel="next"]').click();
+  await expect(page).toHaveURL(/#conversations-skandha-03$/);
+  await expect(page.locator('#conversations-skandha-03')).toBeVisible();
+});
+
+test('Step 07 mobile and desktop review screenshots use the declared viewport dimensions', async ({ page }) => {
+  test.skip(!reviewScreenshotCapture, 'Set MERMAID_REVIEW_SCREENSHOTS=1 to update curated review captures');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const outputDirectory = path.join(__dirname, '..', 'docs', 'mermaid-review', 'step-07');
+  fs.mkdirSync(outputDirectory, { recursive: true });
+  for (const width of [390, 1280]) {
+    const height = width === 390 ? 844 : 900;
+    await page.setViewportSize({ width, height });
+    await page.goto('/srimad_bhagavatam_bengali_explorer.html');
+    await page.getByRole('tab', { name: 'স্কন্ধভিত্তিক কথোপকথন' }).click();
+    await expect(page.locator('#page-2 .knowledge-diagram svg')).toHaveCount(7);
+    const size = `${width}x${height}`;
+    expectPngDimensions(await page.screenshot({ path: path.join(outputDirectory, `conversation-introduction-${size}.png`) }), width, height);
+    for (const [selector, name] of [
+      ['#conversations-entry-01', 'conversation-entry-01'],
+      ['#page-2 .conversation-scripture-figure', 'scripture-block'],
+    ]) {
+      await page.locator(selector).first().scrollIntoViewIfNeeded();
+      expectPngDimensions(await page.screenshot({ path: path.join(outputDirectory, `${name}-${size}.png`) }), width, height);
+    }
+    for (const [id, name] of [
+      ['conversations-bhagavatam-narrative-overview', 'main-narrative-overview'],
+      ['conversations-vidura-maitreya-kapila', 'skandha-3-narrative'],
+      ['conversations-uddhava-vraja-prema', 'uddhava-vrindavan'],
+      ['conversations-spiritual-teachings-synthesis', 'spiritual-synthesis'],
+    ]) {
+      const figure = page.locator(`#page-2 [data-mermaid-id="${id}"]`);
+      await figure.scrollIntoViewIfNeeded();
+      expectPngDimensions(await page.screenshot({ path: path.join(outputDirectory, `${name}-${size}.png`) }), width, height);
+    }
+    if (width === 390) {
+      const opener = page.locator('#page-2 [data-mermaid-id="conversations-spiritual-teachings-synthesis"] [data-open-flowchart]');
+      await opener.click();
+      await expect(page.locator('#flowchart-viewer svg')).toBeVisible();
+      expectPngDimensions(await page.locator('#flowchart-viewer .flowchart-shell').screenshot({ path: path.join(outputDirectory, 'spiritual-synthesis-viewer-390x844.png') }), 390, 844);
+      await page.locator('#flowchart-viewer [data-close-flowchart]').click();
+    }
+  }
+});
+
+test('legacy custom diagram viewer remains as an unused independent compatibility shell', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/srimad_bhagavatam_bengali_explorer.html');
+  await page.getByRole('tab', { name: 'স্কন্ধভিত্তিক কথোপকথন' }).click();
   const legacyViewer = page.locator('#diagram-viewer');
-  await expect(legacyViewer).toHaveJSProperty('open', true);
-  await expect(legacyViewer.locator('[data-map-stage] .diagram-canvas')).toBeVisible();
-  await expect(page.locator('#flowchart-viewer')).not.toHaveJSProperty('open', true);
-  await legacyViewer.locator('[data-map-close]').click();
+  await expect(legacyViewer).toHaveCount(1);
+  await expect(page.locator('#page-2 [data-open-diagram-viewer]')).toHaveCount(0);
   await expect(legacyViewer).not.toHaveJSProperty('open', true);
-  await expect(opener).toBeFocused();
+  const mermaidOpener = page.locator('#page-2 [data-mermaid-id="conversations-bhagavatam-narrative-overview"] [data-open-flowchart]');
+  await mermaidOpener.click();
+  await expect(page.locator('#flowchart-viewer')).toHaveJSProperty('open', true);
+  await expect(page.locator('#flowchart-viewer svg')).toBeVisible();
+  await page.locator('#flowchart-viewer [data-close-flowchart]').click();
+  await expect(mermaidOpener).toBeFocused();
 });
 
 test('article return links preserve browser back and forward navigation', async ({ page }) => {

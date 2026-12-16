@@ -29,6 +29,7 @@
 
 ```text
 assets/fonts/                         বাংলা font files
+content/skandha-conversations.md       approved কথোপকথন tab source
 build_exact_explorer.js               মূল HTML builder
 build_vishnu_article.js               সচিত্র article builder ও source fidelity checks
 articles/vishnu-cosmology.html        স্বতন্ত্র পূর্ণাঙ্গ পাঠ
@@ -46,7 +47,7 @@ validate_static_site.js                deployment-safe static validator
 
 ## Source Markdown
 
-Builder approved Markdown source ব্যবহার করে। বর্তমান local workspace-এ এগুলো repository-টির parent directory-তে রাখা আছে:
+Builder approved Markdown source ব্যবহার করে। সাধারণ story/tab sources বর্তমান local workspace-এ repository-টির parent directory-তে রাখা আছে:
 
 ```text
 ../raw_conversation.md
@@ -55,6 +56,8 @@ Builder approved Markdown source ব্যবহার করে। বর্ত
 ```
 
 এই Bengali content locked। ধর্মীয় লেখা, গল্প, শিক্ষা বা উদ্ধৃতি build করার সময় rewrite, summarize অথবা স্বয়ংক্রিয়ভাবে generate করা হয় না।
+
+**স্কন্ধভিত্তিক কথোপকথন** tab-এর approved replacement article repository-র `content/skandha-conversations.md`-এ রাখা আছে। এই publishable source senior-approved; builder এটিকে সরাসরি ব্যবহার করে এবং পুরোনো conversation rewriting rules এড়িয়ে যায়। এতে ১২টি স্কন্ধ, ২৬টি কথোপকথন/প্রার্থনা/উপদেশ, সাতটি স্থিতিশীল ID-যুক্ত Mermaid source fence, সারসংক্ষেপ সারণি ও উপসংহার রয়েছে। Private `raw_conversation.md` আগের মতো repository-র বাইরে থাকে।
 
 ### নতুন বিশদ পাঠ যোগ করা
 
@@ -102,7 +105,7 @@ Validator যা পরীক্ষা করে:
 
 `validate_bhagavatam_integration.js` approved source Markdown-এর সঙ্গে পূর্ণ fidelity পরীক্ষা করে এবং তাই local workspace-এ চালানো হয়। GitHub Actions Markdown ছাড়াই `validate_static_site.js` চালিয়ে committed HTML, embedded story data, browser script ও font assets যাচাই করে।
 
-Mermaid diagrams are built from `mermaid-diagram-registry.cjs`; `npm test` validates registry placements and runs the existing Chromium Playwright checks for rendering, alignment, retry recovery, and viewer interactions. The registry contains twenty approved diagrams: twelve standalone article figures and eight replacements in the homepage's **চরিত্র ও সময়রেখা** tab. It supports multiple diagrams per destination page with exact replacement anchors and one shared viewer per document. Curated mobile and desktop review captures are kept in `docs/mermaid-review/step-02/`, `step-03/`, and `step-04/`; Step 06 review captures are added under `docs/mermaid-review/step-06/`. Step 03 mobile captures use a 390 × 844 viewport, and Steps 04 and 06 include expanded-view captures.
+Mermaid diagrams are built from `mermaid-diagram-registry.cjs`; `npm test` validates registry placements and runs the existing Chromium Playwright checks for rendering, alignment, retry recovery, and viewer interactions. The registry contains twenty-seven approved diagrams: twelve standalone article figures, eight figures in the homepage's **চরিত্র ও সময়রেখা** tab, and seven figures in **স্কন্ধভিত্তিক কথোপকথন**. It supports multiple diagrams per destination page with exact source anchors and one shared viewer per document. The conversation source is checked against the registry before build. Curated review captures are kept in `docs/mermaid-review/step-02/`, `step-03/`, `step-04/`, `step-06/`, and `step-07/`. Mobile captures use a 390 × 844 viewport, and desktop captures use 1280 × 900.
 
 ## GitHub Pages deployment
 
@@ -114,7 +117,7 @@ Mermaid diagrams are built from `mermaid-diagram-registry.cjs`; `npm test` valid
    standalone article, article styling ও স্থানীয় ছবিগুলোও সংযুক্ত করে;
 4. GitHub Pages-এ website প্রকাশ করে।
 
-Source Markdown repository-তে upload করা হয় না। Content পরিবর্তনের পরে local machine-এ build ও পূর্ণ fidelity validation চালিয়ে শুধু generated website commit করতে হবে।
+Private source Markdown repository-তে upload করা হয় না। `content/skandha-conversations.md` একটি বিশেষভাবে অনুমোদিত publishable source, তাই এটি generated homepage-এর সঙ্গে version control-এ থাকে। অন্যান্য private source-এর content পরিবর্তনের পরে local machine-এ build ও পূর্ণ fidelity validation চালিয়ে generated website commit করতে হবে।
 
 ## প্রযুক্তি
 
