@@ -1375,11 +1375,12 @@ const skipLink=document.getElementById('skip-link');
 let tocObserver;
 
 function activateTab(index,{focus=false,scrollTop=false}={}){
+  const selectedVisibleTab=visibleTabs.find(tab=>Number(tab.dataset.tab)===index)||visibleTabs[0];
   tabs.forEach(tab=>{
-    const active=Number(tab.dataset.tab)===index;
+    const active=!tab.hidden&&Number(tab.dataset.tab)===index;
     tab.classList.toggle('active',active);
     tab.setAttribute('aria-selected',String(active));
-    tab.tabIndex=active?0:-1;
+    tab.tabIndex=tab===selectedVisibleTab?0:-1;
   });
   pages.forEach((page,i)=>{
     const active=i===index;
@@ -1387,7 +1388,7 @@ function activateTab(index,{focus=false,scrollTop=false}={}){
     page.hidden=!active;
   });
   skipLink.href='#main-'+index;
-  if(focus)tabs.find(tab=>Number(tab.dataset.tab)===index)?.focus();
+  if(focus)selectedVisibleTab?.focus();
   if(scrollTop)window.scrollTo({top:document.querySelector('.tabs').offsetTop,behavior:'smooth'});
   requestAnimationFrame(()=>{observeActivePage();updateDiagramPreviews()});
 }
