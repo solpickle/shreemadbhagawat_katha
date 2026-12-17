@@ -12,12 +12,12 @@ function assert(condition, message) {
 assert(html.startsWith("<!DOCTYPE html>"), "Main HTML document is missing its doctype");
 assert(pagesWorkflow.includes('cp srimad_bhagavatam_bengali_explorer.html _site/index.html'), 'GitHub Pages must publish the generated homepage as index.html');
 assert(html.includes('<html lang="bn">'), "Bengali document language is missing");
-assert(html.includes(">গল্প ও শিক্ষা</button>"), "গল্প ও শিক্ষা tab is missing");
-assert(html.includes('data-tab="5">তত্ত্বদর্শন</button>'), "তত্ত্বদর্শন primary tab is missing");
-assert((html.match(/<button class="tab [^"]*" id="tab-/g) || []).length === 7, "Expected seven primary tabs");
-const primaryTabOrder = [...html.matchAll(/<button class="tab [^"]*" id="tab-\d+"[^>]*>([^<]+)<\/button>/g)].map(match => match[1]);
-assert(primaryTabOrder[0] === "পরিচয়" && primaryTabOrder[1] === "তত্ত্বদর্শন", "তত্ত্বদর্শন must follow পরিচয় in the primary tab order");
-assert(primaryTabOrder[2] === "জীবনদর্শন", "জীবনদর্শন must follow তত্ত্বদর্শন in the primary tab order");
+const tabButtons = [...html.matchAll(/<button class="tab [^"]*" id="tab-(\d+)"([^>]*)>([^<]+)<\/button>/g)];
+const visibleTabOrder = tabButtons.filter(([, , attributes]) => !/\shidden(?:\s|$)/.test(attributes)).map(([, , , title]) => title);
+assert(JSON.stringify(visibleTabOrder) === JSON.stringify(["পরিচয়", "স্কন্ধভিত্তিক কথোপকথন", "চরিত্র ও সময়রেখা", "জীবনদর্শন", "তত্ত্বদর্শন", "নির্বাচিত শ্লোক"]), "Visible primary tabs must follow the approved six-tab order");
+assert(tabButtons.length === 7, "The hidden গল্প ও শিক্ষা tab identifier must be retained alongside six visible tabs");
+assert(tabButtons.some(([, index, attributes, title]) => index === "4" && title === "গল্প ও শিক্ষা" && /\shidden(?:\s|$)/.test(attributes)), "গল্প ও শিক্ষা must remain hidden while retaining its tab identifier");
+assert(html.includes('id="page-4" role="tabpanel" aria-labelledby="tab-4"') && html.includes('id="stories-title"'), "গল্প ও শিক্ষা content and direct-link target must be retained");
 assert(html.includes('id="detailed-lessons-title">তত্ত্বদর্শন</h2>'), "তত্ত্বদর্শন tab heading is missing");
 assert(html.includes("শ্রীমদ্ভাগবতের গভীরে পরমসত্যের অনুসন্ধান"), "তত্ত্বদর্শন introduction heading is missing");
 assert(html.includes('src="assets/images/krishna-sacred-cow.png"'), "তত্ত্বদর্শন introduction must include the Krishna and sacred cow illustration");
@@ -297,7 +297,7 @@ new Function(brahmaScript[1]);
 
 console.log(JSON.stringify({
   html: htmlPath,
-  tabs: primaryTabOrder.length,
+  tabs: visibleTabOrder.length,
   skandhas: storyData.skandhas.length,
   stories: storyData.storyCount,
   expandedCards: storyData.details.length,
