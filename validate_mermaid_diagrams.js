@@ -14,18 +14,20 @@ const stepThreeIds = ['puranjana-sense-attachment-bondage', 'dhruva-desire-to-de
 const stepFourIds = ['uddhava-jnana-vairagya-bhakti', 'radha-prema-mahabhava', 'krishna-five-principal-rasas'];
 const stepEightIds = ['timeline-puranic-time-hierarchy', 'timeline-manu-family-branches', 'timeline-manu-dhruva-lineage', 'timeline-dhruva-prithu-prachetas', 'timeline-rishabha-bharata-lineage', 'timeline-bharata-three-births', 'timeline-jaya-vijaya-three-births', 'timeline-jaya-vijaya-prahlada', 'timeline-narada-spiritual-relationships', 'timeline-solar-lunar-dynasties', 'timeline-krishna-contemporary-relationships', 'timeline-pandava-parikshit-lineage', 'timeline-narada-parikshit-teaching-lineage'];
 const stepSevenIds = ['conversations-bhagavatam-narrative-overview', 'conversations-chatushloki-teachings', 'conversations-vidura-maitreya-kapila', 'conversations-ajamila-dharma-dialogues', 'conversations-uddhava-vraja-prema', 'conversations-eleventh-skandha-teachings', 'conversations-spiritual-teachings-synthesis'];
-assert(diagrams.length === 32, `Expected thirty-two approved diagrams after Step 08, found ${diagrams.length}`);
+const stepElevenIds = ['intro-narrative-layers', 'intro-chatushloki-foundations'];
+assert(diagrams.length === 34, `Expected thirty-four approved diagrams after Step 11, found ${diagrams.length}`);
 assert(JSON.stringify(diagrams.slice(0, 3).map(item => item.id)) === JSON.stringify(stepOneIds), 'Step 01 diagrams must remain unchanged and in their original order');
 assert(JSON.stringify(diagrams.slice(3, 6).map(item => item.id)) === JSON.stringify(stepTwoIds), 'Step 02 must add exactly its three approved diagrams');
 assert(JSON.stringify(diagrams.slice(6, 9).map(item => item.id)) === JSON.stringify(stepThreeIds), 'Step 03 diagrams must remain unchanged and in their original order');
 assert(JSON.stringify(diagrams.slice(9, 12).map(item => item.id)) === JSON.stringify(stepFourIds), 'Step 04 must add exactly its three approved diagrams');
 assert(JSON.stringify(diagrams.slice(12, 25).map(item => item.id)) === JSON.stringify(stepEightIds), 'Step 08 must replace the timeline registry with exactly thirteen approved figures');
-assert(JSON.stringify(diagrams.slice(25).map(item => item.id)) === JSON.stringify(stepSevenIds), 'Step 07 diagrams must remain unchanged and in their original order');
+assert(JSON.stringify(diagrams.slice(25, 32).map(item => item.id)) === JSON.stringify(stepSevenIds), 'Step 07 diagrams must remain unchanged and in their original order');
+assert(JSON.stringify(diagrams.slice(32).map(item => item.id)) === JSON.stringify(stepElevenIds), 'Step 11 must add exactly two approved introduction diagrams');
 assert(new Set(diagrams.map(item => item.id)).size === diagrams.length, 'Mermaid registry IDs must be unique');
 const destinationCounts = new Map();
 for (const diagram of diagrams) destinationCounts.set(diagram.article, (destinationCounts.get(diagram.article) || 0) + 1);
 const homepage = 'srimad_bhagavatam_bengali_explorer.html';
-assert(destinationCounts.get(homepage) === 20, 'The homepage must contain exactly twenty Mermaid diagrams across timeline and conversation sections');
+assert(destinationCounts.get(homepage) === 22, 'The homepage must contain exactly twenty-two Mermaid diagrams across introduction, timeline, and conversation sections');
 assert(diagrams.filter(item => !item.destinationPage).length === 12, 'Exactly twelve Mermaid diagrams must remain on standalone article pages');
 assert([...destinationCounts].filter(([destination]) => destination !== homepage).every(([, count]) => count === 1), 'Each standalone article must contain exactly one registered Mermaid diagram');
 
@@ -139,7 +141,8 @@ for (const diagram of diagrams) {
   assert((html.match(new RegExp(`src="${mermaidJsPath.replaceAll('.', '\\.')}\\?v=`, 'g')) || []).length === 1, `${diagram.article}: expected exactly one shared Mermaid renderer`);
   assert((html.match(/id="flowchart-viewer"/g) || []).length === 1, `${diagram.article}: expected exactly one shared Mermaid viewer`);
   if (diagram.destinationPage) assert((html.match(/id="diagram-viewer"/g) || []).length === 1, 'The homepage legacy viewer must remain separate from the shared Mermaid viewer');
-  for (const label of diagram.expected.labels) assert(source.includes(label), `${diagram.article}: approved label missing: ${label}`);
+  const normalizedSourceLabels = normalize(source.replace(/<br\s*\/?>/gi, ' '));
+  for (const label of diagram.expected.labels) assert(normalizedSourceLabels.includes(normalize(label)), `${diagram.article}: approved label missing: ${label}`);
 }
 
 const kapila = fs.readFileSync(path.join(__dirname, 'articles/kapila-devohuti-mind-bhakti.html'), 'utf8');
@@ -151,4 +154,4 @@ assert(renderer.includes("querySelector('.diagram-preview')"), 'Resize observati
 assert(renderer.includes('pre.hidden = true'), 'Raw Mermaid source must remain hidden while a retry is pending');
 const mermaidCss = fs.readFileSync(path.join(__dirname, 'assets/mermaid.css'), 'utf8');
 assert(mermaidCss.includes('pre.mermaid[hidden] { display: none !important; }'), 'Hidden Mermaid source must not be exposed by author styles');
-console.log(JSON.stringify({ diagrams: diagrams.length, stepOne: stepOneIds.length, stepTwo: stepTwoIds.length, stepThree: stepThreeIds.length, stepFour: stepFourIds.length, standalone: 12, homepageTimeline: 13, homepageConversations: 7, homepageTotal: destinationCounts.get(homepage), sourceLabels: 'preserved', placements: 'valid', kapilaCustomDiagram: 'retained', conversationLegacyViewer: 'no current homepage consumers; compatibility shell retained', runtime: 'Mermaid 12.4.1', referenceCommit }, null, 2));
+console.log(JSON.stringify({ diagrams: diagrams.length, stepOne: stepOneIds.length, stepTwo: stepTwoIds.length, stepThree: stepThreeIds.length, stepFour: stepFourIds.length, stepSeven: stepSevenIds.length, stepEight: stepEightIds.length, standalone: 12, homepageIntroduction: 2, homepageTimeline: 13, homepageConversations: 7, homepageTotal: destinationCounts.get(homepage), sourceLabels: 'preserved', placements: 'valid', kapilaCustomDiagram: 'retained', conversationLegacyViewer: 'no current homepage consumers; compatibility shell retained', runtime: 'Mermaid 12.4.1', referenceCommit }, null, 2));
