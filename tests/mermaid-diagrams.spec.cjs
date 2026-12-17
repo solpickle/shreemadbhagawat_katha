@@ -10,6 +10,7 @@ const articles = [
 ];
 
 const timelineDiagrams = registryDiagrams.filter(diagram => diagram.destinationPage === 'page-3');
+const introductionDiagrams = registryDiagrams.filter(diagram => diagram.destinationPage === 'page-0');
 const conversationDiagrams = registryDiagrams.filter(diagram => diagram.destinationPage === 'page-2');
 const timelineWidths = [320, 360, 390, 430, 768, 1280, 1440];
 const captureStepEightScreenshots = process.env.MERMAID_REVIEW_SCREENSHOTS === '1';
@@ -1019,28 +1020,36 @@ test('timeline tables remain responsive and contained at mobile and desktop widt
   }
 });
 
-test('hidden timeline avoids Mermaid loading and rapid tab switching renders each figure once', async ({ page }) => {
+test('introduction loads Mermaid while hidden timeline waits for activation and tab switching renders each figure once', async ({ page }) => {
   const modulePath = '/mermaid@12.4.1/dist/mermaid.esm.min.mjs';
   const moduleRequests = [];
   page.on('request', request => { if (request.url().includes(modulePath)) moduleRequests.push(request.url()); });
-  await page.goto('/srimad_bhagavatam_bengali_explorer.html');
-  await expect(page.getByRole('tab', { name: 'পরিচয়' })).toHaveAttribute('aria-selected', 'true');
-  await page.waitForTimeout(250);
-  expect(moduleRequests).toHaveLength(0);
-
-  let resolveRequested;
-  const requested = new Promise(resolve => { resolveRequested = resolve; });
+  let resolveModuleRequested;
+  const moduleRequested = new Promise(resolve => { resolveModuleRequested = resolve; });
   await page.route(`https://cdn.jsdelivr.net/npm${modulePath}**`, async route => {
-    resolveRequested();
+    resolveModuleRequested();
     await new Promise(resolve => setTimeout(resolve, 300));
     await route.continue();
   });
+  await page.goto('/srimad_bhagavatam_bengali_explorer.html');
+  await expect(page.getByRole('tab', { name: 'পরিচয়' })).toHaveAttribute('aria-selected', 'true');
+  await moduleRequested;
+  const hiddenTimelineFigures = page.locator('#page-3 .knowledge-diagram[data-mermaid-id^="timeline-"] svg');
+  await expect(hiddenTimelineFigures).toHaveCount(0);
+  for (const diagram of introductionDiagrams) {
+    const figure = page.locator(`#page-0 .knowledge-diagram[data-mermaid-id="${diagram.id}"]`);
+    await expect(figure.locator('svg')).toBeVisible();
+    await expect(figure.locator('svg')).toHaveCount(1);
+    await expect(figure.locator('.diagram-error')).toHaveCount(0);
+  }
+  expect(introductionDiagrams).toHaveLength(2);
+  expect(moduleRequests).toHaveLength(1);
+
   const timelineTab = page.getByRole('tab', { name: 'চরিত্র ও সময়রেখা' });
+  const introTab = page.getByRole('tab', { name: 'পরিচয়' });
   await timelineTab.click();
-  await requested;
-  await page.getByRole('tab', { name: 'পরিচয়' }).click();
+  await introTab.click();
   await timelineTab.click();
-  const figures = page.locator('#page-3 .knowledge-diagram[data-mermaid-id^="timeline-"]');
   for (const diagram of timelineDiagrams) {
     const target = page.locator(`#page-3 .knowledge-diagram[data-mermaid-id="${diagram.id}"]`);
     await expect(target.locator('svg')).toBeVisible({ timeout: 60_000 });
@@ -1048,7 +1057,8 @@ test('hidden timeline avoids Mermaid loading and rapid tab switching renders eac
     await expect(target.locator('.diagram-error')).toHaveCount(0);
     await expect(target.locator('pre.mermaid[hidden]')).toHaveCount(0);
   }
-  expect(moduleRequests.length).toBeGreaterThan(0);
+  await expect(page.locator('#page-3 .knowledge-diagram[data-mermaid-id^="timeline-"] svg')).toHaveCount(timelineDiagrams.length);
+  expect(moduleRequests).toHaveLength(1);
 });
 
 test('all thirteen timeline diagrams open, zoom, pan, fit and restore focus in the shared viewer', async ({ page }) => {
