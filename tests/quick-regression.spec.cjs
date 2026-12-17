@@ -143,9 +143,9 @@ async function exerciseViewer(page, figure, diagram) {
   return panNeeded;
 }
 
-test('all 32 approved figures render and remain readable on mobile and desktop', async ({ page }) => {
+test('all 34 approved figures render and remain readable on mobile and desktop', async ({ page }) => {
   test.setTimeout(180_000);
-  expect(diagrams).toHaveLength(32);
+  expect(diagrams).toHaveLength(34);
   const pageErrors = [];
   const consoleErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -180,12 +180,23 @@ test('all 32 approved figures render and remain readable on mobile and desktop',
     if (request.url().includes('/mermaid@12.4.1/dist/mermaid.esm.min.mjs')) mermaidRequests.push(request.url());
   });
   await page.goto(homePage);
+  const introTab = page.getByRole('tab', { name: 'পরিচয়' });
   const timelineTab = page.getByRole('tab', { name: 'চরিত্র ও সময়রেখা' });
   const conversationTab = page.getByRole('tab', { name: 'স্কন্ধভিত্তিক কথোপকথন' });
-  for (const diagram of homeDiagrams) {
+  const introDiagrams = homeDiagrams.filter(item => item.destinationPage === 'page-0');
+  for (const diagram of homeDiagrams.filter(item => item.destinationPage !== 'page-0')) {
     await expect(page.locator(`#${diagram.destinationPage} .knowledge-diagram[data-mermaid-id="${diagram.id}"] svg`)).toHaveCount(0);
   }
-  expect(mermaidRequests).toHaveLength(0);
+  for (const diagram of introDiagrams) {
+    await verifyFigure(page.locator(`#page-0 .knowledge-diagram[data-mermaid-id="${diagram.id}"]`), diagram, 390);
+  }
+  expect(introDiagrams).toHaveLength(2);
+  expect(mermaidRequests).toHaveLength(1);
+
+  await page.getByRole('link', { name: 'বিস্তারিত দেখুন — স্কন্ধভিত্তিক কথোপকথন' }).click();
+  await expect(page).toHaveURL(/#conversations-title$/);
+  await expect(page.locator('#page-2')).toBeVisible();
+  expect(mermaidRequests).toHaveLength(1);
 
   for (const [tab, section] of [[timelineTab, 'page-3'], [conversationTab, 'page-2']]) {
     await tab.click();
@@ -233,6 +244,10 @@ test('all 32 approved figures render and remain readable on mobile and desktop',
   }
 
   await page.setViewportSize({ width: 1280, height: 900 });
+  await introTab.click();
+  for (const diagram of introDiagrams) {
+    await verifyFigure(page.locator(`#page-0 .knowledge-diagram[data-mermaid-id="${diagram.id}"]`), diagram, 1280);
+  }
   for (const [tab, section] of [[timelineTab, 'page-3'], [conversationTab, 'page-2']]) {
     await tab.click();
     for (const diagram of homeDiagrams.filter(item => item.destinationPage === section)) {
@@ -243,7 +258,7 @@ test('all 32 approved figures render and remain readable on mobile and desktop',
     await exerciseViewer(page, page.locator(`#${section} .knowledge-diagram[data-mermaid-id="${viewerId}"]`), diagram);
   }
 
-  const duplicateIds = await page.locator('#page-2 svg, #page-3 svg').evaluateAll(svgs => {
+  const duplicateIds = await page.locator('#page-0 svg, #page-2 svg, #page-3 svg').evaluateAll(svgs => {
     const ids = svgs.flatMap(svg => [svg, ...svg.querySelectorAll('[id]')].map(element => element.id).filter(Boolean));
     return new Set(ids).size === ids.length;
   });
@@ -259,6 +274,11 @@ test('all 32 approved figures render and remain readable on mobile and desktop',
     const navBottom = await page.locator('.tabs').evaluate(element => element.getBoundingClientRect().bottom);
     return targetTop - navBottom;
   }).toBeGreaterThanOrEqual(-2);
+
+  await introTab.click();
+  await page.getByRole('link', { name: /বিস্তারিত পাঠ — চতুঃশ্লোকী ভাগবত:/ }).click();
+  await expect(page).toHaveURL(/\/articles\/chotushloki-bhagavat\.html$/);
+  await expect(page.locator('#article')).toBeVisible();
 
   expect(pageErrors).toEqual([]);
   expect(consoleErrors, JSON.stringify(consoleErrors)).toEqual([]);

@@ -130,7 +130,7 @@ Validate source and generated HTML consistency, approved labels/relationships/to
 
 `content/skandha-conversations.md` is the approved, publishable source for the homepage's **স্কন্ধভিত্তিক কথোপকথন** tab. Preserve its prose and paragraph boundaries, headings, Bengali numbers, verse text and line breaks, references, diagram captions and notes, table, synthesis, conclusion, and reading sources. The old `editConversations()` transformations do not apply to it. Technical rendering can add semantic wrappers and layout classes while retaining all source words and order.
 
-Its seven Mermaid fences have stable source IDs, matched one-to-one with the shared registry. The builder verifies source equivalence and replaces each fence in place with one shared-renderer figure. The registry now contains 32 approved figures in total, with 13 in **চরিত্র ও সময়রেখা** and 7 in **স্কন্ধভিত্তিক কথোপকথন**. Keep both shared and legacy viewer shells intact. Use semantic conversation heading IDs and preserve prior published topic anchors through aliases that point to the same subject even when section order changes.
+Its seven Mermaid fences have stable source IDs, matched one-to-one with the shared registry. The builder verifies source equivalence and replaces each fence in place with one shared-renderer figure. The registry now contains 34 approved figures in total: 12 standalone article figures, 2 in **পরিচয়**, 13 in **চরিত্র ও সময়রেখা**, and 7 in **স্কন্ধভিত্তিক কথোপকথন**. Keep both shared and legacy viewer shells intact. Use semantic conversation heading IDs and preserve prior published topic anchors through aliases that point to the same subject even when section order changes.
 
 ### Approved character, genealogy, and chronology source
 

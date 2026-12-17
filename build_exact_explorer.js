@@ -385,8 +385,12 @@ function slugify(text, prefix) {
 
 const detailedLessons = readDetailedLessonSources();
 
-function inline(text, preserveSource = false) {
-  return escapeHtml(preserveSource ? text : withoutEmoji(text))
+function inline(text, preserveSource = false, renderLinks = false) {
+  const escaped = escapeHtml(preserveSource ? text : withoutEmoji(text));
+  const linked = renderLinks
+    ? escaped.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, label, href) => /^(?:https?:\/\/|mailto:|#|\/|\.\.?\/)/i.test(href) || /^[A-Za-z0-9._/-]+(?:#[A-Za-z0-9_-]+)?$/.test(href) ? `<a href="${href}">${label}</a>` : label)
+    : escaped;
+  return linked
     .replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>")
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*([^*]+)\*/g, "<em>$1</em>");
@@ -923,7 +927,7 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
     markdown = joinShortNarrativeParagraphs(markdown);
   }
   const lines = markdown.split("\n");
-  const renderInline = text => prefix === "timeline" ? timelineInline(text) : inline(text, preserveSource);
+  const renderInline = text => prefix === "timeline" ? timelineInline(text) : inline(text, preserveSource, prefix === "porichoy");
   const out = [];
   const nav = [];
   const skandhaStops = [];
