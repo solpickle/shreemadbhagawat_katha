@@ -20,7 +20,10 @@ function relationPairs(relations) {
 }
 
 async function verifyMultilineLabels(svg, context, expectedFinalLines = []) {
-  const labels = await svg.evaluate(element => [...element.querySelectorAll('.node')].flatMap(node => {
+  const labels = await svg.evaluate(element => {
+    const svgBounds = element.getBoundingClientRect();
+    const svgScale = svgBounds.width / (element.viewBox?.baseVal?.width || svgBounds.width) || 1;
+    return [...element.querySelectorAll('.node')].flatMap(node => {
     const label = node.querySelector('.nodeLabel');
     if (!label?.querySelector('br')) return [];
     const foreignObject = node.querySelector('foreignObject')?.getBoundingClientRect();
@@ -37,9 +40,11 @@ async function verifyMultilineLabels(svg, context, expectedFinalLines = []) {
       shape: shape && { top: shape.top, bottom: shape.bottom },
       margins: paragraph ? [Number.parseFloat(style.marginTop), Number.parseFloat(style.marginBottom)] : [0, 0],
       lineHeight: style?.lineHeight,
-      overflow: node.querySelector('foreignObject') ? getComputedStyle(node.querySelector('foreignObject')).overflow : null
+      overflow: node.querySelector('foreignObject') ? getComputedStyle(node.querySelector('foreignObject')).overflow : null,
+      svgScale
     }];
-  }));
+    });
+  });
   for (const finalLine of expectedFinalLines) expect(labels.some(label => label.text.includes(finalLine)), `${context} includes final line “${finalLine}”`).toBe(true);
   for (const label of labels) {
     expect(label.lines.length, `${context} ${label.text} exposes all line boxes`).toBeGreaterThan(1);
@@ -47,12 +52,12 @@ async function verifyMultilineLabels(svg, context, expectedFinalLines = []) {
     expect(label.shape, `${context} ${label.text} has its node shape`).toBeTruthy();
     expect(label.margins, `${context} ${label.text} is isolated from article paragraph spacing`).toEqual([0, 0]);
     expect(label.lineHeight, `${context} ${label.text} matches Mermaid's native line measurement`).toBe('normal');
-    expect(label.overflow, `${context} ${label.text} permits natural Bengali glyph bounds`).toBe('visible');
+    expect(label.overflow, `${context} ${label.text} can render glyph bounds beyond the measured label box`).toBe('visible');
     for (const line of label.lines) {
-      expect(line.top, `${context} ${label.text} has comfortable top node padding`).toBeGreaterThanOrEqual(label.shape.top + 7.5);
-      expect(line.bottom, `${context} ${label.text} has comfortable bottom node padding`).toBeLessThanOrEqual(label.shape.bottom - 7.5);
+      expect(line.top, `${context} ${label.text} has comfortable top node padding`).toBeGreaterThanOrEqual(label.shape.top + 7.5 * label.svgScale);
+      expect(line.bottom, `${context} ${label.text} has comfortable bottom node padding`).toBeLessThanOrEqual(label.shape.bottom - 7.5 * label.svgScale);
     }
-    expect(label.shape.bottom - label.lines.at(-1).bottom, `${context} ${label.text} retains bottom padding after its final line`).toBeGreaterThanOrEqual(7.5);
+    expect(label.shape.bottom - label.lines.at(-1).bottom, `${context} ${label.text} retains bottom padding after its final line`).toBeGreaterThanOrEqual(7.5 * label.svgScale);
   }
 }
 
