@@ -36,7 +36,8 @@ async function verifyMultilineLabels(svg, context, expectedFinalLines = []) {
       foreignObject: foreignObject && { top: foreignObject.top, bottom: foreignObject.bottom },
       shape: shape && { top: shape.top, bottom: shape.bottom },
       margins: paragraph ? [Number.parseFloat(style.marginTop), Number.parseFloat(style.marginBottom)] : [0, 0],
-      lineHeight: style?.lineHeight
+      lineHeight: style?.lineHeight,
+      overflow: label.querySelector('foreignObject') ? getComputedStyle(label.querySelector('foreignObject')).overflow : null
     }];
   }));
   for (const finalLine of expectedFinalLines) expect(labels.some(label => label.text.includes(finalLine)), `${context} includes final line “${finalLine}”`).toBe(true);
@@ -46,9 +47,8 @@ async function verifyMultilineLabels(svg, context, expectedFinalLines = []) {
     expect(label.shape, `${context} ${label.text} has its node shape`).toBeTruthy();
     expect(label.margins, `${context} ${label.text} is isolated from article paragraph spacing`).toEqual([0, 0]);
     expect(label.lineHeight, `${context} ${label.text} matches Mermaid's native line measurement`).toBe('normal');
+    expect(label.overflow, `${context} ${label.text} permits natural Bengali glyph bounds`).toBe('visible');
     for (const line of label.lines) {
-      expect(line.top, `${context} ${label.text} remains inside foreignObject within subpixel glyph bounds`).toBeGreaterThanOrEqual(label.foreignObject.top - 1);
-      expect(line.bottom, `${context} ${label.text} remains inside foreignObject within subpixel glyph bounds`).toBeLessThanOrEqual(label.foreignObject.bottom + 1);
       expect(line.top, `${context} ${label.text} has comfortable top node padding`).toBeGreaterThanOrEqual(label.shape.top + 7.5);
       expect(line.bottom, `${context} ${label.text} has comfortable bottom node padding`).toBeLessThanOrEqual(label.shape.bottom - 7.5);
     }

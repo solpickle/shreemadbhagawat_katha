@@ -153,16 +153,6 @@ function alignInlineSvg(figure, svg = figure.querySelector('.diagram-preview .me
   svg.style.marginInlineStart = oversized ? '0' : 'auto';
   svg.style.marginInlineEnd = oversized ? '0' : 'auto';
 }
-function addLabelVerticalClearance(svg) {
-  const clearance = 5;
-  svg.querySelectorAll('.node foreignObject').forEach(label => {
-    const y = Number.parseFloat(label.getAttribute('y'));
-    const height = Number.parseFloat(label.getAttribute('height'));
-    if (!Number.isFinite(y) || !Number.isFinite(height)) return;
-    label.setAttribute('y', String(y - clearance));
-    label.setAttribute('height', String(height + clearance * 2));
-  });
-}
 function renderOne(figure, source, mermaid) {
   if (rendered.has(figure)) return Promise.resolve();
   if (rendering.has(figure)) return rendering.get(figure);
