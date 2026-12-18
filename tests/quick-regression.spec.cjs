@@ -37,7 +37,7 @@ async function verifyMultilineLabels(svg, context, expectedFinalLines = []) {
       shape: shape && { top: shape.top, bottom: shape.bottom },
       margins: paragraph ? [Number.parseFloat(style.marginTop), Number.parseFloat(style.marginBottom)] : [0, 0],
       lineHeight: style?.lineHeight,
-      overflow: label.querySelector('foreignObject') ? getComputedStyle(label.querySelector('foreignObject')).overflow : null
+      overflow: node.querySelector('foreignObject') ? getComputedStyle(node.querySelector('foreignObject')).overflow : null
     }];
   }));
   for (const finalLine of expectedFinalLines) expect(labels.some(label => label.text.includes(finalLine)), `${context} includes final line “${finalLine}”`).toBe(true);
