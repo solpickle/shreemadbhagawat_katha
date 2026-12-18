@@ -154,7 +154,7 @@ function alignInlineSvg(figure, svg = figure.querySelector('.diagram-preview .me
   svg.style.marginInlineEnd = oversized ? '0' : 'auto';
 }
 function addLabelVerticalClearance(svg) {
-  const clearance = 3;
+  const clearance = 5;
   svg.querySelectorAll('.node foreignObject').forEach(label => {
     const y = Number.parseFloat(label.getAttribute('y'));
     const height = Number.parseFloat(label.getAttribute('height'));
