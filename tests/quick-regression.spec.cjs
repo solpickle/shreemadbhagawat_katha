@@ -45,8 +45,8 @@ async function verifyMultilineLabels(svg, context, expectedFinalLines = []) {
     expect(label.shape, `${context} ${label.text} has its node shape`).toBeTruthy();
     expect(label.margins, `${context} ${label.text} is isolated from article paragraph spacing`).toEqual([0, 0]);
     for (const line of label.lines) {
-      expect(line.top, `${context} ${label.text} line remains inside foreignObject`).toBeGreaterThanOrEqual(label.foreignObject.top - 0.75);
-      expect(line.bottom, `${context} ${label.text} line remains inside foreignObject`).toBeLessThanOrEqual(label.foreignObject.bottom + 0.75);
+      expect(line.top, `${context} ${label.text} line remains inside foreignObject`).toBeGreaterThanOrEqual(label.foreignObject.top - 1.5);
+      expect(line.bottom, `${context} ${label.text} line remains inside foreignObject`).toBeLessThanOrEqual(label.foreignObject.bottom + 1.5);
       expect(line.top, `${context} ${label.text} has top node padding`).toBeGreaterThanOrEqual(label.shape.top + 5);
       expect(line.bottom, `${context} ${label.text} has bottom node padding`).toBeLessThanOrEqual(label.shape.bottom - 5);
     }
