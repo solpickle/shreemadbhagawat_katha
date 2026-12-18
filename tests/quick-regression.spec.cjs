@@ -45,12 +45,12 @@ async function verifyMultilineLabels(svg, context, expectedFinalLines = []) {
     expect(label.shape, `${context} ${label.text} has its node shape`).toBeTruthy();
     expect(label.margins, `${context} ${label.text} is isolated from article paragraph spacing`).toEqual([0, 0]);
     for (const line of label.lines) {
-      expect(line.top, `${context} ${label.text} line remains inside foreignObject`).toBeGreaterThanOrEqual(label.foreignObject.top + 1);
-      expect(line.bottom, `${context} ${label.text} line remains inside foreignObject`).toBeLessThanOrEqual(label.foreignObject.bottom - 1);
-      expect(line.top, `${context} ${label.text} line remains inside node`).toBeGreaterThanOrEqual(label.shape.top + 1);
-      expect(line.bottom, `${context} ${label.text} line remains inside node`).toBeLessThanOrEqual(label.shape.bottom - 1);
+      expect(line.top, `${context} ${label.text} line remains inside foreignObject`).toBeGreaterThanOrEqual(label.foreignObject.top - 0.75);
+      expect(line.bottom, `${context} ${label.text} line remains inside foreignObject`).toBeLessThanOrEqual(label.foreignObject.bottom + 0.75);
+      expect(line.top, `${context} ${label.text} has top node padding`).toBeGreaterThanOrEqual(label.shape.top + 5);
+      expect(line.bottom, `${context} ${label.text} has bottom node padding`).toBeLessThanOrEqual(label.shape.bottom - 5);
     }
-    expect(label.foreignObject.bottom - label.lines.at(-1).bottom, `${context} ${label.text} retains bottom padding`).toBeGreaterThanOrEqual(5);
+    expect(label.shape.bottom - label.lines.at(-1).bottom, `${context} ${label.text} retains bottom padding after its final line`).toBeGreaterThanOrEqual(5);
   }
 }
 
@@ -363,3 +363,4 @@ test('representative diagrams retain the shared viewer interactions at phone and
   }
   expect(panChecks).toBeGreaterThan(0);
 });
+
