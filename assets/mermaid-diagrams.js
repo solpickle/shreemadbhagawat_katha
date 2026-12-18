@@ -153,6 +153,16 @@ function alignInlineSvg(figure, svg = figure.querySelector('.diagram-preview .me
   svg.style.marginInlineStart = oversized ? '0' : 'auto';
   svg.style.marginInlineEnd = oversized ? '0' : 'auto';
 }
+function addLabelVerticalClearance(svg) {
+  const clearance = 3;
+  svg.querySelectorAll('.node foreignObject').forEach(label => {
+    const y = Number.parseFloat(label.getAttribute('y'));
+    const height = Number.parseFloat(label.getAttribute('height'));
+    if (!Number.isFinite(y) || !Number.isFinite(height)) return;
+    label.setAttribute('y', String(y - clearance));
+    label.setAttribute('height', String(height + clearance * 2));
+  });
+}
 function renderOne(figure, source, mermaid) {
   if (rendered.has(figure)) return Promise.resolve();
   if (rendering.has(figure)) return rendering.get(figure);
@@ -163,7 +173,7 @@ function renderOne(figure, source, mermaid) {
     try {
       const result = await mermaid.render(`gbd-diagram-${++renderSequence}`, source);
       const holder = document.createElement('div'); holder.innerHTML = result.svg;
-      const svg = holder.querySelector('svg'); if (!svg) throw new Error('Mermaid produced no SVG.');
+      const svg = holder.querySelector('svg'); if (!svg) throw new Error('Mermaid produced no SVG.'); addLabelVerticalClearance(svg);
       const preview = document.createElement('div'); preview.className = 'mermaid'; preview.append(svg);
       pre.replaceWith(preview); result.bindFunctions?.(svg); setSvgDimensions(svg, figure);
     } catch (error) { console.error('Could not render one Mermaid diagram:', error); showFailure(figure, source, retry); }
