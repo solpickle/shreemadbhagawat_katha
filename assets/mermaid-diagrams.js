@@ -180,7 +180,7 @@ function loadMermaid(forceFreshImport = false) {
       await document.fonts.load('16px "Noto Serif Bengali"', 'গৌড়ীয় বৈষ্ণব দর্শন'); await document.fonts.ready;
       module.default.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', themeVariables: {
         fontFamily: 'Noto Serif Bengali, Nirmala UI, serif', fontSize: '16px', primaryColor: '#fbf2e8', primaryTextColor: '#282828', primaryBorderColor: '#bd6b40', lineColor: '#8b7662', edgeLabelBackground: '#fcfaf6', clusterBkg: '#fcfaf6', clusterBorder: '#dedbd4'
-      }, flowchart: { htmlLabels: true, curve: 'basis', nodeSpacing: 34, rankSpacing: 44, padding: 12, wrappingWidth: 170, useMaxWidth: false } });
+      }, themeCSS: '.nodeLabel { font-family: "Noto Serif Bengali", "Nirmala UI", serif; font-size: 16px; line-height: 1.65; } .nodeLabel p { margin: 0; padding: 2px 0; font-size: inherit; line-height: inherit; }', flowchart: { htmlLabels: true, curve: 'basis', nodeSpacing: 34, rankSpacing: 44, padding: 12, wrappingWidth: 170, useMaxWidth: false } });
       return module.default;
     });
     mermaidPromise = mermaidPromise.catch(error => { mermaidPromise = null; throw error; });
@@ -232,3 +232,4 @@ if ('ResizeObserver' in window) {
 document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => requestAnimationFrame(renderVisible)));
 window.addEventListener('hashchange', () => requestAnimationFrame(renderVisible));
 renderVisible();
+

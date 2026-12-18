@@ -35,7 +35,9 @@ async function verifyMultilineLabels(svg, context, expectedFinalLines = []) {
       lines: lines.map(rect => ({ top: rect.top, bottom: rect.bottom })),
       foreignObject: foreignObject && { top: foreignObject.top, bottom: foreignObject.bottom },
       shape: shape && { top: shape.top, bottom: shape.bottom },
-      margins: paragraph ? [Number.parseFloat(style.marginTop), Number.parseFloat(style.marginBottom)] : [0, 0]
+      margins: paragraph ? [Number.parseFloat(style.marginTop), Number.parseFloat(style.marginBottom)] : [0, 0],
+      padding: paragraph ? [Number.parseFloat(style.paddingTop), Number.parseFloat(style.paddingBottom)] : [0, 0],
+      lineHeight: style?.lineHeight
     }];
   }));
   for (const finalLine of expectedFinalLines) expect(labels.some(label => label.text.includes(finalLine)), `${context} includes final line “${finalLine}”`).toBe(true);
@@ -44,9 +46,11 @@ async function verifyMultilineLabels(svg, context, expectedFinalLines = []) {
     expect(label.foreignObject, `${context} ${label.text} has its label box`).toBeTruthy();
     expect(label.shape, `${context} ${label.text} has its node shape`).toBeTruthy();
     expect(label.margins, `${context} ${label.text} is isolated from article paragraph spacing`).toEqual([0, 0]);
+    expect(label.padding, `${context} ${label.text} reserves vertical room inside the measured label`).toEqual([2, 2]);
+    expect(label.lineHeight, `${context} ${label.text} uses the measured Bengali line height`).toBe('26.4px');
     for (const line of label.lines) {
-      expect(line.top, `${context} ${label.text} line remains inside foreignObject`).toBeGreaterThanOrEqual(label.foreignObject.top - 1.5);
-      expect(line.bottom, `${context} ${label.text} line remains inside foreignObject`).toBeLessThanOrEqual(label.foreignObject.bottom + 1.5);
+      expect(line.top, `${context} ${label.text} line retains top inset inside foreignObject`).toBeGreaterThanOrEqual(label.foreignObject.top + 0.5);
+      expect(line.bottom, `${context} ${label.text} line retains bottom inset inside foreignObject`).toBeLessThanOrEqual(label.foreignObject.bottom - 0.5);
       expect(line.top, `${context} ${label.text} has top node padding`).toBeGreaterThanOrEqual(label.shape.top + 4.5);
       expect(line.bottom, `${context} ${label.text} has bottom node padding`).toBeLessThanOrEqual(label.shape.bottom - 4.5);
     }
