@@ -19,6 +19,48 @@ function relationPairs(relations) {
   });
 }
 
+async function verifyMultilineLabels(svg, context, expectedFinalLines = []) {
+  const labels = await svg.evaluate(element => {
+    const svgBounds = element.getBoundingClientRect();
+    const svgScale = svgBounds.width / (element.viewBox?.baseVal?.width || svgBounds.width) || 1;
+    return [...element.querySelectorAll('.node')].flatMap(node => {
+    const label = node.querySelector('.nodeLabel');
+    if (!label?.querySelector('br')) return [];
+    const foreignObject = node.querySelector('foreignObject')?.getBoundingClientRect();
+    const shape = node.querySelector('rect')?.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const lines = [...range.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0);
+    const paragraph = label.querySelector('p');
+    const style = paragraph ? getComputedStyle(paragraph) : null;
+    return [{
+      text: label.textContent.replace(/\s+/g, ' ').trim(),
+      lines: lines.map(rect => ({ top: rect.top, bottom: rect.bottom })),
+      foreignObject: foreignObject && { top: foreignObject.top, bottom: foreignObject.bottom },
+      shape: shape && { top: shape.top, bottom: shape.bottom },
+      margins: paragraph ? [Number.parseFloat(style.marginTop), Number.parseFloat(style.marginBottom)] : [0, 0],
+      lineHeight: style?.lineHeight,
+      overflow: node.querySelector('foreignObject') ? getComputedStyle(node.querySelector('foreignObject')).overflow : null,
+      svgScale
+    }];
+    });
+  });
+  for (const finalLine of expectedFinalLines) expect(labels.some(label => label.text.includes(finalLine)), `${context} includes final line “${finalLine}”`).toBe(true);
+  for (const label of labels) {
+    expect(label.lines.length, `${context} ${label.text} exposes all line boxes`).toBeGreaterThan(1);
+    expect(label.foreignObject, `${context} ${label.text} has its label box`).toBeTruthy();
+    expect(label.shape, `${context} ${label.text} has its node shape`).toBeTruthy();
+    expect(label.margins, `${context} ${label.text} is isolated from article paragraph spacing`).toEqual([0, 0]);
+    expect(label.lineHeight, `${context} ${label.text} matches Mermaid's native line measurement`).toBe('normal');
+    expect(label.overflow, `${context} ${label.text} can render glyph bounds beyond the measured label box`).toBe('visible');
+    for (const line of label.lines) {
+      expect(line.top, `${context} ${label.text} has comfortable top node padding`).toBeGreaterThanOrEqual(label.shape.top + 7.5 * label.svgScale);
+      expect(line.bottom, `${context} ${label.text} has comfortable bottom node padding`).toBeLessThanOrEqual(label.shape.bottom - 7.5 * label.svgScale);
+    }
+    expect(label.shape.bottom - label.lines.at(-1).bottom, `${context} ${label.text} retains bottom padding after its final line`).toBeGreaterThanOrEqual(7.5 * label.svgScale);
+  }
+}
+
 async function verifyFigure(figure, diagram, width) {
   await expect(figure.locator('svg')).toBeVisible();
   await expect(figure.locator('svg')).toHaveCount(1);
@@ -90,6 +132,7 @@ async function verifyFigure(figure, diagram, width) {
   expect(Math.min(...rendered.nodes.map(node => node.fontSize)), `${label} readable Bengali labels`).toBeGreaterThanOrEqual(14);
   expect(rendered.documentWidth, `${label} no page-level overflow`).toBeLessThanOrEqual(rendered.viewportWidth + 1);
   expect(rendered.visibleSource, `${label} raw Mermaid source remains hidden`).toBe(false);
+  await verifyMultilineLabels(figure.locator('svg'), label);
   if (rendered.scrollerWidth > rendered.clientWidth + 2) {
     expect(rendered.startAligned, `${label} wide diagram starts at its scroller edge`).toBe(true);
     expect(rendered.rightReachable, `${label} wide diagram right edge is reachable`).toBe(true);
@@ -97,6 +140,34 @@ async function verifyFigure(figure, diagram, width) {
     expect(rendered.centerAligned, `${label} fitting diagram is centered`).toBe(true);
   }
 }
+
+test('Introduction multiline Bengali labels remain unclipped in previews and the expanded viewer', async ({ page }) => {
+  const cases = [
+    { id: 'intro-narrative-layers', finalLines: ['নৈমিষারণ্যের কথনসভা', 'গঙ্গাতীরের ভাগবত শ্রবণ'] },
+    { id: 'intro-chatushloki-foundations', finalLines: ['২.৯.৩৩–৩৬', 'পরমসত্যের স্বরূপ', 'মায়ার স্বরূপ', 'জগতের সঙ্গে ভগবানের সম্পর্ক', 'পরমতত্ত্ব অনুসন্ধানের পদ্ধতি'] }
+  ];
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.goto(homePage);
+    await page.getByRole('tab', { name: 'পরিচয়' }).click();
+    for (const item of cases) {
+      const figure = page.locator(`#page-0 .knowledge-diagram[data-mermaid-id="${item.id}"]`);
+      const inlineSvg = figure.locator('svg');
+      await expect(inlineSvg).toBeVisible();
+      await verifyMultilineLabels(inlineSvg, `${item.id} preview at ${width}px`, item.finalLines);
+
+      const opener = figure.locator('[data-open-flowchart]');
+      await opener.click();
+      const viewer = page.locator('#flowchart-viewer');
+      const viewerSvg = viewer.locator('.flowchart-stage svg');
+      await expect(viewer).toHaveJSProperty('open', true);
+      await expect(viewerSvg).toBeVisible();
+      await verifyMultilineLabels(viewerSvg, `${item.id} viewer at ${width}px`, item.finalLines);
+      await viewer.getByRole('button', { name: 'বন্ধ করুন' }).click();
+      await expect(opener).toBeFocused();
+    }
+  }
+});
 
 async function exerciseViewer(page, figure, diagram) {
   const opener = figure.locator('[data-open-flowchart]');
@@ -299,3 +370,4 @@ test('representative diagrams retain the shared viewer interactions at phone and
   }
   expect(panChecks).toBeGreaterThan(0);
 });
+

@@ -3,7 +3,7 @@ const path = require("path");
 const conversationSections = require("./conversation-sections");
 const { diagrams: mermaidDiagrams } = require("./mermaid-diagram-registry.cjs");
 const vishnuArticle = require("./build_vishnu_article").buildArticle();
-const mermaidAssetVersion = "?v=mermaid-review-20261216-1";
+const mermaidAssetVersion = "?v=mermaid-review-20261218-8";
 
 const source = fs.readFileSync(path.join(__dirname, "..", "raw_conversation.md"), "utf8").replace(/\r\n/g, "\n");
 const conversationMarkdown = fs.readFileSync(path.join(__dirname, "content", "skandha-conversations.md"), "utf8").replace(/\r\n/g, "\n");
