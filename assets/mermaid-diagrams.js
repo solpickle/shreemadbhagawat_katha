@@ -163,7 +163,7 @@ function renderOne(figure, source, mermaid) {
     try {
       const result = await mermaid.render(`gbd-diagram-${++renderSequence}`, source);
       const holder = document.createElement('div'); holder.innerHTML = result.svg;
-      const svg = holder.querySelector('svg'); if (!svg) throw new Error('Mermaid produced no SVG.'); addLabelVerticalClearance(svg);
+      const svg = holder.querySelector('svg'); if (!svg) throw new Error('Mermaid produced no SVG.');
       const preview = document.createElement('div'); preview.className = 'mermaid'; preview.append(svg);
       pre.replaceWith(preview); result.bindFunctions?.(svg); setSvgDimensions(svg, figure);
     } catch (error) { console.error('Could not render one Mermaid diagram:', error); showFailure(figure, source, retry); }
