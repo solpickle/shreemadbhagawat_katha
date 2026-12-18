@@ -40,8 +40,8 @@
 .knowledge-diagram .mermaid svg[aria-roledescription="flowchart-v2"] { margin-inline: auto; }
 
 :is(.knowledge-diagram, .flowchart-stage) .node rect { rx: 12px; ry: 12px; filter: drop-shadow(0 2px 2px rgba(65,45,30,.12)); }
-svg .node .nodeLabel { color: #282828; font-family: "Noto Serif Bengali", "Nirmala UI", serif; font-size: 16px; line-height: 1.65; }
-svg .node .nodeLabel p { margin: 0; padding: 2px 0; font-size: inherit; line-height: inherit; }
+:is(.knowledge-diagram, .flowchart-stage) .node .nodeLabel { color: #282828; font-family: "Noto Serif Bengali", "Nirmala UI", serif; font-size: 16px; line-height: normal; }
+:is(.knowledge-diagram, .flowchart-stage) .node .nodeLabel p { margin: 0; font-size: inherit; line-height: normal; }
 :is(.knowledge-diagram, .flowchart-stage) .node[data-tone="saffron"] rect { fill: #fff2df !important; stroke: #bd7b36 !important; }
 :is(.knowledge-diagram, .flowchart-stage) .node[data-tone="sage"] rect { fill: #edf4ec !important; stroke: #718c70 !important; }
 :is(.knowledge-diagram, .flowchart-stage) .node[data-tone="blue"] rect { fill: #eef4f7 !important; stroke: #648599 !important; }
