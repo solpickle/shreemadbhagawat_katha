@@ -48,10 +48,12 @@ assert((kailasa.match(/class="knowledge-diagram"/g) || []).length === 2, 'Part 1
 assert((kailasa.match(/id="flowchart-viewer"/g) || []).length === 1, 'Part 16 must reuse one shared Mermaid viewer');
 for (const diagram of diagrams.filter(item => item.prefix === 'porbo16')) {
   assert(kailasa.includes(`data-mermaid-id="${diagram.id}"`), `${diagram.id}: Part 16 figure is missing`);
-  const source = fs.readFileSync(path.join(__dirname, '..', 'porbo_16_kailaser_tattvasamvad.md'), 'utf8').replace(/\r\n/g, '\n');
-  const blocks = [...source.matchAll(/^```mermaid\s*\n([\s\S]*?)^```\s*$/gm)].map(match => match[1].split('\n').map(line => line.trim()).filter(Boolean).join('\n'));
-  const normalized = diagram.source.replace(/\r\n/g, '\n').split('\n').map(line => line.trim()).filter(Boolean).join('\n');
-  assert(blocks.filter(block => block === normalized).length === 1, `${diagram.id}: approved Mermaid must match one source Markdown block exactly`);
+  const figurePosition = kailasa.indexOf(`data-mermaid-id="${diagram.id}"`);
+  const preStart = kailasa.indexOf('<pre class="mermaid" hidden>', figurePosition) + '<pre class="mermaid" hidden>'.length;
+  const preEnd = kailasa.indexOf('</pre>', preStart);
+  assert(preStart >= '<pre class="mermaid" hidden>'.length && preEnd > preStart, `${diagram.id}: generated Mermaid source block is missing`);
+  const generatedSource = decodeHtml(kailasa.slice(preStart, preEnd));
+  assert(normalize(generatedSource) === normalize(diagram.source), `${diagram.id}: generated Mermaid source must match the approved registry specification`);
 }
 const timelineSection = extractDestination(homepageHtml, 'page-3');
 const conversationsSection = extractDestination(homepageHtml, 'page-2');
@@ -173,3 +175,4 @@ const mermaidCss = fs.readFileSync(path.join(__dirname, 'assets/mermaid.css'), '
 assert(mermaidCss.includes('pre.mermaid[hidden] { display: none !important; }'), 'Hidden Mermaid source must not be exposed by author styles');
 const standaloneArticles = [...destinationCounts].filter(([destination]) => destination !== homepage);
 console.log(JSON.stringify({ diagrams: diagrams.length, stepOne: stepOneIds.length, stepTwo: stepTwoIds.length, stepThree: stepThreeIds.length, stepFour: stepFourIds.length, stepSeven: stepSevenIds.length, stepEight: stepEightIds.length, standaloneDiagrams: diagrams.filter(item => !item.destinationPage).length, standaloneArticlePages: standaloneArticles.length, homepageIntroduction: 2, homepageTimeline: 13, homepageConversations: 7, homepageTotal: destinationCounts.get(homepage), sourceLabels: 'preserved', placements: 'valid', kapilaCustomDiagram: 'retained', conversationLegacyViewer: 'no current homepage consumers; compatibility shell retained', runtime: 'Mermaid 12.4.1', referenceCommit }, null, 2));
+
