@@ -38,6 +38,8 @@ const porbo14ArticlePath = "articles/ambarisha-durvasa-story.html";
 const porbo14Markdown = fs.readFileSync(path.join(__dirname, "..", "porbo_14_ambarish.md"), "utf8").replace(/\r\n/g, "\n");
 const porbo15ArticlePath = "articles/uddhava-gita-path.html";
 const porbo15Markdown = fs.readFileSync(path.join(__dirname, "..", "porbo_15_udhabgita.md"), "utf8").replace(/\r\n/g, "\n");
+const porbo16ArticlePath = "articles/kailaser-tattvasamvad.html";
+const porbo16Markdown = fs.readFileSync(path.join(__dirname, "..", "porbo_16_kailaser_tattvasamvad.md"), "utf8").replace(/\r\n/g, "\n");
 const shikha1ArticlePath = "articles/shikha-porbo-1-mon-kapilmuni.html";
 const shikha1Markdown = fs.readFileSync(path.join(__dirname, "..", "shikhaporbo1_mon_kopilmuni.md"), "utf8").replace(/\r\n/g, "\n");
 const shikha2ArticlePath = "articles/shikha-porbo-2-dhruva-jibon.html";
@@ -136,6 +138,7 @@ const porbo12Article = parseSeriesArticle(porbo12Markdown, "porbo_12_puranjan.md
 const porbo13Article = parseSeriesArticle(porbo13Markdown, "porbo_13_dhrubo.md");
 const porbo14Article = parseSeriesArticle(porbo14Markdown, "porbo_14_ambarish.md");
 const porbo15Article = parseSeriesArticle(porbo15Markdown, "porbo_15_udhabgita.md");
+const porbo16Article = parseSeriesArticle(porbo16Markdown, "porbo_16_kailaser_tattvasamvad.md");
 const shikha1Article = parseSeriesArticle(shikha1Markdown, "shikhaporbo1_mon_kopilmuni.md");
 const shikha2Article = parseSeriesArticle(shikha2Markdown, "shikhaporbo2_dhrubor_jibon.md");
 const shikha3Article = parseSeriesArticle(shikha3Markdown, "shikhaporbo3_dokho_mohadev.md");
@@ -432,6 +435,20 @@ function countCodeFenceAnchors(markdown, anchor) {
     index += 1;
     while (index < lines.length && !/^```/.test(lines[index])) code.push(lines[index++]);
     if (code[0]?.trim() === anchor) matches += 1;
+  }
+  return matches;
+}
+
+function countMermaidSources(markdown, source) {
+  const expected = normalizeMermaidSource(source);
+  const lines = markdown.split("\n");
+  let matches = 0;
+  for (let index = 0; index < lines.length; index += 1) {
+    if (!/^```mermaid(?:\s|$)/.test(lines[index])) continue;
+    const code = [];
+    index += 1;
+    while (index < lines.length && !/^```/.test(lines[index])) code.push(lines[index++]);
+    if (normalizeMermaidSource(code.join("\n")) === expected) matches += 1;
   }
   return matches;
 }
@@ -918,6 +935,11 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
       }
       replacementCounts.set(diagram.id, 0);
     }
+    if (diagram.sourceMatch) {
+      const sourceCount = countMermaidSources(markdown, diagram.source);
+      if (sourceCount !== 1) throw new Error(`${prefix}: approved Mermaid source must occur exactly once; found ${sourceCount}: ${diagram.id}`);
+      replacementCounts.set(diagram.id, 0);
+    }
   }
   if (prefix === "shlokas") return renderShlokaChapter(markdown, prefix);
   if (prefix === "intro" && !preserveSource) markdown = editIntroduction(markdown);
@@ -974,10 +996,10 @@ function markdownToHtml(markdown, prefix, { preserveSource = false } = {}) {
       const fenceId = language.match(/\bid="([^"]+)"/)?.[1];
       const isDiagram = language === "text";
       const replacement = isDiagram && mermaidSpecs.find(diagram => diagram.sourceAnchor === code[0]?.trim());
-      const approvedMermaid = isMermaid && mermaidSpecs.find(diagram => diagram.sourceFenceId === fenceId);
+      const approvedMermaid = isMermaid && mermaidSpecs.find(diagram => (diagram.sourceFenceId && diagram.sourceFenceId === fenceId) || (diagram.sourceMatch && normalizeMermaidSource(code.join("\n")) === normalizeMermaidSource(diagram.source)));
       if (approvedMermaid) {
         replacementCounts.set(approvedMermaid.id, replacementCounts.get(approvedMermaid.id) + 1);
-        const sourceAuthoredCaption = ["conversations", "timeline"].includes(prefix);
+        const sourceAuthoredCaption = ["conversations", "timeline", "porbo16"].includes(prefix);
         out.push(renderMermaidDiagram(approvedMermaid.id, {
           includeSupplementaryNote: !sourceAuthoredCaption,
           includeScriptureCaption: !sourceAuthoredCaption,
@@ -1588,7 +1610,7 @@ function renderDetailedLessons() {
   const articleCard = `<article class="lesson-entry" id="${vishnuArticle.entryId}" data-lesson-entry><a class="lesson-open article-link" href="${vishnuArticle.articlePath}"><span class="lesson-mark" aria-hidden="true">◆</span><span class="lesson-card-body"><span class="lesson-card-kicker">সচিত্র ধারাবাহিক পাঠ</span><strong class="lesson-card-title">${escapeHtml(vishnuArticle.title)}</strong><span class="lesson-card-reference">৮টি পর্ব · সৃষ্টি ও সময়চক্র · শিব ও শক্তিতত্ত্ব</span><span class="lesson-card-teaching">কৃষ্ণ, নারায়ণ ও তিন বিষ্ণুর সম্পর্ক থেকে চতুর্দশ ভুবন, যুগ–মন্বন্তর–কল্প, সদাশিব ও রুদ্র—সারণি ও ছবিসহ বিস্তৃত আলোচনা।</span></span><span class="lesson-card-arrow" aria-hidden="true">পড়ুন →</span></a></article>`;
   const detailedLessonCards = detailedLessons.map(renderDetailedLessonCard).join("");
   // Keep the numbered reading series first, followed by thematic essays; story-specific lessons remain last.
-  const cards = [renderChotushlokiCard(), renderKrishnaVishnuCard(), renderChoturdoshBhobanCard(), renderShibtottoCard(), renderKrishnaShaktiCard(), renderRadhaTattvaCard(), renderRasaGopigitaCard(), renderGitagovindaCard(), renderSeriesArticleCard(porbo10Article, porbo10ArticlePath, 10, "তৃতীয় স্কন্ধ · কপিলদেব ও দেবহূতি · মন, সাধুসঙ্গ ও ভক্তি"), renderSeriesArticleCard(porbo11Article, porbo11ArticlePath, 11, "অহৈতুকী ভক্তি · নিষ্কাম প্রেম · আত্মার প্রসন্নতা"), renderSeriesArticleCard(porbo12Article, porbo12ArticlePath, 12, "চতুর্থ স্কন্ধ · পুরঞ্জন উপাখ্যান · মন, ইন্দ্রিয় ও আত্মস্মরণ"), renderSeriesArticleCard(porbo13Article, porbo13ArticlePath, 13, "চতুর্থ স্কন্ধ · ধ্রুব মহারাজ · ভক্তির রূপান্তর"), renderSeriesArticleCard(porbo14Article, porbo14ArticlePath, 14, "নবম স্কন্ধ · অম্বরীষ ও দুর্বাসা · ভক্তি, ক্ষমা ও শরণাগতি"), renderSeriesArticleCard(porbo15Article, porbo15ArticlePath, 15, "একাদশ স্কন্ধ · চব্বিশ গুরু · জ্ঞান, বৈরাগ্য ও ভক্তি"), articleCard, detailedLessonCards].join("");
+  const cards = [renderChotushlokiCard(), renderKrishnaVishnuCard(), renderChoturdoshBhobanCard(), renderShibtottoCard(), renderKrishnaShaktiCard(), renderRadhaTattvaCard(), renderRasaGopigitaCard(), renderGitagovindaCard(), renderSeriesArticleCard(porbo10Article, porbo10ArticlePath, 10, "তৃতীয় স্কন্ধ · কপিলদেব ও দেবহূতি · মন, সাধুসঙ্গ ও ভক্তি"), renderSeriesArticleCard(porbo11Article, porbo11ArticlePath, 11, "অহৈতুকী ভক্তি · নিষ্কাম প্রেম · আত্মার প্রসন্নতা"), renderSeriesArticleCard(porbo12Article, porbo12ArticlePath, 12, "চতুর্থ স্কন্ধ · পুরঞ্জন উপাখ্যান · মন, ইন্দ্রিয় ও আত্মস্মরণ"), renderSeriesArticleCard(porbo13Article, porbo13ArticlePath, 13, "চতুর্থ স্কন্ধ · ধ্রুব মহারাজ · ভক্তির রূপান্তর"), renderSeriesArticleCard(porbo14Article, porbo14ArticlePath, 14, "নবম স্কন্ধ · অম্বরীষ ও দুর্বাসা · ভক্তি, ক্ষমা ও শরণাগতি"), renderSeriesArticleCard(porbo15Article, porbo15ArticlePath, 15, "একাদশ স্কন্ধ · চব্বিশ গুরু · জ্ঞান, বৈরাগ্য ও ভক্তি"), renderSeriesArticleCard(porbo16Article, porbo16ArticlePath, 16, "কৈলাস · মহাদেবের গুরুস্বরূপ · ভক্তির মাহাত্ম্য"), articleCard, detailedLessonCards].join("");
   return `<div class="life-philosophy-page tattva-philosophy-page"><header class="life-philosophy-header"><p class="life-philosophy-kicker">শাস্ত্র · তত্ত্ব · দর্শন · উপলব্ধি</p><h2 id="detailed-lessons-title">তত্ত্বদর্শন</h2><p class="life-philosophy-subtitle"><strong>শ্রীমদ্ভাগবতের গভীরে পরমসত্যের অনুসন্ধান</strong></p><p class="life-philosophy-deck">সৃষ্টির রহস্য, ভাগবততত্ত্ব ও কৃষ্ণপ্রেমের অভিমুখে এক আধ্যাত্মিক যাত্রা</p><div class="life-philosophy-intro"><div class="tattva-intro-copy"><p>শ্রীমদ্ভাগবত কেবল ভগবানের লীলাকাহিনি নয়, পরমসত্য, জীবাত্মা, জগৎ এবং তাদের পারস্পরিক সম্পর্ক উপলব্ধি করার এক অনন্ত জ্ঞানসমুদ্র। ভগবান কে? এই জগতের সৃষ্টি কেন? জীবাত্মা কেন মায়াবদ্ধ হয়? ভক্তি কীভাবে জীবকে কৃষ্ণপ্রেমের পথে নিয়ে যায়?</p><p>এই বিভাগে আমরা শ্রীমদ্ভাগবত ও গৌড়ীয় বৈষ্ণব শাস্ত্রের আলোকে বিভিন্ন তত্ত্ব, উপাখ্যান, শ্লোক ও দর্শনের গভীরে প্রবেশ করব। শাস্ত্রীয় সূত্র, সহজ ব্যাখ্যা ও ধারাবাহিক আলোচনার মাধ্যমে জ্ঞান থেকে উপলব্ধি এবং উপলব্ধি থেকে ভক্তির পথে অগ্রসর হওয়ার চেষ্টা করব।</p></div><figure class="tattva-intro-illustration"><img src="assets/images/krishna-sacred-cow.png" alt="বৃন্দাবনের কুঞ্জে পবিত্র গাভীর পাশে বাঁশি বাজাচ্ছেন শ্রীকৃষ্ণ" loading="lazy" decoding="async"><figcaption>বৃন্দাবনের কুঞ্জে শ্রীকৃষ্ণ ও পবিত্র গাভী</figcaption></figure></div></header><section class="detailed-lessons" aria-labelledby="lesson-index-title"><div class="section-rule"><span>পাঠাগার</span></div><h3 id="lesson-index-title">তত্ত্বদর্শনের পাঠ</h3><label class="lesson-search-label"><span class="sr-only">তত্ত্বদর্শনের পাঠ খুঁজুন</span><input id="lesson-search" type="search" placeholder="শিরোনাম, বক্তা বা বিষয় খুঁজুন..." autocomplete="off"></label><div class="lesson-list">${cards}</div><p class="lesson-empty" hidden>এই শব্দে কোনো পাঠ পাওয়া যায়নি।</p></section></div>`;
 }
 
@@ -1831,6 +1853,7 @@ rendered.push({
     { id: "porbo13-article-entry", title: porbo13Article.title },
     { id: "porbo14-article-entry", title: porbo14Article.title },
     { id: "porbo15-article-entry", title: porbo15Article.title },
+    { id: "porbo16-article-entry", title: porbo16Article.title },
     { id: vishnuArticle.entryId, title: vishnuArticle.title },
     ...detailedLessons.map(lesson => ({ id: lesson.id, title: lesson.title })),
   ],
@@ -2620,6 +2643,8 @@ const porbo14Html = renderStandaloneSeriesArticle(porbo14Article, "porbo14", 14)
 fs.writeFileSync(path.join(__dirname, porbo14ArticlePath), porbo14Html, "utf8");
 const porbo15Html = renderStandaloneSeriesArticle(porbo15Article, "porbo15", 15);
 fs.writeFileSync(path.join(__dirname, porbo15ArticlePath), porbo15Html, "utf8");
+const porbo16Html = renderStandaloneSeriesArticle(porbo16Article, "porbo16", 16);
+fs.writeFileSync(path.join(__dirname, porbo16ArticlePath), porbo16Html, "utf8");
 const shikha1Html = renderStandaloneSeriesArticle(shikha1Article, "shikha1", 1);
 fs.writeFileSync(path.join(__dirname, shikha1ArticlePath), shikha1Html, "utf8");
 const shikha2Html = renderStandaloneSeriesArticle(shikha2Article, "shikha2", 2);
@@ -2642,4 +2667,4 @@ const detailedLessonArticles = detailedLessons.map(lesson => {
   fs.writeFileSync(path.join(__dirname, articlePath), articleHtml, "utf8");
   return { path: articlePath, bytes: Buffer.byteLength(articleHtml) };
 });
-console.log(JSON.stringify({ chapters: rendered.length, detailedLessons: detailedLessons.length, standaloneArticles: [vishnuArticle.articlePath, chotushlokiArticlePath, krishnaVishnuArticlePath, choturdoshBhobanArticlePath, shibtottoArticlePath, krishnaShaktiArticlePath, radhaTattvaArticlePath, rasaGopigitaArticlePath, gitagovindaArticlePath, porbo10ArticlePath, porbo11ArticlePath, porbo12ArticlePath, porbo13ArticlePath, porbo14ArticlePath, porbo15ArticlePath, shikha1ArticlePath, shikha2ArticlePath, shikha3ArticlePath, shikha4ArticlePath, shikha5ArticlePath, shikha6ArticlePath, shikha7ArticlePath, shikha8ArticlePath, ...detailedLessonArticles.map(article => article.path)], sourceCharacters: chapters.reduce((n,x)=>n+x.markdown.length,0) + chotushlokiMarkdown.length + krishnaVishnuMarkdown.length + choturdoshBhobanMarkdown.length + shibtottoMarkdown.length + krishnaShaktiMarkdown.length + radhaTattvaMarkdown.length + rasaGopigitaMarkdown.length + gitagovindaMarkdown.length + porbo10Markdown.length + porbo11Markdown.length + porbo12Markdown.length + porbo13Markdown.length + porbo14Markdown.length + porbo15Markdown.length + shikha1Markdown.length + shikha2Markdown.length + shikha3Markdown.length + shikha4Markdown.length + shikha5Markdown.length + shikha6Markdown.length + shikha7Markdown.length + shikha8Markdown.length, outputBytes: Buffer.byteLength(html), shikha1Bytes: Buffer.byteLength(shikha1Html), shikha2Bytes: Buffer.byteLength(shikha2Html), shikha3Bytes: Buffer.byteLength(shikha3Html), shikha4Bytes: Buffer.byteLength(shikha4Html), shikha5Bytes: Buffer.byteLength(shikha5Html), shikha6Bytes: Buffer.byteLength(shikha6Html), shikha7Bytes: Buffer.byteLength(shikha7Html), shikha8Bytes: Buffer.byteLength(shikha8Html), detailedLessonArticles }, null, 2));
+console.log(JSON.stringify({ chapters: rendered.length, detailedLessons: detailedLessons.length, standaloneArticles: [vishnuArticle.articlePath, chotushlokiArticlePath, krishnaVishnuArticlePath, choturdoshBhobanArticlePath, shibtottoArticlePath, krishnaShaktiArticlePath, radhaTattvaArticlePath, rasaGopigitaArticlePath, gitagovindaArticlePath, porbo10ArticlePath, porbo11ArticlePath, porbo12ArticlePath, porbo13ArticlePath, porbo14ArticlePath, porbo15ArticlePath, porbo16ArticlePath, shikha1ArticlePath, shikha2ArticlePath, shikha3ArticlePath, shikha4ArticlePath, shikha5ArticlePath, shikha6ArticlePath, shikha7ArticlePath, shikha8ArticlePath, ...detailedLessonArticles.map(article => article.path)], sourceCharacters: chapters.reduce((n,x)=>n+x.markdown.length,0) + chotushlokiMarkdown.length + krishnaVishnuMarkdown.length + choturdoshBhobanMarkdown.length + shibtottoMarkdown.length + krishnaShaktiMarkdown.length + radhaTattvaMarkdown.length + rasaGopigitaMarkdown.length + gitagovindaMarkdown.length + porbo10Markdown.length + porbo11Markdown.length + porbo12Markdown.length + porbo13Markdown.length + porbo14Markdown.length + porbo15Markdown.length + porbo16Markdown.length + shikha1Markdown.length + shikha2Markdown.length + shikha3Markdown.length + shikha4Markdown.length + shikha5Markdown.length + shikha6Markdown.length + shikha7Markdown.length + shikha8Markdown.length, outputBytes: Buffer.byteLength(html), porbo16Bytes: Buffer.byteLength(porbo16Html), shikha1Bytes: Buffer.byteLength(shikha1Html), shikha2Bytes: Buffer.byteLength(shikha2Html), shikha3Bytes: Buffer.byteLength(shikha3Html), shikha4Bytes: Buffer.byteLength(shikha4Html), shikha5Bytes: Buffer.byteLength(shikha5Html), shikha6Bytes: Buffer.byteLength(shikha6Html), shikha7Bytes: Buffer.byteLength(shikha7Html), shikha8Bytes: Buffer.byteLength(shikha8Html), detailedLessonArticles }, null, 2));
