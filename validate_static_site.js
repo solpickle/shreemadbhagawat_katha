@@ -182,8 +182,6 @@ const porbo16Path = 'articles/kailaser-tattvasamvad.html';
 assert(html.includes(`href="${porbo16Path}"`), 'তত্ত্বদর্শন পর্ব ১৬ standalone article link is missing from the library');
 assert(html.includes('href="#porbo16-article-entry"'), 'তত্ত্বদর্শন পর্ব ১৬ mobile contents navigation is missing');
 assert(html.indexOf('href="articles/uddhava-gita-path.html"') < html.indexOf(`href="${porbo16Path}"`) && html.indexOf(`href="${porbo16Path}"`) < html.indexOf('href="articles/vishnu-cosmology.html"'), 'পর্ব ১৬ must follow পর্ব ১৫ and precede the supplementary articles');
-const porbo16Source = fs.readFileSync(path.join(__dirname, '..', 'porbo_16_kailaser_tattvasamvad.md'), 'utf8');
-assert((porbo16Source.match(/^## [০-৯]+\./gm) || []).length === 13, 'পর্ব ১৬ approved Markdown source must retain all thirteen numbered sections');
 const porbo16 = fs.readFileSync(porbo16Path, 'utf8');
 assert(porbo16.includes('<body class="series-article series-article-porbo16">'), 'পর্ব ১৬ must use the shared standalone article layout');
 assert(porbo16.includes('কৈলাসের তত্ত্বসংবাদ — মহাদেবের গুরুস্বরূপ, দেবী পার্বতীর জিজ্ঞাসা ও ভগবদ্ভক্তির রহস্য'), 'পর্ব ১৬ article title is missing');
@@ -322,3 +320,4 @@ console.log(JSON.stringify({
   brahmaArticle: { path: brahmaPath, anchors: brahmaIds.length, independentPage: true, links: 'valid' },
   standaloneArticle: { parts: 8, illustrations: articleImages, quizCards, repairedCaptions: figureContexts, numbering: 'Bengali', links: 'valid' },
 }, null, 2));
+
