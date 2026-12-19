@@ -169,6 +169,20 @@ test('Introduction multiline Bengali labels remain unclipped in previews and the
   }
 });
 
+test('Part 16 diagrams remain readable in their previews and shared viewer on mobile and desktop', async ({ page }) => {
+  const selected = ['kailasa-guru-bhakti-dialogues', 'kailasa-shiva-compassion'].map(id => diagrams.find(diagram => diagram.id === id));
+  expect(selected.every(Boolean)).toBe(true);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.goto('/articles/kailaser-tattvasamvad.html');
+    for (const diagram of selected) {
+      const figure = page.locator(`.knowledge-diagram[data-mermaid-id="${diagram.id}"]`);
+      await verifyFigure(figure, diagram, width);
+      await exerciseViewer(page, figure, diagram);
+    }
+  }
+});
+
 async function exerciseViewer(page, figure, diagram) {
   const opener = figure.locator('[data-open-flowchart]');
   await expect(opener).toBeEnabled();
@@ -214,9 +228,9 @@ async function exerciseViewer(page, figure, diagram) {
   return panNeeded;
 }
 
-test('all 34 approved figures render and remain readable on mobile and desktop', async ({ page }) => {
+test('all 36 approved figures render and remain readable on mobile and desktop', async ({ page }) => {
   test.setTimeout(180_000);
-  expect(diagrams).toHaveLength(34);
+  expect(diagrams).toHaveLength(36);
   const pageErrors = [];
   const consoleErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -370,4 +384,3 @@ test('representative diagrams retain the shared viewer interactions at phone and
   }
   expect(panChecks).toBeGreaterThan(0);
 });
-
